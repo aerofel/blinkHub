@@ -105,7 +105,7 @@ enum TestDatabase {
     static func reset(_ app: Application) async throws {
         try await app.autoMigrate()
         let sql = app.db as! any SQLDatabase
-        for table in ["device_token", "device", "attested_key", "attest_challenge", "apns_key", "app", "sigmet", "taf",
+        for table in ["device_token", "device", "attested_key", "attest_challenge", "apns_key", "app", "notam", "sigmet", "taf",
                       "metar", "product_payload", "product", "ingestion_run", "feed_state", "worker_state",
                       "watch_location", "location"] {
             try await sql.raw("DELETE FROM \(ident: table)").run()

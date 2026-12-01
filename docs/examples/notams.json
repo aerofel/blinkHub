@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "notams": [
+    {
+      "id": { "series": "A", "number": 1380, "year": 2026 },
+      "location": "NFFN",
+      "action": "new",
+      "references": null,
+      "qCode": "QFAXX",
+      "validFrom": "2026-11-11T03:02:00Z",
+      "validTo": "2026-12-31T05:00:00Z",
+      "isPermanent": false,
+      "isEstimatedEnd": false,
+      "schedule": null,
+      "publishedAt": "2026-11-11T03:02:00Z",
+      "raw": "A1380/26 NOTAMN\r\nQ) NFFF/QFAXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2611110302 C) 2612310500\r\nE) AD OPERATIONAL BUT CTN ADZ TWY GOLF NOT AVBL FOR USE BY B777 ACFT TYPE.",
+      "source": { "provider": "faa-nms", "fetchedAt": "2026-12-01T08:37:04Z" },
+      "designator": "A1380/26",
+      "fir": "NFFF",
+      "q": { "traffic": "IV", "purpose": "NBO", "scope": "A", "lowerFL": 0, "upperFL": 999, "lat": -17.75, "lon": 177.45, "radiusNM": 5 }
+    },
+    {
+      "id": { "series": "F", "number": 3682, "year": 2026 },
+      "location": "NZAA",
+      "action": "new",
+      "references": null,
+      "qCode": "QMXLC",
+      "validFrom": "2026-11-08T12:30:00Z",
+      "validTo": "2026-12-11T17:00:00Z",
+      "isPermanent": false,
+      "isEstimatedEnd": false,
+      "schedule": null,
+      "publishedAt": "2026-11-04T22:12:00Z",
+      "raw": "F3682/26 NOTAMN\r\nQ) NZZC/QMXLC/IV/M  /A /000/999/3700S17448E005\r\nA) NZAA B) 2611081230 C) 2612111700\r\nE) TWY A1A CLSD DUE WIP",
+      "source": { "provider": "faa-nms", "fetchedAt": "2026-12-01T08:37:04Z" },
+      "designator": "F3682/26",
+      "fir": "NZZC",
+      "q": { "traffic": "IV", "purpose": "M", "scope": "A", "lowerFL": 0, "upperFL": 999, "lat": -37.0, "lon": 174.8, "radiusNM": 5 }
+    }
+  ],
+  "removed": [],
+  "cursor": "MS4xMjM0NTYuTkZGTk5aQUEu",
+  "fullReload": true,
+  "coverage": { "NFFN": "complete", "NZAA": "complete" }
+}

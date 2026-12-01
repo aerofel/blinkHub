@@ -45,7 +45,9 @@ These mirror starLOG's `BriefingKit` models. Names match so the client maps one 
   "isPermanent": false, "isEstimatedEnd": false,
   "schedule": "0130-0400" | null,     // item D text as published
   "publishedAt": "2026-12-01T06:28:00Z",   // creation time; mandatory for live NOTAMs
-  "raw": "A2210/26 NOTAMN Q) WAAF/QMRLC/…", "source": {…} }
+  "raw": "A2210/26 NOTAMN Q) WAAF/QMRLC/…", "source": {…},
+  // optional extras (blinkHub, 2026-12-01): "designator": "A2210/26", "fir": "WAAF",
+  // "q": { "traffic", "purpose", "scope", "lowerFL", "upperFL", "lat", "lon", "radiusNM" }, "lowerLimit", "upperLimit" }
 
 // SIGMET (one object per area; a multi-area bulletin gives ids ending -a, -b …)
 { "id": "WAAF-3-1796100000-a", "fir": "WAAF", "sequence": "3", "phenomenon": "EMBD TS",
@@ -54,6 +56,12 @@ These mirror starLOG's `BriefingKit` models. Names match so the client maps one 
   "movement": "MOV NW 10KT NC" | null, "isCancelled": false, "raw": "…", "source": {…} }
 ```
 
+NOTAM notes (settled on the provider's data, 2026-12-01):
+- `id.series` has **one or two letters** as published (`VA0967/26` → `"VA"`); `designator` carries the number as published. A parser that keeps one letter loses information.
+- A NOTAM with several item A locations is served as **one object per location**, each with that location in `location`; numbers repeat across states, so a NOTAM is identified by `id` **and** `location`.
+- `references` is read from the NOTAM's first line; the referenced NOTAM is identified by `references` + `location`.
+- `qCode` may be null (a few NOTAMs carry no Q-line).
+
 Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted), longitudes in [-180, 180]. A ring may cross the antimeridian; the client splits it.
 
 ## 4. Pull endpoints
@@ -61,7 +69,7 @@ Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted)
 | Method and path | Query or body | Answer |
 |---|---|---|
 | `GET /weather` | `ids=WAAA,YBCS,…` (≤ 300) | `{ metars: [METAR], tafs: [TAF], coverage: { ICAO: Coverage } }`. It returns the latest METAR, plus the latest and previous TAF, per station. |
-| `GET /notams` | `locations=…` (≤ 300), `cursor=<opaque>` optional | `{ notams: [NOTAM], cursor: "…", fullReload: Bool, coverage: { ICAO: Coverage } }`. Without a cursor, or with `fullReload: true`, the answer holds all NOTAMs in effect for those locations. With a cursor it holds only changes since then, including NOTAMR and NOTAMC. `410` means the cursor is too old. |
+| `GET /notams` | `locations=…`, `firs=…` (≤ 300 together), `cursor=<opaque>` optional | `{ notams: [NOTAM], removed: [{ id, location }], cursor: "…", fullReload: Bool, coverage: { ICAO: Coverage } }`. `locations` match item A; `firs` match item A or the Q-line FIR with scope `E`/`W`. Without a cursor, or when a list has grown since the cursor (`fullReload: true`), the answer holds all NOTAMN and NOTAMR in effect or to come for those locations. With a cursor and the same or shorter lists it holds only changes since then, including NOTAMR and NOTAMC, and `removed` lists the NOTAMs no longer in effect. `410` means the cursor is too old. |
 | `GET /sigmets` | `corridor=<encoded polyline>&halfWidthNM=300` optional | `{ sigmets: [SIGMET], complete: Bool }`. With `complete: true` the list is authoritative and replaces the client's live list. Without a corridor, the answer is the whole world. |
 | `GET /changes` | `subscription=<id>&after=<seq>` | `{ events: [Event], lastSeq: Int }`, oldest first. `410` means the sequence is too old, so the client does a full pull of the three endpoints above. |
 
@@ -137,6 +145,6 @@ The client handles each event the same way:
 
 - Pilot sign-up and token issue flow; whether one token may serve several devices.
 - Exact host and path on rbx; TLS certificate; WebSocket proxying.
-- How the server maps FAA NMS-API (GeoJSON or AIXM) to the §3 NOTAM object, especially `publishedAt` and NOTAMR/NOTAMC references; international coverage.
+- ~~How the server maps the NOTAM provider to the §3 NOTAM object~~: settled 2026-12-01 (GeoJSON; `publishedAt` = issue time; references from the text; see the NOTAM notes in §3). International coverage: the provider relays other states' NOTAMs and is not authoritative for them; the app should say so.
 - APNs key: the team's `.p8` key stays on rbx only.
 - Live Activity content-state.

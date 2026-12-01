@@ -2,9 +2,9 @@ openapi: 3.1.0
 info:
   title: blinkHub API
   version: "1"
-  summary: Aviation weather and SIGMET feed for the starLOG app.
+  summary: Aviation weather, SIGMET and NOTAM feed for the starLOG app.
   description: |
-    Phase 1 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
+    Phases 1 and 3 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
     `schemaVersion: 1`. Within v1 only additive changes are made; clients ignore fields they do not know.
 
     JSON answers carry a weak `ETag` (answer `304` to a matching `If-None-Match`; a trailing `-gzip` or `-br` added by
@@ -29,6 +29,8 @@ tags:
     description: App Attest device registration and device-token renewal.
   - name: Weather
     description: METAR, TAF and SIGMET for stations, FIRs and route corridors.
+  - name: NOTAM
+    description: ICAO-format NOTAMs for aerodromes and FIRs.
 paths:
   /meta:
     get:
@@ -208,6 +210,64 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /notams:
+    get:
+      tags: [NOTAM]
+      operationId: getNotams
+      summary: NOTAMs for aerodromes and FIRs, in full or as changes since a cursor
+      description: |
+        `locations` selects NOTAMs whose item A is one of the indicators. `firs` selects NOTAMs whose item A is the
+        FIR, or whose Q-line FIR is it with an en-route or navigation-warning scope (`E` or `W`); aerodrome NOTAMs of
+        other aerodromes in the FIR are not included. At least one of the two lists, at most 300 indicators together.
+
+        Without a cursor, or when either list has grown since the cursor was issued, the answer is every NOTAMN and
+        NOTAMR in effect now or later, and `fullReload` is true: replace the held set. With a cursor and the same or
+        shorter lists, the answer holds only what changed since: new or changed NOTAMs (NOTAMR and NOTAMC included) in
+        `notams`, and the NOTAMs no longer in effect (cancelled, replaced, expired, withdrawn) in `removed`. Keep the
+        returned `cursor` for the next call.
+
+        The source relays the NOTAMs it receives from other states; it is not the authoritative source for non-US
+        NOTAMs. `coverage` is `complete` once a full load of the source has been applied and the feed is healthy,
+        `partial` before that, `failed` when the feed keeps failing.
+      parameters:
+        - name: locations
+          in: query
+          required: false
+          description: ICAO indicators, comma separated.
+          schema: { type: string, examples: ["NWWW,NFFN,YSSY,NZAA"] }
+        - name: firs
+          in: query
+          required: false
+          description: FIR indicators, comma separated.
+          schema: { type: string, examples: ["NFFF,NZZO"] }
+        - name: cursor
+          in: query
+          required: false
+          description: The opaque `cursor` of a previous answer.
+          schema: { type: string }
+      responses:
+        "200":
+          description: NOTAMs and coverage.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/Digest" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NotamsResponse" }
+              examples:
+                full: { externalValue: examples/notams.json }
+                delta: { externalValue: examples/notams-delta.json }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "410":
+          description: The cursor is older than the retention of ended NOTAMs (code `cursor_expired`); call again without it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                cursorExpired: { externalValue: examples/error-cursor-expired.json }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
 components:
   securitySchemes:
     deviceToken:
@@ -356,6 +416,67 @@ components:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         sigmets: { type: array, items: { $ref: "#/components/schemas/Sigmet" } }
         complete: { type: boolean }
+    NotamID:
+      type: object
+      required: [series, number, year]
+      properties:
+        series: { type: string, description: "One or two letters, as published.", pattern: "^[A-Z]{1,2}$" }
+        number: { type: integer }
+        year: { type: integer, description: Four digits. }
+    Notam:
+      type: object
+      required: [id, location, action, references, qCode, validFrom, validTo, isPermanent, isEstimatedEnd, schedule,
+                 publishedAt, raw, source]
+      properties:
+        id: { $ref: "#/components/schemas/NotamID" }
+        location: { $ref: "#/components/schemas/ICAO" }
+        action: { type: string, enum: [new, replace, cancel] }
+        references:
+          description: The NOTAM replaced or cancelled (NOTAMR, NOTAMC); null otherwise.
+          oneOf: [{ $ref: "#/components/schemas/NotamID" }, { type: "null" }]
+        qCode: { type: [string, "null"] }
+        validFrom: { $ref: "#/components/schemas/Time" }
+        validTo: { oneOf: [{ $ref: "#/components/schemas/Time" }, { type: "null" }] }
+        isPermanent: { type: boolean }
+        isEstimatedEnd: { type: boolean }
+        schedule: { type: [string, "null"], description: Item D as published. }
+        publishedAt: { $ref: "#/components/schemas/Time" }
+        raw: { type: string, description: "The ICAO text as received; authoritative." }
+        source: { $ref: "#/components/schemas/SourceInfo" }
+        designator: { type: string, description: "The number as published, e.g. `A1380/26`." }
+        fir: { type: string, description: The Q-line FIR. }
+        q:
+          type: object
+          description: The decoded Q-line.
+          properties:
+            traffic: { type: string }
+            purpose: { type: string }
+            scope: { type: string }
+            lowerFL: { type: integer }
+            upperFL: { type: integer }
+            lat: { type: number }
+            lon: { type: number }
+            radiusNM: { type: integer }
+        lowerLimit: { type: string, description: Item F. }
+        upperLimit: { type: string, description: Item G. }
+    NotamRemoval:
+      type: object
+      required: [id, location]
+      properties:
+        id: { $ref: "#/components/schemas/NotamID" }
+        location: { $ref: "#/components/schemas/ICAO" }
+    NotamsResponse:
+      type: object
+      required: [schemaVersion, notams, removed, cursor, fullReload, coverage]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        notams: { type: array, items: { $ref: "#/components/schemas/Notam" } }
+        removed: { type: array, items: { $ref: "#/components/schemas/NotamRemoval" } }
+        cursor: { type: string }
+        fullReload: { type: boolean }
+        coverage:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/Coverage" }
     MetaResponse:
       type: object
       required: [schemaVersion, version, features, limits, apps]

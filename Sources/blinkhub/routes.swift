@@ -11,4 +11,5 @@ func routes(_ app: Application) throws {
     let authenticated = v1.grouped(BearerAuthenticator(), DeviceSession.guardMiddleware(), DeviceRateLimitMiddleware())
     try authenticated.register(collection: WeatherController())
     try authenticated.register(collection: SigmetController())
+    try authenticated.register(collection: NotamController())
 }

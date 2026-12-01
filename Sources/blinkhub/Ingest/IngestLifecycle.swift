@@ -4,20 +4,22 @@ import Vapor
 struct IngestLifecycle: LifecycleHandler {
     let tasks = TaskBag()
 
-    static func feeds() -> [any Feed] {
-        [MetarFeed(), TafFeed(), SigmetFeed(), StationsFeed()]
+    /// The NOAA feeds, plus the NOTAM feed when the provider is configured.
+    static func feeds(notams: Bool = false) -> [any Feed] {
+        [MetarFeed(), TafFeed(), SigmetFeed(), StationsFeed()] + (notams ? [NotamFeed()] : [])
     }
 
     func didBootAsync(_ app: Application) async throws {
         let services = app.hub
-        for feed in Self.feeds() {
+        let feeds = Self.feeds(notams: services.nms != nil)
+        for feed in feeds {
             let runner = FeedRunner(feed: feed, database: app.db, services: services,
                                     logger: Logger(label: "blinkhub.feed.\(feed.name)"))
             await tasks.add(Task { await runner.loop() })
         }
         let housekeeping = Housekeeping(database: app.db, services: services, logger: Logger(label: "blinkhub.housekeeping"))
         await tasks.add(Task { await housekeeping.loop() })
-        app.logger.info("ingestion started: \(Self.feeds().map(\.name).joined(separator: ", "))")
+        app.logger.info("ingestion started: \(feeds.map(\.name).joined(separator: ", "))")
     }
 
     func shutdownAsync(_ app: Application) async {

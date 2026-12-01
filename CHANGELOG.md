@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — Phase 3 (NOTAMs)
+
+- NOTAM provider client: OAuth token cached in memory (renewed after 25 min, once on 401), full load through the
+  content path, deltas by last-update time; 408/429 are their own errors; tokens and paths never logged.
+- One `notam` feed on a 210 s slot: a full load every 24 h, deltas in between; pull times stored before each request
+  so the 180 s and 24 h limits hold across restarts; runs recorded as `notam-full` / `notam-delta`.
+- NOTAMR/NOTAMC end their reference (by number and location); provider cancellations end NOTAMs; a full load ends
+  what it no longer holds; ended NOTAMs purged after 7 days.
+- Migration M006 (`notam`); provider features kept in `product_payload`.
+- `GET /v1/notams` with `locations`, `firs`, cursor deltas (`removed`), coverage; OpenAPI and examples.
+- `blinkhub watch add|remove|list`, `blinkhub notam import`.
+
 ## Unreleased — Phase 1 (restart)
 
 - Removed the 2020 code (Vapor 4.10 starter, `j_*` table mapping, Telegrammer, Docker files).

@@ -8,6 +8,8 @@ struct Dependencies: Sendable {
     var now: @Sendable () -> Date = { Date() }
     /// Outbound HTTP; nil means the live client.
     var upstream: (any Upstream)? = nil
+    /// Request/response HTTP for the NOTAM provider; nil means the live client.
+    var transport: (any HTTPTransport)? = nil
     /// The trusted App Attest roots; nil when they could not be loaded (registration then answers "try later").
     var attestRoots: [Certificate]? = AppleAppAttestRoot.certificates()
     var deviceRequestsPerMinute = 60
@@ -21,6 +23,8 @@ struct HubServices: Sendable {
     var config: AppConfig
     var now: @Sendable () -> Date
     var upstream: any Upstream
+    /// The NOTAM provider, when `NMS_ENABLED` and its settings are present.
+    var nms: NMSClient?
     var attestVerifier: AppAttestVerifier?
     var sigmetCache: SigmetCache
     var deviceLimiter: RateLimiter

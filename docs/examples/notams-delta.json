@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "notams": [
+    {
+      "id": { "series": "A", "number": 1452, "year": 2026 },
+      "location": "NFFN",
+      "action": "replace",
+      "references": { "series": "A", "number": 1380, "year": 2026 },
+      "qCode": "QFAXX",
+      "validFrom": "2026-12-01T09:10:00Z",
+      "validTo": "2026-12-31T05:00:00Z",
+      "isPermanent": false,
+      "isEstimatedEnd": false,
+      "schedule": null,
+      "publishedAt": "2026-12-01T09:08:00Z",
+      "raw": "A1452/26 NOTAMR A1380/26\r\nQ) NFFF/QFAXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2612010910 C) 2612310500\r\nE) AD OPERATIONAL BUT CTN ADZ TWY GOLF NOT AVBL FOR USE BY B777 AND A350 ACFT TYPE.",
+      "source": { "provider": "faa-nms", "fetchedAt": "2026-12-01T09:11:30Z" },
+      "designator": "A1452/26",
+      "fir": "NFFF",
+      "q": { "traffic": "IV", "purpose": "NBO", "scope": "A", "lowerFL": 0, "upperFL": 999, "lat": -17.75, "lon": 177.45, "radiusNM": 5 }
+    }
+  ],
+  "removed": [
+    { "id": { "series": "A", "number": 1380, "year": 2026 }, "location": "NFFN" }
+  ],
+  "cursor": "MS4xMjM0NjAuTkZGTk5aQUEu",
+  "fullReload": false,
+  "coverage": { "NFFN": "complete", "NZAA": "complete" }
+}

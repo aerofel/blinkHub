@@ -92,3 +92,48 @@ enum HTTPDate {
                                                   minute: time[1], second: time[2]))
     }
 }
+
+/// A plain request for clients that need methods, headers or bodies (the NOTAM provider).
+struct OutboundRequest: Sendable {
+    var method: HTTPMethod = .GET
+    var url: String
+    var headers: [(String, String)] = []
+    var body: Data? = nil
+    var maxBytes: Int = 1 << 20
+    var timeout: TimeAmount = .seconds(30)
+}
+
+struct OutboundResponse: Sendable {
+    var status: Int
+    var headers: [(String, String)]
+    var body: Data
+
+    func header(_ name: String) -> String? {
+        headers.first { $0.0.lowercased() == name.lowercased() }?.1
+    }
+}
+
+/// Request/response HTTP (a protocol so that tests can replace it). Any status is returned, not thrown.
+protocol HTTPTransport: Sendable {
+    func send(_ request: OutboundRequest) async throws -> OutboundResponse
+}
+
+extension HTTPUpstream: HTTPTransport {
+    func send(_ r: OutboundRequest) async throws -> OutboundResponse {
+        var request = HTTPClientRequest(url: r.url)
+        request.method = r.method
+        request.headers.add(name: "User-Agent", value: userAgent)
+        for (name, value) in r.headers { request.headers.add(name: name, value: value) }
+        if let body = r.body { request.body = .bytes(ByteBuffer(bytes: body)) }
+        let response = try await client.execute(request, timeout: r.timeout)
+        var buffer: ByteBuffer
+        do {
+            buffer = try await response.body.collect(upTo: r.maxBytes)
+        } catch is NIOTooManyBytesError {
+            throw UpstreamError.tooLarge(r.maxBytes)
+        }
+        return OutboundResponse(status: Int(response.status.code),
+                                headers: response.headers.map { ($0.name, $0.value) },
+                                body: buffer.readData(length: buffer.readableBytes) ?? Data())
+    }
+}

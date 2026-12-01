@@ -36,10 +36,12 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
     if verifier == nil {
         app.logger.error("App Attest root certificate unavailable: registration answers 'try later'")
     }
+    let live = HTTPUpstream(userAgent: config.userAgent)
     app.hub = HubServices(
         config: config,
         now: dependencies.now,
-        upstream: dependencies.upstream ?? HTTPUpstream(userAgent: config.userAgent),
+        upstream: dependencies.upstream ?? live,
+        nms: NMSClient(config: config.nms, transport: dependencies.transport ?? live, now: dependencies.now),
         attestVerifier: verifier,
         sigmetCache: SigmetCache(),
         deviceLimiter: RateLimiter(limit: dependencies.deviceRequestsPerMinute, now: dependencies.now),
@@ -48,6 +50,8 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
     Migrations.register(on: app)
     app.asyncCommands.use(AppCommand(), as: "app")
     app.asyncCommands.use(DeviceCommand(), as: "device")
+    app.asyncCommands.use(WatchCommand(), as: "watch")
+    app.asyncCommands.use(NotamCommand(), as: "notam")
 
     try routes(app)
 

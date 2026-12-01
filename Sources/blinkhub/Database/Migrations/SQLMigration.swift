@@ -35,6 +35,7 @@ enum Migrations {
         app.migrations.add(M003_Product())
         app.migrations.add(M004_Weather())
         app.migrations.add(M005_Apps())
+        app.migrations.add(M006_Notam())
     }
 }
 

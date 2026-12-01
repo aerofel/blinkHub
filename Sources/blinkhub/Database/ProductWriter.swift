@@ -22,8 +22,16 @@ struct ProductInput: Sendable {
     var bbox: BoundingBox? = nil
     var fetchedAt: Date
     var typed: TypedRow? = nil
+    /// The upstream structured item (`product_payload`), written with the product when it is new or changed.
+    var payload: Payload? = nil
 
     var rawSHA256: Data { Data(SHA256.hash(data: Data(raw.utf8))) }
+}
+
+struct Payload: Sendable {
+    /// `geojson`, `json`, `iwxxm` or `aixm-5.1`.
+    var format: String
+    var body: String
 }
 
 /// What happened to one input.
@@ -137,6 +145,7 @@ struct WriteContext {
                     let seq = nextSeq()
                     try await update(id: found.id, input, sha: sha, seq: seq)
                     if let typed = input.typed { try await write(typed, productID: found.id) }
+                    if let payload = input.payload { try await write(payload, productID: found.id) }
                     stats.changed += 1
                     outcomes.append(.changed(id: found.id, seq: seq))
                 }
@@ -144,6 +153,7 @@ struct WriteContext {
                 let seq = nextSeq()
                 let id = try await insert(input, sha: sha, seq: seq)
                 if let typed = input.typed { try await write(typed, productID: id) }
+                if let payload = input.payload { try await write(payload, productID: id) }
                 existing["\(input.kind)|\(input.sourceID)|\(input.naturalKey)"] = (id, sha)
                 stats.new += 1
                 outcomes.append(.inserted(id: id, seq: seq))
@@ -235,6 +245,14 @@ struct WriteContext {
             """).run()
     }
 
+    private func write(_ payload: Payload, productID id: UInt64) async throws {
+        try await sql.raw("""
+            INSERT INTO product_payload (product_id, format, body) VALUES (\(bind: id), \(bind: payload.format),
+              \(bind: payload.body))
+            ON DUPLICATE KEY UPDATE body = VALUES(body)
+            """).run()
+    }
+
     private func write(_ typed: TypedRow, productID id: UInt64) async throws {
         switch typed {
         case .metar(let m):
@@ -278,6 +296,31 @@ struct WriteContext {
                   move_kt = VALUES(move_kt), intensity = VALUES(intensity), valid_from = VALUES(valid_from),
                   valid_to = VALUES(valid_to), undrawn = VALUES(undrawn), cancels_series = VALUES(cancels_series)
                 """).run()
+        case .notam(let n):
+            try await sql.raw("""
+                INSERT INTO notam (product_id, upstream_id, classification, account_id, series, number, year, type,
+                  ref_series, ref_number, ref_year, location, affected_fir, q_code, q_traffic, q_purpose, q_scope,
+                  q_lower_fl, q_upper_fl, q_lat, q_lon, q_radius_nm, valid_from, valid_to, is_permanent,
+                  is_estimated_end, schedule, lower_limit, upper_limit, text_e, published_at, upstream_updated)
+                VALUES (\(bind: id), \(bind: n.upstreamID), \(bind: n.classification), \(bind: n.accountID),
+                  \(bind: n.series), \(bind: n.number), \(bind: n.year), \(bind: n.type), \(bind: n.refSeries),
+                  \(bind: n.refNumber), \(bind: n.refYear), \(bind: n.location), \(bind: n.affectedFIR), \(bind: n.qCode),
+                  \(bind: n.qTraffic), \(bind: n.qPurpose), \(bind: n.qScope), \(bind: n.qLowerFL), \(bind: n.qUpperFL),
+                  \(bind: n.qLat), \(bind: n.qLon), \(bind: n.qRadiusNM), \(bind: n.validFrom), \(bind: n.validTo),
+                  \(bind: n.isPermanent), \(bind: n.isEstimatedEnd), \(bind: n.schedule), \(bind: n.lowerLimit),
+                  \(bind: n.upperLimit), \(bind: n.textE), \(bind: n.publishedAt), \(bind: n.upstreamUpdated))
+                ON DUPLICATE KEY UPDATE upstream_id = VALUES(upstream_id), account_id = VALUES(account_id),
+                  series = VALUES(series), number = VALUES(number), year = VALUES(year), type = VALUES(type),
+                  ref_series = VALUES(ref_series), ref_number = VALUES(ref_number), ref_year = VALUES(ref_year),
+                  location = VALUES(location), affected_fir = VALUES(affected_fir), q_code = VALUES(q_code),
+                  q_traffic = VALUES(q_traffic), q_purpose = VALUES(q_purpose), q_scope = VALUES(q_scope),
+                  q_lower_fl = VALUES(q_lower_fl), q_upper_fl = VALUES(q_upper_fl), q_lat = VALUES(q_lat),
+                  q_lon = VALUES(q_lon), q_radius_nm = VALUES(q_radius_nm), valid_from = VALUES(valid_from),
+                  valid_to = VALUES(valid_to), is_permanent = VALUES(is_permanent),
+                  is_estimated_end = VALUES(is_estimated_end), schedule = VALUES(schedule),
+                  lower_limit = VALUES(lower_limit), upper_limit = VALUES(upper_limit), text_e = VALUES(text_e),
+                  published_at = VALUES(published_at), upstream_updated = VALUES(upstream_updated)
+                """).run()
         }
     }
 }
@@ -287,6 +330,41 @@ enum TypedRow: Sendable {
     case metar(MetarRow)
     case taf(TafRow)
     case sigmet(SigmetRow)
+    case notam(NotamRow)
+}
+
+struct NotamRow: Sendable {
+    var upstreamID: String
+    var classification: String
+    var accountID: String?
+    var series: String
+    var number: Int
+    var year: Int
+    var type: String
+    var refSeries: String?
+    var refNumber: Int?
+    var refYear: Int?
+    var location: String
+    var affectedFIR: String?
+    var qCode: String?
+    var qTraffic: String?
+    var qPurpose: String?
+    var qScope: String?
+    var qLowerFL: Int?
+    var qUpperFL: Int?
+    var qLat: Double?
+    var qLon: Double?
+    var qRadiusNM: Int?
+    var validFrom: Date
+    var validTo: Date?
+    var isPermanent: Bool
+    var isEstimatedEnd: Bool
+    var schedule: String?
+    var lowerLimit: String?
+    var upperLimit: String?
+    var textE: String?
+    var publishedAt: Date
+    var upstreamUpdated: Date?
 }
 
 struct MetarRow: Sendable {

@@ -138,7 +138,7 @@ struct FeedRunner: Sendable {
                 logger.warning("feed \(feed.name) failed: \(text)")
                 try await sql.raw("""
                     UPDATE ingestion_run SET finished_at = \(bind: services.now()), status = 'failed',
-                      http_status = \(bind: (error as? UpstreamError)?.httpStatus), error = \(bind: text)
+                      http_status = \(bind: (error as? UpstreamError)?.httpStatus ?? (error as? NMSError)?.httpStatus), error = \(bind: text)
                     WHERE id = \(bind: runID)
                     """).run()
                 try await sql.raw("""
