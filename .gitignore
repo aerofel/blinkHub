@@ -1,0 +1,27 @@
+# Build products
+.build/
+.swiftpm/
+*.xcodeproj
+DerivedData/
+.DS_Store
+
+# Local configuration and secrets (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pem
+!Sources/blinkhub/Resources/*.pem
+*.key
+*.mobileprovision
+
+# Office files and mail exports never belong here
+*.xlsx
+*.docx
+*.eml
+
+# Private notes and fixtures
+private/
+*.private.md
+Tests/Fixtures/private/
