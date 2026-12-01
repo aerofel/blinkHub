@@ -1,0 +1,14 @@
+import Vapor
+
+func routes(_ app: Application) throws {
+    // Loopback only: Apache does not proxy it (§10.4).
+    try app.register(collection: HealthController())
+
+    let v1 = app.grouped("v1")
+    try v1.register(collection: MetaController())
+    try v1.register(collection: AttestController())
+
+    let authenticated = v1.grouped(BearerAuthenticator(), DeviceSession.guardMiddleware(), DeviceRateLimitMiddleware())
+    try authenticated.register(collection: WeatherController())
+    try authenticated.register(collection: SigmetController())
+}

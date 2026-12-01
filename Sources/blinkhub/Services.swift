@@ -1,0 +1,46 @@
+import Foundation
+import Vapor
+import X509
+
+/// What tests may replace; production uses the defaults.
+struct Dependencies: Sendable {
+    /// The clock of every expiry and validity decision.
+    var now: @Sendable () -> Date = { Date() }
+    /// Outbound HTTP; nil means the live client.
+    var upstream: (any Upstream)? = nil
+    /// The trusted App Attest roots; nil when they could not be loaded (registration then answers "try later").
+    var attestRoots: [Certificate]? = AppleAppAttestRoot.certificates()
+    var deviceRequestsPerMinute = 60
+    var addressRequestsPerMinute = 30
+    /// Starts the feeds when the command is `serve` and `INGEST_ENABLED` is true.
+    var startIngestion = true
+}
+
+/// Everything the routes and background tasks share, set once by `configure`.
+struct HubServices: Sendable {
+    var config: AppConfig
+    var now: @Sendable () -> Date
+    var upstream: any Upstream
+    var attestVerifier: AppAttestVerifier?
+    var sigmetCache: SigmetCache
+    var deviceLimiter: RateLimiter
+    var addressLimiter: RateLimiter
+}
+
+extension Application {
+    private struct ServicesKey: StorageKey {
+        typealias Value = HubServices
+    }
+
+    var hub: HubServices {
+        get {
+            guard let s = storage[ServicesKey.self] else { fatalError("configure(_:) has not run") }
+            return s
+        }
+        set { storage[ServicesKey.self] = newValue }
+    }
+}
+
+extension Request {
+    var hub: HubServices { application.hub }
+}

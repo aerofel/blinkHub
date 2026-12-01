@@ -1,0 +1,64 @@
+import BlinkHubCore
+import Fluent
+import FluentMySQLDriver
+import Foundation
+import Vapor
+
+/// Sets up the database, middleware, migrations, commands, routes and background tasks of one instance.
+func configure(_ app: Application, config: AppConfig, dependencies: Dependencies) async throws {
+    app.logger.logLevel = config.logLevel
+    app.http.server.configuration.port = config.port
+
+    // MariaDB on loopback (§5.1). TLS is switched off explicitly because the connection never leaves the machine;
+    // AppConfig refuses to load when DATABASE_HOST is not a loopback address.
+    let mysql = MySQLConfiguration(
+        hostname: config.database.host,
+        port: config.database.port,
+        username: config.database.username,
+        password: config.database.password,
+        database: config.database.name,
+        tlsConfiguration: nil)
+    app.databases.use(.mysql(configuration: mysql, maxConnectionsPerEventLoop: 2, connectionPoolTimeout: .seconds(10)),
+                      as: .mysql)
+
+    // The wire format: ISO 8601 UTC times with Z (contract §2).
+    ContentConfiguration.global.use(encoder: WireJSON.encoder(), for: .json)
+    ContentConfiguration.global.use(decoder: WireJSON.decoder(), for: .json)
+
+    // Errors in the contract's shape replace Vapor's default error middleware; validators run inside it.
+    app.middleware = Middlewares()
+    app.middleware.use(ContractErrorMiddleware(), at: .beginning)
+    app.middleware.use(ResponseValidatorsMiddleware())
+
+    let verifier = dependencies.attestRoots.map {
+        AppAttestVerifier(roots: $0, allowDevelopment: config.attestAllowDevelopment, now: dependencies.now)
+    }
+    if verifier == nil {
+        app.logger.error("App Attest root certificate unavailable: registration answers 'try later'")
+    }
+    app.hub = HubServices(
+        config: config,
+        now: dependencies.now,
+        upstream: dependencies.upstream ?? HTTPUpstream(userAgent: config.userAgent),
+        attestVerifier: verifier,
+        sigmetCache: SigmetCache(),
+        deviceLimiter: RateLimiter(limit: dependencies.deviceRequestsPerMinute, now: dependencies.now),
+        addressLimiter: RateLimiter(limit: dependencies.addressRequestsPerMinute, now: dependencies.now))
+
+    Migrations.register(on: app)
+    app.asyncCommands.use(AppCommand(), as: "app")
+    app.asyncCommands.use(DeviceCommand(), as: "device")
+
+    try routes(app)
+
+    if dependencies.startIngestion, config.ingestEnabled, isServeCommand(app.environment.arguments) {
+        app.lifecycle.use(IngestLifecycle())
+    }
+}
+
+/// `blinkhub serve …`, or no command at all (Vapor's default command is `serve`).
+func isServeCommand(_ arguments: [String]) -> Bool {
+    guard arguments.count > 1 else { return true }
+    let first = arguments[1]
+    return first == "serve" || first.hasPrefix("-")
+}

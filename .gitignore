@@ -12,7 +12,6 @@ DerivedData/
 *.p8
 *.p12
 *.pem
-!Sources/blinkhub/Resources/*.pem
 *.key
 *.mobileprovision
 
