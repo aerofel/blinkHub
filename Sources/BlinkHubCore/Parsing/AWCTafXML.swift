@@ -29,6 +29,10 @@ public enum AWCTafXML {
         if !parser.parse() {
             throw ParseError.malformedDocument(parser.parserError.map { "\($0)" } ?? "XML error")
         }
+        // Linux Foundation's XMLParser returns true for a truncated document; require a closed root element.
+        guard delegate.sawRoot, delegate.depth == 0 else {
+            throw ParseError.malformedDocument("truncated XML document")
+        }
         return delegate.report
     }
 
@@ -41,9 +45,13 @@ public enum AWCTafXML {
         var count = 0
         var minVisibility: Int?
         var minCeiling: Int?
+        var depth = 0
+        var sawRoot = false
 
         func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?,
                     attributes: [String: String] = [:]) {
+            depth += 1
+            sawRoot = true
             text = ""
             switch name {
             case "TAF":
@@ -70,6 +78,7 @@ public enum AWCTafXML {
         }
 
         func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
+            depth -= 1
             guard inTAF else { return }
             let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             switch name {
