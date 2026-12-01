@@ -1,0 +1,1724 @@
+{
+ "data": {
+  "geojson": [
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        [
+         [
+          46.79999999999999,
+          43.98258664321401
+         ],
+         [
+          46.90036178245111,
+          43.97622417966875
+         ],
+         [
+          46.997611560859035,
+          43.95733412580946
+         ],
+         [
+          47.08873964484278,
+          43.92650199497992
+         ],
+         [
+          47.17093686892526,
+          43.88468224853966
+         ],
+         [
+          47.241684859715065,
+          43.833167105861975
+         ],
+         [
+          47.29883500989526,
+          43.773544621399864
+         ],
+         [
+          47.34067348087339,
+          43.70764763986585
+         ],
+         [
+          47.365970336619185,
+          43.63749552894865
+         ],
+         [
+          47.37401172774208,
+          43.565230774519165
+         ],
+         [
+          47.364614828644534,
+          43.493052606658324
+         ],
+         [
+          47.33812592644775,
+          43.423149814719366
+         ],
+         [
+          47.29540263151186,
+          43.357634820343876
+         ],
+         [
+          47.23778160874143,
+          43.298480926255294
+         ],
+         [
+          47.16703351760415,
+          43.24746446368527
+         ],
+         [
+          47.08530701237067,
+          43.20611333890728
+         ],
+         [
+          46.99506371749437,
+          43.175663243173375
+         ],
+         [
+          46.8990060858849,
+          43.15702255044755
+         ],
+         [
+          46.79999999999999,
+          43.150746690119334
+         ],
+         [
+          46.7009939141151,
+          43.15702255044755
+         ],
+         [
+          46.60493628250563,
+          43.175663243173375
+         ],
+         [
+          46.514692987629324,
+          43.20611333890728
+         ],
+         [
+          46.43296648239584,
+          43.24746446368527
+         ],
+         [
+          46.362218391258565,
+          43.298480926255294
+         ],
+         [
+          46.304597368488125,
+          43.357634820343876
+         ],
+         [
+          46.26187407355224,
+          43.423149814719366
+         ],
+         [
+          46.23538517135545,
+          43.493052606658324
+         ],
+         [
+          46.2259882722579,
+          43.565230774519165
+         ],
+         [
+          46.23402966338081,
+          43.63749552894864
+         ],
+         [
+          46.25932651912661,
+          43.70764763986585
+         ],
+         [
+          46.30116499010474,
+          43.773544621399864
+         ],
+         [
+          46.35831514028492,
+          43.833167105861975
+         ],
+         [
+          46.429063131074734,
+          43.88468224853966
+         ],
+         [
+          46.51126035515721,
+          43.92650199497992
+         ],
+         [
+          46.60238843914096,
+          43.95733412580946
+         ],
+         [
+          46.69963821754888,
+          43.97622417966875
+         ],
+         [
+          46.79999999999999,
+          43.98258664321401
+         ]
+        ]
+       ],
+       "type": "Polygon"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "URRV",
+       "classification": "INTL",
+       "coordinates": "4334N04648E",
+       "effectiveEnd": "2026-12-02T15:00:00.000Z",
+       "effectiveStart": "2026-12-02T05:00:00.000Z",
+       "icaoLocation": "URRV",
+       "id": "NMS_ID_1796113702022000",
+       "issued": "2026-12-01T08:26:00.000Z",
+       "lastUpdated": "2026-12-01T08:28:00.000Z",
+       "location": "URRV",
+       "lowerLimit": "GND",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "N1443/26",
+       "purpose": "BO",
+       "radius": "25",
+       "scope": "W",
+       "selectionCode": "QRTCA",
+       "series": "N",
+       "text": "AIRSPACE CLSD AS FLW:\r\n1. AREA: 435629N0464506E-435743N0465201E-435547N0465254E-\r\n         433432N0465400E-431047N0464957E-430942N0464457E-\r\n         433057N0464551E-433539N0464802E-434840N0464103E-\r\n         434909N0464102E-434932N0464156E-434821N0464340E-\r\n         435000N0464533E-435629N0464506E\r\n   300M AMSL-720M AMSL.\r\n2. WI CIRCLE RADIUS 1KM CENTRE 433601N0464945E\r\n   GND-720M AMSL.\r\n3. WI CIRCLE RADIUS 1KM CENTRE 433553N0465017E\r\n   GND-720M AMSL.",
+       "traffic": "IV",
+       "type": "N",
+       "upperLimit": "720M AMSL",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "N1443/26 NOTAMN\r\nQ)URRV/QRTCA/IV/BO/W/000/030/4334N04648E025\r\nA)URRV B)2612020500 C)2612021500\r\nE)AIRSPACE CLSD AS FLW:\r\n1. AREA: 435629N0464506E-435743N0465201E-435547N0465254E-\r\n         433432N0465400E-431047N0464957E-430942N0464457E-\r\n         433057N0464551E-433539N0464802E-434840N0464103E-\r\n         434909N0464102E-434932N0464156E-434821N0464340E-\r\n         435000N0464533E-435629N0464506E\r\n   300M AMSL-720M AMSL.\r\n2. WI CIRCLE RADIUS 1KM CENTRE 433601N0464945E\r\n   GND-720M AMSL.\r\n3. WI CIRCLE RADIUS 1KM CENTRE 433553N0465017E\r\n   GND-720M AMSL.\r\nF)GND  G)720M AMSL",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        46.916667,
+        43.566667
+       ],
+       "type": "Point"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "URRV",
+       "cancelationDate": "2026-12-01T08:28:00.000Z",
+       "classification": "INTL",
+       "coordinates": "4334N04655E",
+       "effectiveEnd": "2026-12-02T15:00:00.000Z",
+       "effectiveStart": "2026-12-01T05:00:00.000Z",
+       "icaoLocation": "URRV",
+       "id": "NMS_ID_1795979764977000",
+       "issued": "2026-11-29T19:13:00.000Z",
+       "lastUpdated": "2026-12-01T08:28:00.000Z",
+       "location": "URRV",
+       "lowerLimit": "300M AMSL",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "N1333/26",
+       "purpose": "NBO",
+       "schedule": "DAILY 0500-1500",
+       "scope": "E",
+       "selectionCode": "QARLC",
+       "series": "N",
+       "text": "ATS RTE SEGMENT CLSD:\r\nKR383 VUNMI-EMTEZ.",
+       "traffic": "IV",
+       "type": "N",
+       "upperLimit": "700M AMSL",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "N1333/26 NOTAMN\r\nQ)URRV/QARLC/IV/NBO/E/010/030/4334N04655E034\r\nA)URRV B)2612010500 C)2612021500\r\nD)DAILY 0500-1500\r\nE)ATS RTE SEGMENT CLSD:\r\nKR383 VUNMI-EMTEZ.\r\nF)300M AMSL  G)700M AMSL",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        [
+         [
+          46.916666666666664,
+          44.13231783477106
+         ],
+         [
+          47.053497882542814,
+          44.12364321282212
+         ],
+         [
+          47.18605488143821,
+          44.0978904246822
+         ],
+         [
+          47.31020792619325,
+          44.05586351960945
+         ],
+         [
+          47.42210993783427,
+          43.998872371916704
+         ],
+         [
+          47.518322535599395,
+          43.92868875621995
+         ],
+         [
+          47.59592497118258,
+          43.84748751960921
+         ],
+         [
+          47.65260215597901,
+          43.75777528238791
+         ],
+         [
+          47.68670930644105,
+          43.66230949229523
+         ],
+         [
+          47.69731207714797,
+          43.564010877350306
+         ],
+         [
+          47.68420228833794,
+          43.46587239762565
+         ],
+         [
+          47.64789039115423,
+          43.370867708408994
+         ],
+         [
+          47.5895765963981,
+          43.281861947183394
+         ],
+         [
+          47.51110310760159,
+          43.201527378729665
+         ],
+         [
+          47.41489016654062,
+          43.13226610897152
+         ],
+         [
+          47.30385868215316,
+          43.07614173647393
+         ],
+         [
+          47.18134212813242,
+          43.03482147138888
+         ],
+         [
+          47.050990219254544,
+          43.009529928337145
+         ],
+         [
+          46.916666666666664,
+          43.00101549856229
+         ],
+         [
+          46.7823431140788,
+          43.009529928337145
+         ],
+         [
+          46.65199120520092,
+          43.03482147138888
+         ],
+         [
+          46.52947465118018,
+          43.07614173647393
+         ],
+         [
+          46.418443166792706,
+          43.13226610897152
+         ],
+         [
+          46.322230225731744,
+          43.201527378729665
+         ],
+         [
+          46.24375673693523,
+          43.281861947183394
+         ],
+         [
+          46.18544294217911,
+          43.370867708408994
+         ],
+         [
+          46.14913104499539,
+          43.46587239762565
+         ],
+         [
+          46.13602125618537,
+          43.564010877350306
+         ],
+         [
+          46.14662402689229,
+          43.66230949229522
+         ],
+         [
+          46.18073117735433,
+          43.75777528238791
+         ],
+         [
+          46.237408362150745,
+          43.84748751960921
+         ],
+         [
+          46.31501079773395,
+          43.92868875621995
+         ],
+         [
+          46.411223395499064,
+          43.998872371916704
+         ],
+         [
+          46.52312540714009,
+          44.05586351960945
+         ],
+         [
+          46.64727845189513,
+          44.0978904246822
+         ],
+         [
+          46.77983545079053,
+          44.12364321282212
+         ],
+         [
+          46.916666666666664,
+          44.13231783477106
+         ]
+        ]
+       ],
+       "type": "Polygon"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "URRV",
+       "classification": "INTL",
+       "coordinates": "4334N04655E",
+       "effectiveEnd": "2026-12-04T08:22:00.000Z",
+       "effectiveStart": "2026-12-01T08:22:00.000Z",
+       "icaoLocation": "URRV",
+       "id": "NMS_ID_1796113705165000",
+       "issued": "2026-12-01T08:26:00.000Z",
+       "lastUpdated": "2026-12-01T08:28:00.000Z",
+       "location": "URRV",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "N1444/26",
+       "radius": "34",
+       "scope": "E",
+       "selectionCode": "QARXX",
+       "series": "N",
+       "text": "CNL. NEW NOTAM TO FLW.",
+       "type": "C",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "N1444/26 NOTAMC N1333/26\r\nQ)URRV/QARXX///E/010/030/4334N04655E034\r\nA)URRV B)2612010822\r\nE)CNL. NEW NOTAM TO FLW.",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        [
+         [
+          32.466666666666676,
+          30.83324373051901
+         ],
+         [
+          32.476760013433186,
+          30.8324850885549
+         ],
+         [
+          32.486546212717414,
+          30.83023224895312
+         ],
+         [
+          32.495727505950356,
+          30.826553764842398
+         ],
+         [
+          32.50402462026852,
+          30.821561560924575
+         ],
+         [
+          32.51118529077676,
+          30.815407513847465
+         ],
+         [
+          32.516991944899516,
+          30.808278814408126
+         ],
+         [
+          32.5212683130057,
+          30.800392255305795
+         ],
+         [
+          32.52388476450229,
+          30.791987620979974
+         ],
+         [
+          32.52476220968892,
+          30.783320383161765
+         ],
+         [
+          32.523874453310206,
+          30.774653926333773
+         ],
+         [
+          32.521248934301276,
+          30.766251540779916
+         ],
+         [
+          32.51696583603719,
+          30.75836842699679
+         ],
+         [
+          32.51115560086768,
+          30.751243953868254
+         ],
+         [
+          32.503994930352754,
+          30.745094404338513
+         ],
+         [
+          32.49570139707107,
+          30.740106426734076
+         ],
+         [
+          32.486526833993736,
+          30.73643138794651
+         ],
+         [
+          32.47674970222853,
+          30.73418079712016
+         ],
+         [
+          32.466666666666676,
+          30.733422936147644
+         ],
+         [
+          32.45658363110482,
+          30.73418079712016
+         ],
+         [
+          32.44680649933961,
+          30.73643138794651
+         ],
+         [
+          32.43763193626227,
+          30.740106426734076
+         ],
+         [
+          32.429338402980584,
+          30.745094404338513
+         ],
+         [
+          32.42217773246566,
+          30.751243953868254
+         ],
+         [
+          32.41636749729616,
+          30.75836842699679
+         ],
+         [
+          32.41208439903207,
+          30.766251540779916
+         ],
+         [
+          32.40945888002314,
+          30.774653926333773
+         ],
+         [
+          32.40857112364443,
+          30.783320383161765
+         ],
+         [
+          32.40944856883105,
+          30.791987620979974
+         ],
+         [
+          32.41206502032765,
+          30.800392255305795
+         ],
+         [
+          32.41634138843382,
+          30.808278814408126
+         ],
+         [
+          32.422148042556586,
+          30.815407513847465
+         ],
+         [
+          32.42930871306482,
+          30.821561560924575
+         ],
+         [
+          32.43760582738299,
+          30.826553764842398
+         ],
+         [
+          32.44678712061593,
+          30.83023224895312
+         ],
+         [
+          32.456573319900166,
+          30.8324850885549
+         ],
+         [
+          32.466666666666676,
+          30.83324373051901
+         ]
+        ]
+       ],
+       "type": "Polygon"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "HECC",
+       "classification": "INTL",
+       "coordinates": "3047N03228E",
+       "effectiveEnd": "2026-12-30T22:00:00.000Z",
+       "effectiveStart": "2026-12-03T04:05:00.000Z",
+       "icaoLocation": "HECC",
+       "id": "NMS_ID_1796113728598000",
+       "issued": "2026-12-01T08:28:00.000Z",
+       "lastUpdated": "2026-12-01T08:28:00.000Z",
+       "location": "HECC",
+       "lowerLimit": "GND",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "W2404/26",
+       "purpose": "BO",
+       "radius": "3",
+       "schedule": "03 10 24 0405-1530\r\n05-09 12-16 19-23 26-30 0405-2200",
+       "scope": "W",
+       "selectionCode": "QRDCA",
+       "series": "W",
+       "text": "DANGER AREA HED27 IS ACT.",
+       "traffic": "IV",
+       "type": "N",
+       "upperLimit": "FL150",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "W2404/26 NOTAMN\r\nQ)HECC/QRDCA/IV/BO/W/000/150/3047N03228E003\r\nA)HECC B)2612030405 C)2612302200\r\nD)03 10 24 0405-1530\r\n05-09 12-16 19-23 26-30 0405-2200\r\nE)DANGER AREA HED27 IS ACT.\r\nF)GND G)FL150",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        18.916666666666668,
+        52.03333333333333
+       ],
+       "type": "Point"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "EPWW",
+       "cancelationDate": "2026-12-01T08:27:00.000Z",
+       "classification": "INTL",
+       "coordinates": "5202N01855E",
+       "effectiveEnd": "2026-12-01T23:59:00Z",
+       "effectiveStart": "2026-09-01T14:33:00Z",
+       "estimated": "True",
+       "icaoLocation": "EPWW",
+       "id": "NMS_ID_1788273210076000",
+       "issued": "2026-09-01T14:33:00Z",
+       "lastUpdated": "2026-12-01T08:28:00Z",
+       "location": "EPWW",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "C0820/26",
+       "purpose": "NBO",
+       "radius": "242",
+       "scope": "E",
+       "selectionCode": "QAFXX",
+       "series": "C",
+       "text": "DUE TO THE CRISIS SITUATION IN UKRAINE AND INCREASED MILITARY \r\nACTIVITY, BASED ON OPERATIONAL SITUATION, AIRSPACE USERS MIGHT \r\nEXPECT TACTICAL FLIGHT RESTRICTIONS IN EPWWNL, EPWWNH, EPWWEL, \r\nEPWWEH ACC WARSZAWA SECTORS.\r\nDEP/ARR EPWA, EPMO VIA SID BAMSO/STAR NEPOX MIGHT BE TACTICALLY \r\nRESTRICTED TO MAINTAIN FL LOWER THAN FL225 FOR DISTANCE \r\nOF 100NM-140NM AFTER PASSING LAST POINT OF SID OR PRIOR REACHING \r\nFIRST POINT OF STAR.",
+       "traffic": "IV",
+       "type": "R",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "6000"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "C0820/26 NOTAMR C0550/26\r\nQ) EPWW/QAFXX/IV/NBO/E /000/999/5202N01855E242\r\nA) EPWW B) 2609011433 C) 2612012359EST\r\nE) DUE TO THE CRISIS SITUATION IN UKRAINE AND INCREASED MILITARY \r\nACTIVITY, BASED ON OPERATIONAL SITUATION, AIRSPACE USERS MIGHT \r\nEXPECT TACTICAL FLIGHT RESTRICTIONS IN EPWWNL, EPWWNH, EPWWEL, \r\nEPWWEH ACC WARSZAWA SECTORS.\r\nDEP/ARR EPWA, EPMO VIA SID BAMSO/STAR NEPOX MIGHT BE TACTICALLY \r\nRESTRICTED TO MAINTAIN FL LOWER THAN FL225 FOR DISTANCE \r\nOF 100NM-140NM AFTER PASSING LAST POINT OF SID OR PRIOR REACHING \r\nFIRST POINT OF STAR.",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        18.916666666666668,
+        52.03333333333333
+       ],
+       "type": "Point"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "EPWW",
+       "classification": "INTL",
+       "coordinates": "5202N01855E",
+       "effectiveEnd": "2027-03-01T23:59:00Z",
+       "effectiveStart": "2026-12-01T08:27:00Z",
+       "estimated": "True",
+       "icaoLocation": "EPWW",
+       "id": "NMS_ID_1796113655416000",
+       "issued": "2026-12-01T08:27:00Z",
+       "lastUpdated": "2026-12-01T08:28:00Z",
+       "location": "EPWW",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "C1120/26",
+       "purpose": "NBO",
+       "radius": "242",
+       "scope": "E",
+       "selectionCode": "QAFXX",
+       "series": "C",
+       "text": "DUE TO THE CRISIS SITUATION IN UKRAINE AND INCREASED MILITARY \r\nACTIVITY, BASED ON OPERATIONAL SITUATION, AIRSPACE USERS MIGHT \r\nEXPECT TACTICAL FLIGHT RESTRICTIONS IN EPWWNL, EPWWNH, EPWWEL, \r\nEPWWEH ACC WARSZAWA SECTORS.\r\nDEP/ARR EPWA, EPMO VIA SID BAMSO/STAR NEPOX MIGHT BE TACTICALLY \r\nRESTRICTED TO MAINTAIN FL LOWER THAN FL225 FOR DISTANCE \r\nOF 100NM-140NM AFTER PASSING LAST POINT OF SID OR PRIOR REACHING \r\nFIRST POINT OF STAR.",
+       "traffic": "IV",
+       "type": "R",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "6000"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "C1120/26 NOTAMR C0820/26\r\nQ) EPWW/QAFXX/IV/NBO/E /000/999/5202N01855E242\r\nA) EPWW B) 2612010827 C) 2703012359EST\r\nE) DUE TO THE CRISIS SITUATION IN UKRAINE AND INCREASED MILITARY \r\nACTIVITY, BASED ON OPERATIONAL SITUATION, AIRSPACE USERS MIGHT \r\nEXPECT TACTICAL FLIGHT RESTRICTIONS IN EPWWNL, EPWWNH, EPWWEL, \r\nEPWWEH ACC WARSZAWA SECTORS.\r\nDEP/ARR EPWA, EPMO VIA SID BAMSO/STAR NEPOX MIGHT BE TACTICALLY \r\nRESTRICTED TO MAINTAIN FL LOWER THAN FL225 FOR DISTANCE \r\nOF 100NM-140NM AFTER PASSING LAST POINT OF SID OR PRIOR REACHING \r\nFIRST POINT OF STAR.",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        31.2,
+        47.8
+       ],
+       "type": "Point"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "UKXX",
+       "cancelationDate": "2026-12-01T08:32:00.000Z",
+       "classification": "INTL",
+       "coordinates": "4748N03112E",
+       "effectiveEnd": "2026-12-02T09:00:00.000Z",
+       "effectiveStart": "2026-11-02T09:00:00.000Z",
+       "estimated": "True",
+       "icaoLocation": "UKBV",
+       "id": "NMS_ID_1793610112259000",
+       "issued": "2026-11-02T09:01:00.000Z",
+       "lastUpdated": "2026-12-01T08:32:00.000Z",
+       "location": "UKBV",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "A0099/26",
+       "purpose": "K",
+       "scope": "K",
+       "selectionCode": "QKKKK",
+       "series": "A",
+       "text": "CHECKLIST\r\nYEAR=2022 0305 0306\r\nYEAR=2023 NIL\r\nYEAR=2024 NIL\r\nYEAR=2025 NIL\r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096\r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 06/26 EFFECTIVE DATE 01 OCT 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A04/25 EFFECTIVE DATE 01 JAN 2026\r\nAIC CHECKLIST\r\nA06/17 A11/21 A01/23 A02/23 A03/23 A02/25 \r\nA03/25 A04/25\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 14/21 \r\n15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+       "traffic": "K",
+       "type": "R",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "6000"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "A0099/26 NOTAMR A0092/26\r\nQ) UKXX/QKKKK/K /K  /K /000/999/4748N03112E999\r\nA) UKBV UKDV UKFV UKLV UKOV B) 2611020900 C) 2612020900EST\r\nE) CHECKLIST\r\nYEAR=2022 0305 0306\r\nYEAR=2023 NIL\r\nYEAR=2024 NIL\r\nYEAR=2025 NIL\r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096\r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 06/26 EFFECTIVE DATE 01 OCT 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A04/25 EFFECTIVE DATE 01 JAN 2026\r\nAIC CHECKLIST\r\nA06/17 A11/21 A01/23 A02/23 A03/23 A02/25 \r\nA03/25 A04/25\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 14/21 \r\n15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        [
+         [
+          31.2,
+          64.42016226283162
+         ],
+         [
+          37.71394696944156,
+          64.03552097787839
+         ],
+         [
+          43.61063999449876,
+          62.92326526863064
+         ],
+         [
+          48.464820921734486,
+          61.192555628052375
+         ],
+         [
+          52.10492896469238,
+          58.98526410546993
+         ],
+         [
+          54.55354892070556,
+          56.444787253348856
+         ],
+         [
+          55.933861418214065,
+          53.69918727046334
+         ],
+         [
+          56.39966149869605,
+          50.85649698877217
+         ],
+         [
+          56.098730163227565,
+          48.006278656353864
+         ],
+         [
+          55.15918929057876,
+          45.22313917227418
+         ],
+         [
+          53.68763236104283,
+          42.57014728879136
+         ],
+         [
+          51.77205155299249,
+          40.101463462342004
+         ],
+         [
+          49.48609995795555,
+          37.86409650763956
+         ],
+         [
+          46.89321547525126,
+          35.898909055688705
+         ],
+         [
+          44.05007645081759,
+          34.241042066733456
+         ],
+         [
+          41.00925935965109,
+          32.91992618966506
+         ],
+         [
+          37.82112635841688,
+          31.959034521901707
+         ],
+         [
+          34.53503510457696,
+          31.375516826656074
+         ],
+         [
+          31.2,
+          31.179837737168334
+         ],
+         [
+          27.86496489542305,
+          31.375516826656074
+         ],
+         [
+          24.57887364158312,
+          31.959034521901707
+         ],
+         [
+          21.390740640348902,
+          32.91992618966506
+         ],
+         [
+          18.349923549182407,
+          34.24104206673345
+         ],
+         [
+          15.506784524748738,
+          35.8989090556887
+         ],
+         [
+          12.913900042044464,
+          37.86409650763954
+         ],
+         [
+          10.627948447007523,
+          40.10146346234199
+         ],
+         [
+          8.712367638957161,
+          42.57014728879136
+         ],
+         [
+          7.2408107094212415,
+          45.22313917227418
+         ],
+         [
+          6.301269836772445,
+          48.00627865635384
+         ],
+         [
+          6.0003385013039425,
+          50.85649698877217
+         ],
+         [
+          6.466138581785931,
+          53.69918727046334
+         ],
+         [
+          7.846451079294442,
+          56.444787253348856
+         ],
+         [
+          10.29507103530763,
+          58.98526410546992
+         ],
+         [
+          13.93517907826549,
+          61.19255562805236
+         ],
+         [
+          18.78936000550122,
+          62.92326526863064
+         ],
+         [
+          24.68605303055844,
+          64.03552097787839
+         ],
+         [
+          31.2,
+          64.42016226283162
+         ]
+        ]
+       ],
+       "type": "Polygon"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "UKXX",
+       "classification": "INTL",
+       "coordinates": "4748N03112E",
+       "effectiveEnd": "2027-01-01T08:30:00.000Z",
+       "effectiveStart": "2026-12-01T08:30:00.000Z",
+       "estimated": "True",
+       "icaoLocation": "UKBV",
+       "id": "NMS_ID_1796113931271000",
+       "issued": "2026-12-01T08:31:00.000Z",
+       "lastUpdated": "2026-12-01T08:32:00.000Z",
+       "location": "UKBV",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "A0102/26",
+       "purpose": "K  ",
+       "radius": "999",
+       "scope": "K ",
+       "selectionCode": "QKKKK",
+       "series": "A",
+       "text": "CHECKLIST \r\nYEAR=2022 0305 0306 \r\nYEAR=2023 NIL \r\nYEAR=2024 NIL \r\nYEAR=2025 NIL \r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096 0100 0101 \r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 07/26 EFFECTIVE DATE 24 DEC 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A02/26 EFFECTIVE DATE 01 JAN 2027 \r\nAIRAC EFFECTIVE DATE 21 JAN 27 - NIL \r\nAIC CHECKLIST \r\nA06/17 A11/21 A01/23 A02/23 A03/23 A03/25 \r\nA04/25 A01/26 A02/26\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 \r\n14/21 15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+       "traffic": "K ",
+       "type": "R",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "A0102/26 NOTAMR A0099/26\r\nQ) UKXX/QKKKK/K /K  /K /000/999/4748N03112E999\r\nA) UKBV UKDV UKFV UKLV UKOV B) 2612010830 C) 2701010830EST\r\nE) CHECKLIST \r\nYEAR=2022 0305 0306 \r\nYEAR=2023 NIL \r\nYEAR=2024 NIL \r\nYEAR=2025 NIL \r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096 0100 0101 \r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 07/26 EFFECTIVE DATE 24 DEC 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A02/26 EFFECTIVE DATE 01 JAN 2027 \r\nAIRAC EFFECTIVE DATE 21 JAN 27 - NIL \r\nAIC CHECKLIST \r\nA06/17 A11/21 A01/23 A02/23 A03/23 A03/25 \r\nA04/25 A01/26 A02/26\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 \r\n14/21 15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        31.2,
+        47.8
+       ],
+       "type": "Point"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "UKXX",
+       "cancelationDate": "2026-12-01T08:32:00.000Z",
+       "classification": "INTL",
+       "coordinates": "4748N03112E",
+       "effectiveEnd": "2026-12-02T09:00:00.000Z",
+       "effectiveStart": "2026-11-02T09:00:00.000Z",
+       "estimated": "True",
+       "icaoLocation": "UKDV",
+       "id": "NMS_ID_1793610112923000",
+       "issued": "2026-11-02T09:01:00.000Z",
+       "lastUpdated": "2026-12-01T08:32:00.000Z",
+       "location": "UKDV",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "A0099/26",
+       "purpose": "K",
+       "scope": "K",
+       "selectionCode": "QKKKK",
+       "series": "A",
+       "text": "CHECKLIST\r\nYEAR=2022 0305 0306\r\nYEAR=2023 NIL\r\nYEAR=2024 NIL\r\nYEAR=2025 NIL\r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096\r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 06/26 EFFECTIVE DATE 01 OCT 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A04/25 EFFECTIVE DATE 01 JAN 2026\r\nAIC CHECKLIST\r\nA06/17 A11/21 A01/23 A02/23 A03/23 A02/25 \r\nA03/25 A04/25\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 14/21 \r\n15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+       "traffic": "K",
+       "type": "R",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "6000"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "A0099/26 NOTAMR A0092/26\r\nQ) UKXX/QKKKK/K /K  /K /000/999/4748N03112E999\r\nA) UKBV UKDV UKFV UKLV UKOV B) 2611020900 C) 2612020900EST\r\nE) CHECKLIST\r\nYEAR=2022 0305 0306\r\nYEAR=2023 NIL\r\nYEAR=2024 NIL\r\nYEAR=2025 NIL\r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096\r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 06/26 EFFECTIVE DATE 01 OCT 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A04/25 EFFECTIVE DATE 01 JAN 2026\r\nAIC CHECKLIST\r\nA06/17 A11/21 A01/23 A02/23 A03/23 A02/25 \r\nA03/25 A04/25\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 14/21 \r\n15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        [
+         [
+          31.2,
+          64.42016226283162
+         ],
+         [
+          37.71394696944156,
+          64.03552097787839
+         ],
+         [
+          43.61063999449876,
+          62.92326526863064
+         ],
+         [
+          48.464820921734486,
+          61.192555628052375
+         ],
+         [
+          52.10492896469238,
+          58.98526410546993
+         ],
+         [
+          54.55354892070556,
+          56.444787253348856
+         ],
+         [
+          55.933861418214065,
+          53.69918727046334
+         ],
+         [
+          56.39966149869605,
+          50.85649698877217
+         ],
+         [
+          56.098730163227565,
+          48.006278656353864
+         ],
+         [
+          55.15918929057876,
+          45.22313917227418
+         ],
+         [
+          53.68763236104283,
+          42.57014728879136
+         ],
+         [
+          51.77205155299249,
+          40.101463462342004
+         ],
+         [
+          49.48609995795555,
+          37.86409650763956
+         ],
+         [
+          46.89321547525126,
+          35.898909055688705
+         ],
+         [
+          44.05007645081759,
+          34.241042066733456
+         ],
+         [
+          41.00925935965109,
+          32.91992618966506
+         ],
+         [
+          37.82112635841688,
+          31.959034521901707
+         ],
+         [
+          34.53503510457696,
+          31.375516826656074
+         ],
+         [
+          31.2,
+          31.179837737168334
+         ],
+         [
+          27.86496489542305,
+          31.375516826656074
+         ],
+         [
+          24.57887364158312,
+          31.959034521901707
+         ],
+         [
+          21.390740640348902,
+          32.91992618966506
+         ],
+         [
+          18.349923549182407,
+          34.24104206673345
+         ],
+         [
+          15.506784524748738,
+          35.8989090556887
+         ],
+         [
+          12.913900042044464,
+          37.86409650763954
+         ],
+         [
+          10.627948447007523,
+          40.10146346234199
+         ],
+         [
+          8.712367638957161,
+          42.57014728879136
+         ],
+         [
+          7.2408107094212415,
+          45.22313917227418
+         ],
+         [
+          6.301269836772445,
+          48.00627865635384
+         ],
+         [
+          6.0003385013039425,
+          50.85649698877217
+         ],
+         [
+          6.466138581785931,
+          53.69918727046334
+         ],
+         [
+          7.846451079294442,
+          56.444787253348856
+         ],
+         [
+          10.29507103530763,
+          58.98526410546992
+         ],
+         [
+          13.93517907826549,
+          61.19255562805236
+         ],
+         [
+          18.78936000550122,
+          62.92326526863064
+         ],
+         [
+          24.68605303055844,
+          64.03552097787839
+         ],
+         [
+          31.2,
+          64.42016226283162
+         ]
+        ]
+       ],
+       "type": "Polygon"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "UKXX",
+       "classification": "INTL",
+       "coordinates": "4748N03112E",
+       "effectiveEnd": "2027-01-01T08:30:00.000Z",
+       "effectiveStart": "2026-12-01T08:30:00.000Z",
+       "estimated": "True",
+       "icaoLocation": "UKDV",
+       "id": "NMS_ID_1796113932364000",
+       "issued": "2026-12-01T08:31:00.000Z",
+       "lastUpdated": "2026-12-01T08:32:00.000Z",
+       "location": "UKDV",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "A0102/26",
+       "purpose": "K  ",
+       "radius": "999",
+       "scope": "K ",
+       "selectionCode": "QKKKK",
+       "series": "A",
+       "text": "CHECKLIST \r\nYEAR=2022 0305 0306 \r\nYEAR=2023 NIL \r\nYEAR=2024 NIL \r\nYEAR=2025 NIL \r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096 0100 0101 \r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 07/26 EFFECTIVE DATE 24 DEC 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A02/26 EFFECTIVE DATE 01 JAN 2027 \r\nAIRAC EFFECTIVE DATE 21 JAN 27 - NIL \r\nAIC CHECKLIST \r\nA06/17 A11/21 A01/23 A02/23 A03/23 A03/25 \r\nA04/25 A01/26 A02/26\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 \r\n14/21 15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+       "traffic": "K ",
+       "type": "R",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "A0102/26 NOTAMR A0099/26\r\nQ) UKXX/QKKKK/K /K  /K /000/999/4748N03112E999\r\nA) UKBV UKDV UKFV UKLV UKOV B) 2612010830 C) 2701010830EST\r\nE) CHECKLIST \r\nYEAR=2022 0305 0306 \r\nYEAR=2023 NIL \r\nYEAR=2024 NIL \r\nYEAR=2025 NIL \r\nYEAR=2026 0067 0068 0069 0070 0071 0072 0073 0075 \r\n0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 \r\n0086 0090 0091 0094 0095 0096 0100 0101 \r\nLATEST PUBLICATIONS\r\nAIRAC AIP AMDT 07/26 EFFECTIVE DATE 24 DEC 2026\r\nAIP AMDT 01/20 EFFECTIVE DATE 03 JAN 2020\r\nAIRAC AIP SUP 03/22 EFFECTIVE DATE 24 MAR 2022\r\nAIP SUP 02/22 EFFECTIVE DATE 01 JAN 2023\r\nAIC A02/26 EFFECTIVE DATE 01 JAN 2027 \r\nAIRAC EFFECTIVE DATE 21 JAN 27 - NIL \r\nAIC CHECKLIST \r\nA06/17 A11/21 A01/23 A02/23 A03/23 A03/25 \r\nA04/25 A01/26 A02/26\r\nAIRAC SUP CHECKLIST\r\n05/20 01/21 03/21 05/21 08/21 09/21 11/21 \r\n14/21 15/21 01/22 03/22\r\nSUP CHECKLIST\r\n17/18 06/21 09/21 02/22",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        [
+         [
+          114.99999999999999,
+          23.610274999245217
+         ],
+         [
+          115.67401190139884,
+          23.55487004040989
+         ],
+         [
+          116.32597905244424,
+          23.390475911285115
+         ],
+         [
+          116.9347538863807,
+          23.12247847653032
+         ],
+         [
+          117.48091682931407,
+          22.75960582529077
+         ],
+         [
+          117.94748495616763,
+          22.313576454169272
+         ],
+         [
+          118.3204610967615,
+          21.798644413400858
+         ],
+         [
+          118.58920758173545,
+          21.231071473544144
+         ],
+         [
+          118.7466488195631,
+          20.628556400756352
+         ],
+         [
+          118.78932173124616,
+          20.009648210090408
+         ],
+         [
+          118.71730111379982,
+          19.393165190977264
+         ],
+         [
+          118.53402856129458,
+          18.797636006119102
+         ],
+         [
+          118.24607029443645,
+          18.240774383091924
+         ],
+         [
+          117.86282335919431,
+          17.73899548422775
+         ],
+         [
+          117.396183269386,
+          17.3069800889112
+         ],
+         [
+          116.8601808671277,
+          16.95729199016133
+         ],
+         [
+          116.2705928219832,
+          16.700053996198783
+         ],
+         [
+          115.64452894857021,
+          16.54268807466004
+         ],
+         [
+          114.99999999999999,
+          16.489725000754785
+         ],
+         [
+          114.3554710514298,
+          16.54268807466004
+         ],
+         [
+          113.72940717801679,
+          16.700053996198783
+         ],
+         [
+          113.1398191328723,
+          16.95729199016133
+         ],
+         [
+          112.603816730614,
+          17.3069800889112
+         ],
+         [
+          112.13717664080569,
+          17.73899548422775
+         ],
+         [
+          111.75392970556355,
+          18.240774383091924
+         ],
+         [
+          111.46597143870542,
+          18.797636006119102
+         ],
+         [
+          111.28269888620017,
+          19.393165190977264
+         ],
+         [
+          111.21067826875385,
+          20.009648210090408
+         ],
+         [
+          111.25335118043688,
+          20.628556400756352
+         ],
+         [
+          111.41079241826452,
+          21.23107147354414
+         ],
+         [
+          111.6795389032385,
+          21.798644413400858
+         ],
+         [
+          112.05251504383237,
+          22.313576454169272
+         ],
+         [
+          112.51908317068592,
+          22.75960582529077
+         ],
+         [
+          113.06524611361927,
+          23.12247847653032
+         ],
+         [
+          113.67402094755575,
+          23.390475911285115
+         ],
+         [
+          114.32598809860113,
+          23.55487004040989
+         ],
+         [
+          114.99999999999999,
+          23.610274999245217
+         ]
+        ]
+       ],
+       "type": "Polygon"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "VHHK",
+       "classification": "INTL",
+       "coordinates": "2003N11500E",
+       "effectiveEnd": "2026-12-01T18:00:00.000Z",
+       "effectiveStart": "2026-12-01T16:00:00.000Z",
+       "icaoLocation": "VHHK",
+       "id": "NMS_ID_1796114016464000",
+       "issued": "2026-12-01T08:33:00.000Z",
+       "lastUpdated": "2026-12-01T08:33:00.000Z",
+       "location": "VHHK",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "A2820/26",
+       "purpose": "NBO",
+       "radius": "214",
+       "scope": "E ",
+       "selectionCode": "QPFCA",
+       "series": "A",
+       "text": "DUE TO SECTOR CAPACITY, TRAFFIC OVERFLYING HONG KONG VIA TAMOT \r\nDESTINATION ZGGG IS SUBJECT TO FLOW CONTROL RESTRICTION FOR THE \r\nFOLLOWING ROUTE SEGMENT:\r\n\r\nA583 SABNO - TAMOT, 10 MINUTES\r\n\r\nRMK: FLOW CONTROL MAY BE ADJUSTED SUBJECT TO SITUATION AND \r\nDISCRETION OF HONG KONG ATS WATCH SUPERVISOR.",
+       "traffic": "IV",
+       "type": "N",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "A2820/26 NOTAMN\r\nQ) VHHK/QPFCA/IV/NBO/E /000/999/2003N11500E214\r\nA) VHHK B) 2612011600 C) 2612011800\r\nE) DUE TO SECTOR CAPACITY, TRAFFIC OVERFLYING HONG KONG VIA TAMOT \r\nDESTINATION ZGGG IS SUBJECT TO FLOW CONTROL RESTRICTION FOR THE \r\nFOLLOWING ROUTE SEGMENT:\r\n\r\nA583 SABNO - TAMOT, 10 MINUTES\r\n\r\nRMK: FLOW CONTROL MAY BE ADJUSTED SUBJECT TO SITUATION AND \r\nDISCRETION OF HONG KONG ATS WATCH SUPERVISOR.",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        -15.334722,
+        66.218333
+       ],
+       "type": "Point"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "classification": "INTL",
+       "effectiveEnd": "2026-12-01T16:27:00Z",
+       "effectiveStart": "2026-12-01T08:27:00Z",
+       "icaoLocation": "BITN",
+       "id": "NMS_ID_1796114066560550",
+       "issued": "2026-12-01T08:32:00Z",
+       "lastUpdated": "2026-12-01T08:33:00Z",
+       "location": "BITN",
+       "number": "SWBI0116/26",
+       "series": "SWBI",
+       "text": "WBI0116 BITN 12010827\r\n(SNOWTAM 0116\r\nBITN\r\n12010827 01 4/4/4 100/100/100 02/02/02 WET SNOW/WET SNOW/WET SNOW\r\n\r\nALL TWYS POOR. ALL APRONS POOR. RWY 01 SANDED. RWY 01 DOWNGRADED.)",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "6000"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "SWBI0116 BITN 12010827\r\n(SNOWTAM 0116\r\nBITN\r\n12010827 01 4/4/4 100/100/100 02/02/02 WET SNOW/WET SNOW/WET SNOW\r\n\r\nALL TWYS POOR. ALL APRONS POOR. RWY 01 SANDED. RWY 01 DOWNGRADED.)",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   },
+   {
+    "geometry": {
+     "geometries": [
+      {
+       "coordinates": [
+        [
+         [
+          110.75,
+          -6.500298676047732
+         ],
+         [
+          110.77907652951168,
+          -6.502825335580177
+         ],
+         [
+          110.80727044584465,
+          -6.510328617784491
+         ],
+         [
+          110.83372585171617,
+          -6.522580755115776
+         ],
+         [
+          110.85763948159286,
+          -6.539209804217005
+         ],
+         [
+          110.87828504051066,
+          -6.559710908291955
+         ],
+         [
+          110.89503523438339,
+          -6.583461588722144
+         ],
+         [
+          110.90738082713274,
+          -6.609740606828821
+         ],
+         [
+          110.9149461463695,
+          -6.637749828730427
+         ],
+         [
+          110.91750056311703,
+          -6.666638434849912
+         ],
+         [
+          110.91496558949972,
+          -6.695528743545597
+         ],
+         [
+          110.90741736829213,
+          -6.723542867823692
+         ],
+         [
+          110.895084466211,
+          -6.749829396817588
+         ],
+         [
+          110.87834102495853,
+          -6.7735892907325495
+         ],
+         [
+          110.85769546612491,
+          -6.794100199614566
+         ],
+         [
+          110.83377508375698,
+          -6.8107384622407094
+         ],
+         [
+          110.80730698724652,
+          -6.822998110520714
+         ],
+         [
+          110.7790959728001,
+          -6.8305062951556
+         ],
+         [
+          110.75,
+          -6.833034657285604
+         ],
+         [
+          110.72090402719988,
+          -6.8305062951556
+         ],
+         [
+          110.69269301275347,
+          -6.822998110520714
+         ],
+         [
+          110.66622491624301,
+          -6.8107384622407094
+         ],
+         [
+          110.64230453387508,
+          -6.794100199614566
+         ],
+         [
+          110.62165897504146,
+          -6.7735892907325495
+         ],
+         [
+          110.604915533789,
+          -6.749829396817588
+         ],
+         [
+          110.59258263170784,
+          -6.723542867823693
+         ],
+         [
+          110.58503441050028,
+          -6.695528743545597
+         ],
+         [
+          110.58249943688297,
+          -6.666638434849912
+         ],
+         [
+          110.58505385363048,
+          -6.637749828730427
+         ],
+         [
+          110.59261917286726,
+          -6.609740606828822
+         ],
+         [
+          110.6049647656166,
+          -6.583461588722144
+         ],
+         [
+          110.62171495948932,
+          -6.559710908291955
+         ],
+         [
+          110.64236051840713,
+          -6.539209804217005
+         ],
+         [
+          110.66627414828382,
+          -6.522580755115776
+         ],
+         [
+          110.69272955415533,
+          -6.510328617784491
+         ],
+         [
+          110.72092347048832,
+          -6.502825335580177
+         ],
+         [
+          110.75,
+          -6.500298676047732
+         ]
+        ]
+       ],
+       "type": "Polygon"
+      }
+     ],
+     "type": "GeometryCollection"
+    },
+    "properties": {
+     "coreNOTAMData": {
+      "notam": {
+       "affectedFir": "WAAF",
+       "classification": "INTL",
+       "coordinates": "0640S11045E",
+       "effectiveEnd": "2026-12-25T16:59:00.000Z",
+       "effectiveStart": "2026-12-01T17:00:00.000Z",
+       "icaoLocation": "WAAF",
+       "id": "NMS_ID_1796114180004000",
+       "issued": "2026-12-01T08:36:00.000Z",
+       "lastUpdated": "2026-12-01T08:36:00.000Z",
+       "location": "WAAF",
+       "lowerLimit": "SFC",
+       "maximumFl": "999",
+       "minimumFl": "000",
+       "number": "B1624/26",
+       "purpose": "BO ",
+       "radius": "10",
+       "scope": "W ",
+       "selectionCode": "QWULW",
+       "series": "B",
+       "text": "UA VEHICLE ACT WILL TAKE PLACE WI COORD AS FLW :\r\n063709S1103811E - 063725S1105409E - 064836S1104440E - \r\n064602S1103843E - 064600S1103841E - 064519S1103807E -\r\n064439S1103731E - 064356S1103647E - 064321S1103608E - \r\n064247S1103528E - 063709S1103811E\r\nRMK: ALL TFC SUBJ ATC CLR",
+       "traffic": "IV",
+       "type": "N",
+       "upperLimit": "5000FT AMSL",
+       "year": "2026"
+      },
+      "notamEvent": {
+       "scenario": "982"
+      },
+      "notamTranslation": [
+       {
+        "formattedText": "B1624/26 NOTAMN\r\nQ) WAAF/QWULW/IV/BO /W /000/050/0640S11045E010\r\nA) WAAF B) 2612011700 C) 2612251659\r\nE) UA VEHICLE ACT WILL TAKE PLACE WI COORD AS FLW :\r\n063709S1103811E - 063725S1105409E - 064836S1104440E - \r\n064602S1103843E - 064600S1103841E - 064519S1103807E -\r\n064439S1103731E - 064356S1103647E - 064321S1103608E - \r\n064247S1103528E - 063709S1103811E\r\nRMK: ALL TFC SUBJ ATC CLR\r\nF) SFC G) 5000FT AMSL",
+        "type": "ICAO"
+       }
+      ]
+     }
+    },
+    "type": "Feature"
+   }
+  ]
+ },
+ "status": "Success"
+}

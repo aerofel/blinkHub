@@ -1,0 +1,4390 @@
+[
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2022-12-23T10:08:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1758720469600445",
+     "issued": "2022-12-23T10:07:00Z",
+     "lastUpdated": "2025-08-01T04:21:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1437/22",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMTXX",
+     "series": "A",
+     "text": "RECOMMENDATION THRESHOLD 11/29\nSTRICT RESPECT OF GUIDANCE MARKINGS AND MAINTAINING REDUCED SPEED\nDURING TURNAROUND\n\n\nCNS123W SEQUENCE CHECK FOR NFOFYNYX A -- \n  EXPECTED A1069/25 -- RECEIVED A1437/22\nCNN038W DUPLICATE NOTAM\nTRANSACTION ROLLED BACK, RETCODE = 14",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2022"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1437/22 NOTAMN\nQ) NFFF/QMTXX/IV/NBO/A /000/999/2201S16613E005\nA) NWWW B) 2212231008 C) PERM\nE) RECOMMENDATION THRESHOLD 11/29\nSTRICT RESPECT OF GUIDANCE MARKINGS AND MAINTAINING REDUCED SPEED\nDURING TURNAROUND\n\n\nCNS123W SEQUENCE CHECK FOR NFOFYNYX A -- \n  EXPECTED A1069/25 -- RECEIVED A1437/22\nCNN038W DUPLICATE NOTAM\nTRANSACTION ROLLED BACK, RETCODE = 14",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2025-10-30T00:00:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1759220108537329",
+     "issued": "2025-09-30T08:14:00Z",
+     "lastUpdated": "2025-09-30T08:14:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1323/25",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QPIXX",
+     "series": "A",
+     "text": "MODIFICATION OF FRENCH AIP PAC-N: ADD OF A WARNING \nFOR ILS PROCEDURES:\nADD ON CHARTS ILS S / LOC S, ILS X / LOC X, ILS Y / LOC Y,\nILS Z / LOC Z RWY11:\nIN MISSED APPROACH, NOTIFY ATS AS SOON AS\nPOSSIBLE IN THE EVENT OF AN ASCENT GRADIENT \nOF LESS THAN 4 PERCENT.\nREF AIP: AD 2 NWWW IAC RWY11 ILS S LOC S / ILS X LOC X /\nILS Y LOC Y/ ILS Z LOC Z",
+     "traffic": "I",
+     "type": "N",
+     "year": "2025"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1323/25 NOTAMN\nQ) NFFF/QPIXX/I/NBO/A/000/999/2201S16613E005\nA) NWWW B) 2510300000 C) PERM\nE) MODIFICATION OF FRENCH AIP PAC-N: ADD OF A WARNING \nFOR ILS PROCEDURES:\nADD ON CHARTS ILS S / LOC S, ILS X / LOC X, ILS Y / LOC Y,\nILS Z / LOC Z RWY11:\nIN MISSED APPROACH, NOTIFY ATS AS SOON AS\nPOSSIBLE IN THE EVENT OF AN ASCENT GRADIENT \nOF LESS THAN 4 PERCENT.\nREF AIP: AD 2 NWWW IAC RWY11 ILS S LOC S / ILS X LOC X /\nILS Y LOC Y/ ILS Z LOC Z",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-03-25T06:41:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1774420942222714",
+     "issued": "2026-03-25T06:41:00Z",
+     "lastUpdated": "2026-03-25T06:41:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A0297/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QPIXX",
+     "series": "A",
+     "text": "MODIFICATION OF FRENCH AIP PAC-N :\nMODIFICATION OF ILS RDH :\nREAD : RDH 51 FT\nREF AIP : AD 2 NWWW IAC \nRWY11 ILS X LOC X / ILS Y LOC Y / ILS Z LOC Z",
+     "traffic": "I",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A0297/26 NOTAMN\nQ) NFFF/QPIXX/I/NBO/A/000/999/2201S16613E005\nA) NWWW B) 2603250641 C) PERM\nE) MODIFICATION OF FRENCH AIP PAC-N :\nMODIFICATION OF ILS RDH :\nREAD : RDH 51 FT\nREF AIP : AD 2 NWWW IAC \nRWY11 ILS X LOC X / ILS Y LOC Y / ILS Z LOC Z",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2026-12-02T00:00:00.000Z",
+     "effectiveStart": "2026-09-02T02:29:00.000Z",
+     "estimated": "True",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1788316209126000",
+     "issued": "2026-09-02T02:30:00.000Z",
+     "lastUpdated": "2026-09-02T02:30:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1059/26",
+     "purpose": "M",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QMKLT",
+     "series": "A",
+     "text": "DAMAGED PAVEMENT ON MIL APRON BLOCK C2.\r\nRESTRICTED TAXI FOR C130 AND A400M ACFT.",
+     "traffic": "IV",
+     "type": "R",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1059/26 NOTAMR A0701/26\r\nQ) NFFF/QMKLT/IV/M/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2609020229 C) 2612020000EST\r\nE) DAMAGED PAVEMENT ON MIL APRON BLOCK C2.\r\nRESTRICTED TAXI FOR C130 AND A400M ACFT.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2026-12-02T00:35:00.000Z",
+     "effectiveStart": "2026-09-03T02:19:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1788401961159000",
+     "issued": "2026-09-03T02:19:00.000Z",
+     "lastUpdated": "2026-09-03T02:19:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1067/26",
+     "purpose": "BO",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QMPAR",
+     "series": "A",
+     "text": "PARTIAL MIL PARKINGS AVAILABILITY DUE TO WORKS.\r\nO/R CONTACT BOB AT +687 444566 FOR ANY INFORMATION.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1067/26 NOTAMN\r\nQ) NFFF/QMPAR/IV/BO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2609030219 C) 2612020035\r\nE) PARTIAL MIL PARKINGS AVAILABILITY DUE TO WORKS.\r\nO/R CONTACT BOB AT +687 444566 FOR ANY INFORMATION.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1903S16544E",
+     "effectiveEnd": "2026-01-30T13:00:00.000Z",
+     "effectiveStart": "2025-11-03T07:02:00.000Z",
+     "estimated": "True",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1789001353593000",
+     "issued": "2026-09-10T00:49:00.000Z",
+     "lastUpdated": "2026-09-10T00:49:00.000Z",
+     "location": "NWWW",
+     "lowerLimit": "SFC",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1441/25",
+     "purpose": "BO",
+     "radius": "405",
+     "scope": "AE",
+     "selectionCode": "QCAAS",
+     "series": "A",
+     "text": "A/G FACILITY TONTOUTA INFO FREQ 3023KHZ AND 5680KHZ U/S.",
+     "traffic": "IV",
+     "type": "R",
+     "upperLimit": "FL245)",
+     "year": "2025"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "030702 NFOFYNYX\r\nNOTAM REPLACED BY A0096/26\r\nORIGINAL NOTAM\r\n(A1441/25 NOTAMR A1061/25\r\nQ)NFFF/QCAAS/IV/BO/AE/000/245/1903S16544E405\r\nA)NWWW B)2511030702 C)2601301300EST\r\nE)A/G FACILITY TONTOUTA INFO FREQ 3023KHZ AND 5680KHZ U/S.\r\nF)SFC G)FL245)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2025-04-11T06:03:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1789002352850000",
+     "issued": "2026-09-10T01:05:00.000Z",
+     "lastUpdated": "2026-09-10T01:05:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1031/25",
+     "purpose": "BO",
+     "radius": "5",
+     "scope": "AE",
+     "selectionCode": "QAACH",
+     "series": "A",
+     "text": "MODIFICATION OF FRENCH AIP PAC-N: MODIFICATION OF MNM ALT OF STAR\r\nRWY11:\r\n-- STAR RWY11, CHART: \r\n  - DELETE HLDG 108/288 DEG\r\n  - MODIFY 105/285 DEG HLDG ALT , READ: ILS W 5500 FT, ILS V 6000 FT\r\n-- STAR RWY11, IN PART TXT: MODIFY MNM ALT OF THE LAST COLUMN, TO\r\nREAD:\r\n  - STAR POXAK 2, NISAS 2, TEPAM 2, ONIBA 2, VIRAR 2, SCUBA 2 : 5500\r\nFT PROCEDURE ILS W, 6000 FT PROCEDURE ILS V\r\n  - STAR GOPRA 2 : 12000 FT, AT 11 NM DME LTO 6000 FT, AT 7 NM DME\r\nLTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO 5500 FT PROCEDURE ILS W\r\n  - STAR NIPOG 2, PULON 2, MESUS 2, ADKAD 2 : 7000 FT, AT 25 NM DME\r\nLTO 6600 FT, AT 7 NM DME LTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO\r\n5500 FT PROCEDURE ILS W\r\n-- REF AIP: AD 2 NWWW STAR RWY11 CONV / CONV INSTR 01 / 02\r\nR)ORIGIN:SNA - DE, USER:EDWIGE PEYRE)",
+     "traffic": "IV",
+     "type": "R",
+     "year": "2025"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "NOTAM CANCELLED BY A1031/25\r\n(A0474/25 NOTAMR A1528/24\r\nQ) NFFF/QAACH/IV/BO/AE/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2504110603 C) PERM\r\nE) MODIFICATION OF FRENCH AIP PAC-N: MODIFICATION OF MNM ALT OF STAR\r\nRWY11:\r\n-- STAR RWY11, CHART: \r\n  - DELETE HLDG 108/288 DEG\r\n  - MODIFY 105/285 DEG HLDG ALT , READ: ILS W 5500 FT, ILS V 6000 FT\r\n-- STAR RWY11, IN PART TXT: MODIFY MNM ALT OF THE LAST COLUMN, TO\r\nREAD:\r\n  - STAR POXAK 2, NISAS 2, TEPAM 2, ONIBA 2, VIRAR 2, SCUBA 2 : 5500\r\nFT PROCEDURE ILS W, 6000 FT PROCEDURE ILS V\r\n  - STAR GOPRA 2 : 12000 FT, AT 11 NM DME LTO 6000 FT, AT 7 NM DME\r\nLTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO 5500 FT PROCEDURE ILS W\r\n  - STAR NIPOG 2, PULON 2, MESUS 2, ADKAD 2 : 7000 FT, AT 25 NM DME\r\nLTO 6600 FT, AT 7 NM DME LTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO\r\n5500 FT PROCEDURE ILS W\r\n-- REF AIP: AD 2 NWWW STAR RWY11 CONV / CONV INSTR 01 / 02\r\nR)ORIGIN:SNA - DE, USER:EDWIGE PEYRE)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2200S16613E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2024-05-13T06:05:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1789115192779000",
+     "issued": "2026-09-11T08:26:00.000Z",
+     "lastUpdated": "2026-09-11T08:26:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A0593/24",
+     "purpose": "BO",
+     "radius": "120",
+     "scope": "AE",
+     "selectionCode": "QPRCH",
+     "series": "A",
+     "text": "MODIFICATION OF FRENCH AIP PAC-N: MODIFICATION\r\nOF STAR RADIOCOMMUNICATION FAILURE:\r\nRADIOCOMMUNICATION FAILURE FOLLOWED \r\nBY MISSED APPROACH, WHEN THE ILS U/S,\r\nREAD:  SHOULD THE ILS U/S, AT 5600 FT TURN BACK TO \r\nPEPIT AND PROCEED FOR VOR W RWY 11.\r\nREF AIP: AD 2 NWWW STAR RWY11 CONV.\r\nFROM SFC TO FL245)",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2024"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "NOTAM CANCELLED BY A0593/24\r\n(A0550/24 NOTAMN\r\nQ) NFFF/QPRCH/IV/BO/AE/000/245/2200S16613E120\r\nA) NWWW\r\nB) 2405130605 C) PERM\r\nE) MODIFICATION OF FRENCH AIP PAC-N: MODIFICATION\r\nOF STAR RADIOCOMMUNICATION FAILURE:\r\nRADIOCOMMUNICATION FAILURE FOLLOWED \r\nBY MISSED APPROACH, WHEN THE ILS U/S,\r\nREAD:  SHOULD THE ILS U/S, AT 5600 FT TURN BACK TO \r\nPEPIT AND PROCEED FOR VOR W RWY 11.\r\nREF AIP: AD 2 NWWW STAR RWY11 CONV.\r\nFROM SFC TO FL245)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2025-04-11T06:03:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1789116148426000",
+     "issued": "2026-09-11T08:42:00.000Z",
+     "lastUpdated": "2026-09-11T08:42:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A0474/25",
+     "purpose": "BO",
+     "radius": "5",
+     "scope": "AE",
+     "selectionCode": "QAACH",
+     "series": "A",
+     "text": "MODIFICATION OF FRENCH AIP PAC-N: MODIFICATION OF MNM ALT OF STAR\r\nRWY11:\r\n-- STAR RWY11, CHART: \r\n  - DELETE HLDG 108/288 DEG\r\n  - MODIFY 105/285 DEG HLDG ALT , READ: ILS W 5500 FT, ILS V 6000 FT\r\n-- STAR RWY11, IN PART TXT: MODIFY MNM ALT OF THE LAST COLUMN, TO\r\nREAD:\r\n  - STAR POXAK 2, NISAS 2, TEPAM 2, ONIBA 2, VIRAR 2, SCUBA 2 : 5500\r\nFT PROCEDURE ILS W, 6000 FT PROCEDURE ILS V\r\n  - STAR GOPRA 2 : 12000 FT, AT 11 NM DME LTO 6000 FT, AT 7 NM DME\r\nLTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO 5500 FT PROCEDURE ILS W\r\n  - STAR NIPOG 2, PULON 2, MESUS 2, ADKAD 2 : 7000 FT, AT 25 NM DME\r\nLTO 6600 FT, AT 7 NM DME LTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO\r\n5500 FT PROCEDURE ILS W\r\n-- REF AIP: AD 2 NWWW STAR RWY11 CONV / CONV INSTR 01 / 02\r\nR)ORIGIN:SNA - DE, USER:EDWIGE PEYRE)",
+     "traffic": "IV",
+     "type": "R",
+     "year": "2025"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A0474/25 NOTAMR A1528/24\r\nQ) NFFF/QAACH/IV/BO/AE/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2504110603 C) PERM\r\nE) MODIFICATION OF FRENCH AIP PAC-N: MODIFICATION OF MNM ALT OF STAR\r\nRWY11:\r\n-- STAR RWY11, CHART: \r\n  - DELETE HLDG 108/288 DEG\r\n  - MODIFY 105/285 DEG HLDG ALT , READ: ILS W 5500 FT, ILS V 6000 FT\r\n-- STAR RWY11, IN PART TXT: MODIFY MNM ALT OF THE LAST COLUMN, TO\r\nREAD:\r\n  - STAR POXAK 2, NISAS 2, TEPAM 2, ONIBA 2, VIRAR 2, SCUBA 2 : 5500\r\nFT PROCEDURE ILS W, 6000 FT PROCEDURE ILS V\r\n  - STAR GOPRA 2 : 12000 FT, AT 11 NM DME LTO 6000 FT, AT 7 NM DME\r\nLTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO 5500 FT PROCEDURE ILS W\r\n  - STAR NIPOG 2, PULON 2, MESUS 2, ADKAD 2 : 7000 FT, AT 25 NM DME\r\nLTO 6600 FT, AT 7 NM DME LTO 6000 FT PROCEDURE ILS V, AT 7 NM DME LTO\r\n5500 FT PROCEDURE ILS W\r\n-- REF AIP: AD 2 NWWW STAR RWY11 CONV / CONV INSTR 01 / 02\r\nR)ORIGIN:SNA - DE, USER:EDWIGE PEYRE)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-09-14T08:41:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1789375342381000",
+     "issued": "2026-09-14T08:42:00.000Z",
+     "lastUpdated": "2026-09-14T08:42:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1126/26",
+     "purpose": "NBO",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QPAXX",
+     "series": "A",
+     "text": "MODIFICATION OF FRENCH AIP PAC-N : CORRECTION OF ILS S LOC S RWY11\r\nMAG :\r\nFINAL : ON CHART 3.7 NM LT/4.0 NM LTO (INSTEAD OF 3.7 NM LT) AND 0.8\r\nNM LT/1.2 NM LTO (INSTEAD OF 0.8 NM LT)\r\nMISSED APCH :\r\n- ON CHART, LAST SECTION OF MISSED APCH : READ : R 194 LTO ? 014 DEG\r\n(INSTEAD OF : 194 DEG)\r\n- IN THE TEXT OF THE MISSED APCH, PENULTIMATE LINE : READ : FOLLOW R\r\n194 LTO (MAG 014 DEG) (INSTEAD OF : MAG 194 DEG)\r\nREF AIP : AD 2 NWWW IAC RWY11 ILS S LOC S\r\nR)ORIGIN:SNA - DE, USER:CHRISTOPHE PAPON",
+     "traffic": "I",
+     "type": "R",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1126/26 NOTAMR A1133/25\r\nQ) NFFF/QPAXX/I/NBO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2609140841 C) PERM\r\nE) MODIFICATION OF FRENCH AIP PAC-N : CORRECTION OF ILS S LOC S RWY11\r\nMAG :\r\nFINAL : ON CHART 3.7 NM LT/4.0 NM LTO (INSTEAD OF 3.7 NM LT) AND 0.8\r\nNM LT/1.2 NM LTO (INSTEAD OF 0.8 NM LT)\r\nMISSED APCH :\r\n- ON CHART, LAST SECTION OF MISSED APCH : READ : R 194 LTO ? 014 DEG\r\n(INSTEAD OF : 194 DEG)\r\n- IN THE TEXT OF THE MISSED APCH, PENULTIMATE LINE : READ : FOLLOW R\r\n194 LTO (MAG 014 DEG) (INSTEAD OF : MAG 194 DEG)\r\nREF AIP : AD 2 NWWW IAC RWY11 ILS S LOC S\r\nR)ORIGIN:SNA - DE, USER:CHRISTOPHE PAPON",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2027-01-16T13:00:00Z",
+     "effectiveStart": "2026-10-16T13:00:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1792138194392000",
+     "issued": "2026-10-16T08:09:00Z",
+     "lastUpdated": "2026-10-16T08:10:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1275/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMNXX",
+     "series": "A",
+     "text": "APN OPERATIONAL BUT CTN ADZ DUE DEGRADED GND MARKINGS \r\nIN FRONT OF HANGARS H10 AND H11.RISK OF ACFT TAXIING \r\nAND PRKG POSITIONING ERRORS. AIRMEN SHALL EXERCISE CTN \r\nWHEN MANOEUVRING ON THE APN.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1275/26 NOTAMN\r\nQ) NFFF/QMNXX/IV/NBO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2610161300 C) 2701161300\r\nE) APN OPERATIONAL BUT CTN ADZ DUE DEGRADED GND MARKINGS \r\nIN FRONT OF HANGARS H10 AND H11.RISK OF ACFT TAXIING \r\nAND PRKG POSITIONING ERRORS. AIRMEN SHALL EXERCISE CTN \r\nWHEN MANOEUVRING ON THE APN.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2027-01-19T00:00:00.000Z",
+     "effectiveStart": "2026-10-19T06:24:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1792391111713000",
+     "issued": "2026-10-19T06:22:00.000Z",
+     "lastUpdated": "2026-10-19T06:25:00.000Z",
+     "location": "NWWW",
+     "lowerLimit": "SFC",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1290/26",
+     "purpose": "NBO",
+     "radius": "405",
+     "scope": "E",
+     "selectionCode": "QOEXX",
+     "series": "A",
+     "text": "RUSSIA AND BELARUS RESTRICTIONS:\r\n1- ALL AIRCRAFTS REGISTERED IN RUSSIA OR OPERATED BY \r\nRUSSIAN AIR CARRIERS, INCLUDING AS A MARKETING \r\nCARRIER IN CODE- SHARING OR BLOCKED-SPACE \r\nARRANGEMENTS OR OWNED, CHARTERED OR OPERATED BY \r\nRUSSIAN NATURAL OR LEGAL PERSON, ENTITY OR BODY \r\nARE PROHIBITED TO LAND IN,TKOF FM OR OVERFLY THE NEW \r\nCALEDONIA AIRSPACE EXC IN CASE OF EMERG LDG OR EMERG \r\nOVERFLIGHT AND EXC FOR FLIGHTS HLDG A PERMISSION \r\nDELIVERED BY COMPETENT AUTHORITIES. \r\n2- ALL AIRCRAFTS OPERATED BY BELARUSIAN AIR CARRIERS, \r\nINCLUDING AS A MARKETING CARRIER IN CODE-SHARING OR \r\nBLOCKED-SPACE ARRANGEMENTS, ARE PROHIBITED TO LAND \r\nIN, TKOF FM OR OVERFLY THE NEW CALEDONIAN AIRSPACE \r\nEXC IN CASE OF EMERG LANDING OR EMERG OVERFLIGHT \r\nAND EXC FOR FLIGHTS HLDG A PERMISSION DELIVERED BY \r\nCOMPETENT AUTHORITIES.\r\n3- IT SHALL BE PROHIBITED TO PARTICIPATE, KNOWINGLY\r\nAND INTENTIONALLY, IN ACTIVITIES THE OBJECT OR EFFECT \r\nOF WHICH IS TO CIRCUMVENT THESE PROHIBITIONS.",
+     "traffic": "IV",
+     "type": "N",
+     "upperLimit": "FL245",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1290/26 NOTAMN\r\nQ) NFFF/QOEXX/IV/NBO/E/000/245/2201S16613E405\r\nA) NWWW\r\nB) 2610190624 C) 2701190000\r\nE) RUSSIA AND BELARUS RESTRICTIONS:\r\n1- ALL AIRCRAFTS REGISTERED IN RUSSIA OR OPERATED BY \r\nRUSSIAN AIR CARRIERS, INCLUDING AS A MARKETING \r\nCARRIER IN CODE- SHARING OR BLOCKED-SPACE \r\nARRANGEMENTS OR OWNED, CHARTERED OR OPERATED BY \r\nRUSSIAN NATURAL OR LEGAL PERSON, ENTITY OR BODY \r\nARE PROHIBITED TO LAND IN,TKOF FM OR OVERFLY THE NEW \r\nCALEDONIA AIRSPACE EXC IN CASE OF EMERG LDG OR EMERG \r\nOVERFLIGHT AND EXC FOR FLIGHTS HLDG A PERMISSION \r\nDELIVERED BY COMPETENT AUTHORITIES. \r\n2- ALL AIRCRAFTS OPERATED BY BELARUSIAN AIR CARRIERS, \r\nINCLUDING AS A MARKETING CARRIER IN CODE-SHARING OR \r\nBLOCKED-SPACE ARRANGEMENTS, ARE PROHIBITED TO LAND \r\nIN, TKOF FM OR OVERFLY THE NEW CALEDONIAN AIRSPACE \r\nEXC IN CASE OF EMERG LANDING OR EMERG OVERFLIGHT \r\nAND EXC FOR FLIGHTS HLDG A PERMISSION DELIVERED BY \r\nCOMPETENT AUTHORITIES.\r\n3- IT SHALL BE PROHIBITED TO PARTICIPATE, KNOWINGLY\r\nAND INTENTIONALLY, IN ACTIVITIES THE OBJECT OR EFFECT \r\nOF WHICH IS TO CIRCUMVENT THESE PROHIBITIONS.\r\nF) SFC  G)FL245",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2156S16612E",
+     "effectiveEnd": "2026-12-31T09:00:00.000Z",
+     "effectiveStart": "2026-10-28T19:00:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1793171688824000",
+     "issued": "2026-10-28T07:14:00.000Z",
+     "lastUpdated": "2026-10-28T07:14:00.000Z",
+     "location": "NWWW",
+     "lowerLimit": "SFC",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1336/26",
+     "purpose": "BO",
+     "radius": "2",
+     "schedule": "SUN - THU  2100 - 0900",
+     "scope": "AW",
+     "selectionCode": "QWULW",
+     "series": "A",
+     "text": "UA OPS WILL TAKE PLACE AT OPOUE,IN THE AREA OF TONTOUTA/TOMO\r\n(RDL344DEG/4.7NM NWWW ARP).CIRCLE OF 1.2NM RADIUS CENTERED \r\nON 21 56 07S 166 12 26E.CTC DRONE PILOTS ON 75 04 09. ACTUAL ACTIVITY \r\nKNOWN ON TONTOUTA TWR FREQ 118.100MHZ.",
+     "traffic": "IV",
+     "type": "N",
+     "upperLimit": "3086FT AMSL",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1336/26 NOTAMN\r\nQ) NFFF/QWULW/IV/BO/AW/000/031/2156S16612E002\r\nA) NWWW\r\nB) 2610281900 C) 2612310900\r\nD) SUN - THU  2100 - 0900\r\nE) UA OPS WILL TAKE PLACE AT OPOUE,IN THE AREA OF TONTOUTA/TOMO\r\n(RDL344DEG/4.7NM NWWW ARP).CIRCLE OF 1.2NM RADIUS CENTERED \r\nON 21 56 07S 166 12 26E.CTC DRONE PILOTS ON 75 04 09. ACTUAL ACTIVITY \r\nKNOWN ON TONTOUTA TWR FREQ 118.100MHZ.\r\nF) SFC G) 3086FT AMSL",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1903S16544E",
+     "effectiveEnd": "2026-12-30T13:00:00.000Z",
+     "effectiveStart": "2026-10-30T03:33:00.000Z",
+     "estimated": "True",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1793331254380000",
+     "issued": "2026-10-30T03:34:00.000Z",
+     "lastUpdated": "2026-10-30T03:34:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1348/26",
+     "purpose": "B",
+     "radius": "405",
+     "scope": "AE",
+     "selectionCode": "QCAAS",
+     "series": "A",
+     "text": "A/G FACILITY TONTOUTA INFO FREQ 3023KHZ AND 5680KHZ U/S.",
+     "traffic": "IV",
+     "type": "R",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1348/26 NOTAMR A0910/26\r\nQ) NFFF/QCAAS/IV/B/AE/000/245/1903S16544E405\r\nA) NWWW\r\nB) 2610300333 C) 2612301300EST\r\nE) A/G FACILITY TONTOUTA INFO FREQ 3023KHZ AND 5680KHZ U/S.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2027-02-04T13:00:00Z",
+     "effectiveStart": "2026-11-04T01:10:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1793754659550000",
+     "issued": "2026-11-04T01:10:00Z",
+     "lastUpdated": "2026-11-04T01:11:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1362/26",
+     "purpose": "BO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMPXX",
+     "series": "A",
+     "text": "MIL PARKING AREA\r\nSFC DETERIORATED IN FRONT OF HANGAR H11.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1362/26 NOTAMN\r\nQ) NFFF/QMPXX/IV/BO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2611040110 C) 2702041300\r\nE) MIL PARKING AREA\r\nSFC DETERIORATED IN FRONT OF HANGAR H11.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2027-02-26T12:59:00Z",
+     "effectiveStart": "2026-11-15T23:54:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1794786925303372",
+     "issued": "2026-11-15T23:54:00Z",
+     "lastUpdated": "2026-11-15T23:54:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1401/26",
+     "purpose": "BO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMXLC",
+     "series": "A",
+     "text": "TWY GOLF CLSD.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1401/26 NOTAMN\r\nQ) NFFF/QMXLC/IV/BO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2611152354 C) 2702261259\r\nE) TWY GOLF CLSD.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      [
+       [
+        166.213056,
+        -21.964533602814324
+       ],
+       [
+        166.2224012116537,
+        -21.96529158914512
+       ],
+       [
+        166.23146276568656,
+        -21.967542540945324
+       ],
+       [
+        166.2399655881612,
+        -21.97121813283597
+       ],
+       [
+        166.24765151590447,
+        -21.976206789032936
+       ],
+       [
+        166.25428711767984,
+        -21.9823570608712
+       ],
+       [
+        166.259670774574,
+        -21.989482212962145
+       ],
+       [
+        166.26363880595468,
+        -21.99736588049834
+       ],
+       [
+        166.26607045490056,
+        -22.005768627800318
+       ],
+       [
+        166.26689158019303,
+        -22.014435210704363
+       ],
+       [
+        166.26607693996107,
+        -22.023102323667413
+       ],
+       [
+        166.26365099388278,
+        -22.031506597213625
+       ],
+       [
+        166.2596871953273,
+        -22.03939260309201
+       ],
+       [
+        166.25430579067458,
+        -22.04652062358491
+       ],
+       [
+        166.2476701889025,
+        -22.052673947913515
+       ],
+       [
+        166.23998200892282,
+        -22.057665472513833
+       ],
+       [
+        166.23147495362406,
+        -22.061343402748818
+       ],
+       [
+        166.22240769672032,
+        -22.06359588079513
+       ],
+       [
+        166.213056,
+        -22.064354397185685
+       ],
+       [
+        166.2037043032796,
+        -22.06359588079513
+       ],
+       [
+        166.1946370463759,
+        -22.061343402748818
+       ],
+       [
+        166.18612999107717,
+        -22.057665472513833
+       ],
+       [
+        166.17844181109749,
+        -22.052673947913515
+       ],
+       [
+        166.17180620932538,
+        -22.04652062358491
+       ],
+       [
+        166.1664248046727,
+        -22.03939260309201
+       ],
+       [
+        166.16246100611718,
+        -22.031506597213625
+       ],
+       [
+        166.16003506003892,
+        -22.023102323667413
+       ],
+       [
+        166.15922041980693,
+        -22.014435210704363
+       ],
+       [
+        166.16004154509943,
+        -22.005768627800318
+       ],
+       [
+        166.1624731940453,
+        -21.99736588049834
+       ],
+       [
+        166.16644122542598,
+        -21.989482212962145
+       ],
+       [
+        166.17182488232015,
+        -21.9823570608712
+       ],
+       [
+        166.17846048409552,
+        -21.976206789032936
+       ],
+       [
+        166.1861464118388,
+        -21.97121813283597
+       ],
+       [
+        166.19464923431343,
+        -21.967542540945324
+       ],
+       [
+        166.20371078834629,
+        -21.96529158914512
+       ],
+       [
+        166.213056,
+        -21.964533602814324
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2202S16615E",
+     "effectiveEnd": "2027-02-23T12:59:00.000Z",
+     "effectiveStart": "2026-11-23T04:44:00.000Z",
+     "estimated": "True",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1795409065852000",
+     "issued": "2026-11-23T04:44:00.000Z",
+     "lastUpdated": "2026-11-23T04:44:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1434/26",
+     "purpose": "M",
+     "radius": "3",
+     "schedule": "SS-SR",
+     "scope": "AE",
+     "selectionCode": "QOLAS",
+     "series": "A",
+     "text": "AERONAUTICAL NIGHT LIGHTING FOR HIGH\r\nVOLTAGE POWER LINES IN THE SECTOR BANGOU\r\nAND TONTOUTA (RDL098DEG/2.0NM ARP NWWW),\r\nPARTIALLY U/S.",
+     "traffic": "IV",
+     "type": "R",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1434/26 NOTAMR A1020/26\r\nQ) NFFF/QOLAS/IV/M/AE/000/010/2202S16615E003\r\nA) NWWW\r\nB) 2611230444 C) 2702231259EST\r\nD) SS-SR\r\nE) AERONAUTICAL NIGHT LIGHTING FOR HIGH\r\nVOLTAGE POWER LINES IN THE SECTOR BANGOU\r\nAND TONTOUTA (RDL098DEG/2.0NM ARP NWWW),\r\nPARTIALLY U/S.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      [
+       [
+        166.213056,
+        -21.931260004690532
+       ],
+       [
+        166.22862776002452,
+        -21.932523021591184
+       ],
+       [
+        166.24372718961646,
+        -21.936273762244706
+       ],
+       [
+        166.25789621266722,
+        -21.94239845261782
+       ],
+       [
+        166.27070484020751,
+        -21.9507112888419
+       ],
+       [
+        166.28176417164673,
+        -21.960960047770197
+       ],
+       [
+        166.29073817705637,
+        -21.97283370763944
+       ],
+       [
+        166.29735390666502,
+        -21.985971852422757
+       ],
+       [
+        166.3014098175145,
+        -21.999975579624543
+       ],
+       [
+        166.30278196039274,
+        -22.01441958529397
+       ],
+       [
+        166.3014278315604,
+        -22.028865063347457
+       ],
+       [
+        166.29738776200526,
+        -22.04287303011119
+       ],
+       [
+        166.29078379024986,
+        -22.056017670283097
+       ],
+       [
+        166.28181604108022,
+        -22.06789929793075
+       ],
+       [
+        166.27075670966622,
+        -22.078156535997465
+       ],
+       [
+        166.25794182592452,
+        -22.086477340010752
+       ],
+       [
+        166.24376104502926,
+        -22.092608525789007
+       ],
+       [
+        166.22864577411775,
+        -22.096363506019017
+       ],
+       [
+        166.213056,
+        -22.09762799530947
+       ],
+       [
+        166.1974662258822,
+        -22.096363506019017
+       ],
+       [
+        166.18235095497073,
+        -22.092608525789007
+       ],
+       [
+        166.16817017407547,
+        -22.086477340010752
+       ],
+       [
+        166.15535529033377,
+        -22.078156535997465
+       ],
+       [
+        166.14429595891977,
+        -22.06789929793075
+       ],
+       [
+        166.13532820975013,
+        -22.056017670283097
+       ],
+       [
+        166.12872423799473,
+        -22.04287303011119
+       ],
+       [
+        166.1246841684396,
+        -22.028865063347457
+       ],
+       [
+        166.12333003960725,
+        -22.01441958529397
+       ],
+       [
+        166.1247021824855,
+        -21.999975579624543
+       ],
+       [
+        166.12875809333497,
+        -21.985971852422757
+       ],
+       [
+        166.13537382294356,
+        -21.97283370763944
+       ],
+       [
+        166.14434782835326,
+        -21.960960047770197
+       ],
+       [
+        166.15540715979247,
+        -21.9507112888419
+       ],
+       [
+        166.16821578733277,
+        -21.94239845261782
+       ],
+       [
+        166.1823848103835,
+        -21.936273762244706
+       ],
+       [
+        166.19748423997547,
+        -21.932523021591184
+       ],
+       [
+        166.213056,
+        -21.931260004690532
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2026-12-03T04:00:00.000Z",
+     "effectiveStart": "2026-11-30T21:50:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1795764905856000",
+     "issued": "2026-11-27T07:34:00.000Z",
+     "lastUpdated": "2026-11-27T07:35:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1453/26",
+     "purpose": "NBO",
+     "radius": "5",
+     "schedule": "30 2150 - 2245  2300 - 2345,\r\n01 0015 - 0400  0610 -0800,\r\n02 2200 - 2359,\r\n03 0000 - 0135 0150 - 0230 0255 - 0400",
+     "scope": "A",
+     "selectionCode": "QMRAR",
+     "series": "A",
+     "text": "RWY 11/29 NOT AVBL DUE WIP AT THR 11 AND 29. \r\nREROUTING OF DOM COMMERCIAL FLIGHTS AND FLIGHTS\r\nAUTH BY AP MANAGER WITH 15MIN PN ON TONTOUTA APP\r\nFREQ 119.700MHZ.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1453/26 NOTAMN\r\nQ) NFFF/QMRAR/IV/NBO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2611302150 C) 2612030400\r\nD) 30 2150 - 2245  2300 - 2345,\r\n01 0015 - 0400  0610 -0800,\r\n02 2200 - 2359,\r\n03 0000 - 0135 0150 - 0230 0255 - 0400\r\nE) RWY 11/29 NOT AVBL DUE WIP AT THR 11 AND 29. \r\nREROUTING OF DOM COMMERCIAL FLIGHTS AND FLIGHTS\r\nAUTH BY AP MANAGER WITH 15MIN PN ON TONTOUTA APP\r\nFREQ 119.700MHZ.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      [
+       [
+        166.213056,
+        -21.931260004690532
+       ],
+       [
+        166.22862776002452,
+        -21.932523021591184
+       ],
+       [
+        166.24372718961646,
+        -21.936273762244706
+       ],
+       [
+        166.25789621266722,
+        -21.94239845261782
+       ],
+       [
+        166.27070484020751,
+        -21.9507112888419
+       ],
+       [
+        166.28176417164673,
+        -21.960960047770197
+       ],
+       [
+        166.29073817705637,
+        -21.97283370763944
+       ],
+       [
+        166.29735390666502,
+        -21.985971852422757
+       ],
+       [
+        166.3014098175145,
+        -21.999975579624543
+       ],
+       [
+        166.30278196039274,
+        -22.01441958529397
+       ],
+       [
+        166.3014278315604,
+        -22.028865063347457
+       ],
+       [
+        166.29738776200526,
+        -22.04287303011119
+       ],
+       [
+        166.29078379024986,
+        -22.056017670283097
+       ],
+       [
+        166.28181604108022,
+        -22.06789929793075
+       ],
+       [
+        166.27075670966622,
+        -22.078156535997465
+       ],
+       [
+        166.25794182592452,
+        -22.086477340010752
+       ],
+       [
+        166.24376104502926,
+        -22.092608525789007
+       ],
+       [
+        166.22864577411775,
+        -22.096363506019017
+       ],
+       [
+        166.213056,
+        -22.09762799530947
+       ],
+       [
+        166.1974662258822,
+        -22.096363506019017
+       ],
+       [
+        166.18235095497073,
+        -22.092608525789007
+       ],
+       [
+        166.16817017407547,
+        -22.086477340010752
+       ],
+       [
+        166.15535529033377,
+        -22.078156535997465
+       ],
+       [
+        166.14429595891977,
+        -22.06789929793075
+       ],
+       [
+        166.13532820975013,
+        -22.056017670283097
+       ],
+       [
+        166.12872423799473,
+        -22.04287303011119
+       ],
+       [
+        166.1246841684396,
+        -22.028865063347457
+       ],
+       [
+        166.12333003960725,
+        -22.01441958529397
+       ],
+       [
+        166.1247021824855,
+        -21.999975579624543
+       ],
+       [
+        166.12875809333497,
+        -21.985971852422757
+       ],
+       [
+        166.13537382294356,
+        -21.97283370763944
+       ],
+       [
+        166.14434782835326,
+        -21.960960047770197
+       ],
+       [
+        166.15540715979247,
+        -21.9507112888419
+       ],
+       [
+        166.16821578733277,
+        -21.94239845261782
+       ],
+       [
+        166.1823848103835,
+        -21.936273762244706
+       ],
+       [
+        166.19748423997547,
+        -21.932523021591184
+       ],
+       [
+        166.213056,
+        -21.931260004690532
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2026-12-06T12:59:00.000Z",
+     "effectiveStart": "2026-11-29T13:00:00.000Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1795847688151000",
+     "issued": "2026-11-28T06:34:00.000Z",
+     "lastUpdated": "2026-11-28T06:34:00.000Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1455/26",
+     "purpose": "BO",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QFFAH",
+     "series": "A",
+     "text": "RFFS HOURS LEVEL 8 (UTC) :\r\nMON : 0000-1415,1900-2359\r\nTUE : 0000-1445,1900-2359\r\nWED : 0000-1130,1900-2359\r\nTHU : 0000-1415,1900-2359\r\nFRI : 0000-1445,1900-2359\r\nSAT : 0000-1415,1900-2359\r\nSUN : 0000-1445,1900-2359\r\nOUTSIDE THESE HOURS, RFFS LEVEL 5.    \r\nLEVEL 8 POSS WITH 24H PN AT SOA-TTA(A)CCI.NC)",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1455/26 NOTAMN\r\nQ) NFFF/QFFAH/IV/BO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2611291300 C) 2612061259\r\nE) RFFS HOURS LEVEL 8 (UTC) :\r\nMON : 0000-1415,1900-2359\r\nTUE : 0000-1445,1900-2359\r\nWED : 0000-1130,1900-2359\r\nTHU : 0000-1415,1900-2359\r\nFRI : 0000-1445,1900-2359\r\nSAT : 0000-1415,1900-2359\r\nSUN : 0000-1445,1900-2359\r\nOUTSIDE THESE HOURS, RFFS LEVEL 5.    \r\nLEVEL 8 POSS WITH 24H PN AT SOA-TTA(A)CCI.NC)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2027-02-28T23:30:00Z",
+     "effectiveStart": "2026-12-01T00:27:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1796084899965000",
+     "issued": "2026-12-01T00:27:00Z",
+     "lastUpdated": "2026-12-01T00:36:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1467/26",
+     "purpose": "BO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMKLT",
+     "series": "A",
+     "text": "MILITARY APRON: AIRCRAFT TAXIING AND MOVEMENT \r\nPROHIBITED ON THE WASHING AREA AND STAND 2.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1467/26 NOTAMN\r\nQ) NFFF/QMKLT/IV/BO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2612010027 C) 2702282330\r\nE) MILITARY APRON: AIRCRAFT TAXIING AND MOVEMENT \r\nPROHIBITED ON THE WASHING AREA AND STAND 2.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.213056,
+      -22.014444
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2201S16613E",
+     "effectiveEnd": "2026-12-10T04:00:00Z",
+     "effectiveStart": "2026-12-09T22:00:00Z",
+     "icaoLocation": "NWWW",
+     "id": "NMS_ID_1796084912065000",
+     "issued": "2026-12-01T00:28:00Z",
+     "lastUpdated": "2026-12-01T00:36:00Z",
+     "location": "NWWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1468/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMRLC",
+     "series": "A",
+     "text": "RWY 11/29 NOT AVBL DUE WIP AT THR 11 AND 29. \r\nEXC FOR SANITARY FLIGHTS, REROUTING OF DOM COMMERCIAL FLIGHTS\r\nAND FLIGHTS AUTH BY AP MANAGER WITH PN 20MN ON TONTOUTA APP FREQ 119.700 MHZ.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1468/26 NOTAMN\r\nQ) NFFF/QMRLC/IV/NBO/A/000/999/2201S16613E005\r\nA) NWWW\r\nB) 2612092200 C) 2612100400\r\nE) RWY 11/29 NOT AVBL DUE WIP AT THR 11 AND 29. \r\nEXC FOR SANITARY FLIGHTS, REROUTING OF DOM COMMERCIAL FLIGHTS\r\nAND FLIGHTS AUTH BY AP MANAGER WITH PN 20MN ON TONTOUTA APP FREQ 119.700 MHZ.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      177.443611,
+      -17.756389
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1745S17727E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2024-03-12T00:25:00.000Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1789002359729000",
+     "issued": "2026-09-10T01:05:00.000Z",
+     "lastUpdated": "2026-09-10T01:05:00.000Z",
+     "location": "NFFN",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1310/24",
+     "purpose": "BO",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QOAXX",
+     "series": "A",
+     "text": "REF AIP FIJI ISLAND, PAGE NFFN AD 2-54.1, EFF 30 NOV 23, UNDER\r\nSTAND RESTRICTIONS AMEND THE FOLLOWING:\r\nSTAND NR        WINGSPAN RESTRICTIONS\r\n1A                        36M OR LESS\r\n1B                        64.75M OR LESS\r\n2A                        64.8M OR LESS\r\n2B                        36M OR LESS\r\n3                           64.8M OR LESS\r\n4                           36M OR LESS\r\n5L                         36M OR LESS\r\n5R                        64.75M OR LESS\r\n7                           64.8M OR LESS\r\n8                           64.8M OR LESS)",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2024"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "NOTAM CANCELLED BY A1310/24\r\n(A0273/24 NOTAMN\r\nQ) NFFF/QOAXX/IV/BO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2403120025 C) PERM\r\nE) REF AIP FIJI ISLAND, PAGE NFFN AD 2-54.1, EFF 30 NOV 23, UNDER\r\nSTAND RESTRICTIONS AMEND THE FOLLOWING:\r\nSTAND NR        WINGSPAN RESTRICTIONS\r\n1A                        36M OR LESS\r\n1B                        64.75M OR LESS\r\n2A                        64.8M OR LESS\r\n2B                        36M OR LESS\r\n3                           64.8M OR LESS\r\n4                           36M OR LESS\r\n5L                         36M OR LESS\r\n5R                        64.75M OR LESS\r\n7                           64.8M OR LESS\r\n8                           64.8M OR LESS)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      177.443611,
+      -17.756389
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1745S17727E",
+     "effectiveEnd": "2026-12-31T05:00:00.000Z",
+     "effectiveStart": "2026-10-05T05:00:00.000Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1791157402185000",
+     "issued": "2026-10-04T23:43:00.000Z",
+     "lastUpdated": "2026-10-04T23:43:00.000Z",
+     "location": "NFFN",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1202/26",
+     "purpose": "NBO",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QMRXX",
+     "series": "A",
+     "text": "RWY 02/20 OPERATIONAL BUT CTN ADZ DUE OLD GLIDE PATH HUT WEST OF THR 02 IS WITHIN 150M FROM RWY CL.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1202/26 NOTAMN\r\nQ) NFFF/QMRXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2610050500 C) 2612310500\r\nE) RWY 02/20 OPERATIONAL BUT CTN ADZ DUE OLD GLIDE PATH HUT WEST OF THR 02 IS WITHIN 150M FROM RWY CL.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      177.443611,
+      -17.756389
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1745S17727E",
+     "effectiveEnd": "2026-12-31T06:00:00.000Z",
+     "effectiveStart": "2026-10-05T11:10:00.000Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1791198665023000",
+     "issued": "2026-10-05T11:10:00.000Z",
+     "lastUpdated": "2026-10-05T11:11:00.000Z",
+     "location": "NFFN",
+     "lowerLimit": "SFC",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1211/26",
+     "purpose": "M",
+     "radius": "5",
+     "schedule": "DLY 1900 - 0600",
+     "scope": "AE",
+     "selectionCode": "QOBCE",
+     "series": "A",
+     "text": "OBST (CRANE) ERECTED AT FIJI MET NADI (APRX COORDS: \r\nS17 45 34.1 E177 26 40.2) APRX 1.17KM SW OF THR 27, WITH MAX \r\nBOOM HEIGHT OF 56M AND OPERATING WI 33M RADIUS. \r\nAIRMEN SHALL EXERCISE CTN WHEN OPERATING WI VCY OF \r\nAFFECTED AREA DUE CRANE  PENETRATES OLS.",
+     "traffic": "IV",
+     "type": "R",
+     "upperLimit": "FL002",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1211/26 NOTAMR A1197/26\r\nQ) NFFF/QOBCE/IV/M/AE/000/002/1745S17727E005\r\nA) NFFN\r\nB) 2610051110 C) 2612310600\r\nD) DLY 1900 - 0600\r\nE) OBST (CRANE) ERECTED AT FIJI MET NADI (APRX COORDS: \r\nS17 45 34.1 E177 26 40.2) APRX 1.17KM SW OF THR 27, WITH MAX \r\nBOOM HEIGHT OF 56M AND OPERATING WI 33M RADIUS. \r\nAIRMEN SHALL EXERCISE CTN WHEN OPERATING WI VCY OF \r\nAFFECTED AREA DUE CRANE  PENETRATES OLS.\r\nF) SFC G) FL002",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      177.443611,
+      -17.756389
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1745S17727E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-10-29T00:01:00.000Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1793227594597000",
+     "issued": "2026-10-28T22:46:00.000Z",
+     "lastUpdated": "2026-10-28T22:46:00.000Z",
+     "location": "NFFN",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1340/26",
+     "purpose": "NBO",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QMNXX",
+     "series": "A",
+     "text": "APN (DOM) OPERATIONAL BUT CTN ADZ DUE NEW ACFT STAND (GATES 18 -23) \r\nPAVEMENT CLASSIFICATION RATING (PCR)180/F/D/X/T.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1340/26 NOTAMN\r\nQ) NFFF/QMNXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2610290001 C) PERM\r\nE) APN (DOM) OPERATIONAL BUT CTN ADZ DUE NEW ACFT STAND (GATES 18 -23) \r\nPAVEMENT CLASSIFICATION RATING (PCR)180/F/D/X/T.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      177.443611,
+      -17.756389
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1745S17727E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-10-29T00:01:00Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1793227630199912",
+     "issued": "2026-10-28T22:46:00Z",
+     "lastUpdated": "2026-10-28T22:46:00Z",
+     "location": "NFFN",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1340/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMNXX",
+     "series": "A",
+     "text": "APN (DOM) OPERATIONAL BUT CTN ADZ DUE NEW ACFT STAND (GATES 18 -23) \r\nPAVEMENT CLASSIFICATION RATING (PCR)180/F/D/X/T.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1340/26 NOTAMN\r\nQ) NFFF/QMNXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2610290001 C) PERM\r\nE) APN (DOM) OPERATIONAL BUT CTN ADZ DUE NEW ACFT STAND (GATES 18 -23) \r\nPAVEMENT CLASSIFICATION RATING (PCR)180/F/D/X/T.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      177.443611,
+      -17.756389
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1745S17727E",
+     "effectiveEnd": "2026-12-31T05:00:00Z",
+     "effectiveStart": "2026-11-11T03:02:00Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1794366149530000",
+     "issued": "2026-11-11T03:02:00Z",
+     "lastUpdated": "2026-11-11T03:03:00Z",
+     "location": "NFFN",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1380/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QFAXX",
+     "series": "A",
+     "text": "AD OPERATIONAL BUT CTN ADZ TWY GOLF NOT AVBL FOR USE BY B777 ACFT TYPE.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1380/26 NOTAMN\r\nQ) NFFF/QFAXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2611110302 C) 2612310500\r\nE) AD OPERATIONAL BUT CTN ADZ TWY GOLF NOT AVBL FOR USE BY B777 ACFT TYPE.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      [
+       [
+        177.443611,
+        -17.673205004690526
+       ],
+       [
+        177.45877136079991,
+        -17.674468174553123
+       ],
+       [
+        177.4734717057342,
+        -17.67821935567107
+       ],
+       [
+        177.48726592139718,
+        -17.684344720961686
+       ],
+       [
+        177.49973528581586,
+        -17.6926583852582
+       ],
+       [
+        177.51050114196093,
+        -17.702908025646277
+       ],
+       [
+        177.51923637661866,
+        -17.71478251413245
+       ],
+       [
+        177.52567535905803,
+        -17.72792133479023
+       ],
+       [
+        177.52962203764622,
+        -17.741925503596658
+       ],
+       [
+        177.5309559454188,
+        -17.75636966328547
+       ],
+       [
+        177.52963592636337,
+        -17.770814989118765
+       ],
+       [
+        177.52570146131382,
+        -17.78482251570513
+       ],
+       [
+        177.51927154410464,
+        -17.79796648078233
+       ],
+       [
+        177.51054113296703,
+        -17.809847279836593
+       ],
+       [
+        177.4997752768396,
+        -17.82010363579515
+       ],
+       [
+        177.48730108892784,
+        -17.82842361066762
+       ],
+       [
+        177.47349780804078,
+        -17.834554120389715
+       ],
+       [
+        177.45878524955017,
+        -17.838308659298203
+       ],
+       [
+        177.443611,
+        -17.839572995309464
+       ],
+       [
+        177.42843675044983,
+        -17.838308659298203
+       ],
+       [
+        177.41372419195926,
+        -17.834554120389715
+       ],
+       [
+        177.39992091107217,
+        -17.82842361066762
+       ],
+       [
+        177.3874467231604,
+        -17.82010363579515
+       ],
+       [
+        177.37668086703297,
+        -17.809847279836593
+       ],
+       [
+        177.36795045589537,
+        -17.79796648078233
+       ],
+       [
+        177.3615205386862,
+        -17.78482251570513
+       ],
+       [
+        177.35758607363664,
+        -17.770814989118765
+       ],
+       [
+        177.3562660545812,
+        -17.75636966328547
+       ],
+       [
+        177.3575999623538,
+        -17.741925503596658
+       ],
+       [
+        177.36154664094198,
+        -17.72792133479023
+       ],
+       [
+        177.36798562338134,
+        -17.71478251413245
+       ],
+       [
+        177.37672085803908,
+        -17.702908025646277
+       ],
+       [
+        177.38748671418415,
+        -17.6926583852582
+       ],
+       [
+        177.39995607860286,
+        -17.684344720961686
+       ],
+       [
+        177.4137502942658,
+        -17.67821935567107
+       ],
+       [
+        177.42845063920012,
+        -17.674468174553123
+       ],
+       [
+        177.443611,
+        -17.673205004690526
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1748S17725E",
+     "effectiveEnd": "2027-01-19T06:00:00.000Z",
+     "effectiveStart": "2026-11-18T18:00:00.000Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1794963141816000",
+     "issued": "2026-11-18T00:52:00.000Z",
+     "lastUpdated": "2026-11-18T00:52:00.000Z",
+     "location": "NFFN",
+     "lowerLimit": "SFC",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1408/26",
+     "purpose": "M",
+     "radius": "5",
+     "schedule": "DLY 1800 - 0600",
+     "scope": "W",
+     "selectionCode": "QWPLW",
+     "series": "A",
+     "text": "PJE WILL TAKE PLACE AT NADI BACK ROAD \r\n(APRX COORD: S17 48 27.6 E177 25 17.7).SUBJ ATC APPROVAL.\r\nAIRMEN SHALL EXERCISE CTN WHEN OPERATING WI THE VCY OF THE\r\nAFFECTED AREA.",
+     "traffic": "IV",
+     "type": "N",
+     "upperLimit": "FL130",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1408/26 NOTAMN\r\nQ) NFFF/QWPLW/IV/M/W/000/130/1748S17725E005\r\nA) NFFN\r\nB) 2611181800 C) 2701190600\r\nD) DLY 1800 - 0600\r\nE) PJE WILL TAKE PLACE AT NADI BACK ROAD \r\n(APRX COORD: S17 48 27.6 E177 25 17.7).SUBJ ATC APPROVAL.\r\nAIRMEN SHALL EXERCISE CTN WHEN OPERATING WI THE VCY OF THE\r\nAFFECTED AREA.\r\nF) SFC G) FL130",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      177.443611,
+      -17.756389
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1745S17727E",
+     "effectiveEnd": "2026-12-05T05:00:00Z",
+     "effectiveStart": "2026-11-22T20:00:00Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1795035714523000",
+     "issued": "2026-11-18T21:01:00Z",
+     "lastUpdated": "2026-11-18T21:02:00Z",
+     "location": "NFFN",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1412/26",
+     "purpose": "BO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMPLC",
+     "series": "A",
+     "text": "ACFT STAND (GATES 31, 31L AND 31R) CLSD DUE MAINT. \r\nAIRMEN SHALL EXERCISE CTN WHEN TAXIING TO GATE 32.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1412/26 NOTAMN\r\nQ) NFFF/QMPLC/IV/BO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2611222000 C) 2612050500\r\nE) ACFT STAND (GATES 31, 31L AND 31R) CLSD DUE MAINT. \r\nAIRMEN SHALL EXERCISE CTN WHEN TAXIING TO GATE 32.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      [
+       [
+        177.443611,
+        -17.739752200938103
+       ],
+       [
+        177.44664418067188,
+        -17.740004927984682
+       ],
+       [
+        177.44958522472706,
+        -17.740755432242985
+       ],
+       [
+        177.45234479205573,
+        -17.741980916073732
+       ],
+       [
+        177.45483905095458,
+        -17.743644153045437
+       ],
+       [
+        177.45699222333923,
+        -17.74569461792337
+       ],
+       [
+        177.45873888617137,
+        -17.74807002048211
+       ],
+       [
+        177.46002595930068,
+        -17.750698196702594
+       ],
+       [
+        177.46081431932288,
+        -17.753499300066355
+       ],
+       [
+        177.46107999029203,
+        -17.756388226531246
+       ],
+       [
+        177.46081487487203,
+        -17.759277199642007
+       ],
+       [
+        177.46002700339156,
+        -17.7620784373172
+       ],
+       [
+        177.45874029287117,
+        -17.764706819314732
+       ],
+       [
+        177.45699382297929,
+        -17.767082474296405
+       ],
+       [
+        177.45484065059466,
+        -17.76913320779722
+       ],
+       [
+        177.45234619875558,
+        -17.770796697191873
+       ],
+       [
+        177.44958626881802,
+        -17.77202238679969
+       ],
+       [
+        177.4466447362211,
+        -17.77277302536944
+       ],
+       [
+        177.443611,
+        -17.773025799061895
+       ],
+       [
+        177.44057726377892,
+        -17.77277302536944
+       ],
+       [
+        177.43763573118198,
+        -17.77202238679969
+       ],
+       [
+        177.43487580124443,
+        -17.770796697191873
+       ],
+       [
+        177.43238134940535,
+        -17.76913320779722
+       ],
+       [
+        177.43022817702072,
+        -17.767082474296405
+       ],
+       [
+        177.42848170712884,
+        -17.764706819314732
+       ],
+       [
+        177.42719499660845,
+        -17.7620784373172
+       ],
+       [
+        177.42640712512798,
+        -17.759277199642007
+       ],
+       [
+        177.426142009708,
+        -17.756388226531246
+       ],
+       [
+        177.42640768067713,
+        -17.753499300066355
+       ],
+       [
+        177.42719604069933,
+        -17.750698196702594
+       ],
+       [
+        177.42848311382863,
+        -17.74807002048211
+       ],
+       [
+        177.43022977666078,
+        -17.74569461792337
+       ],
+       [
+        177.43238294904543,
+        -17.743644153045437
+       ],
+       [
+        177.43487720794434,
+        -17.741980916073732
+       ],
+       [
+        177.43763677527295,
+        -17.740755432242985
+       ],
+       [
+        177.44057781932813,
+        -17.740004927984682
+       ],
+       [
+        177.443611,
+        -17.739752200938103
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1744S17726E",
+     "effectiveEnd": "2026-12-04T06:00:00.000Z",
+     "effectiveStart": "2026-11-22T18:00:00.000Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1795156305311000",
+     "issued": "2026-11-20T06:21:00.000Z",
+     "lastUpdated": "2026-11-20T06:31:00.000Z",
+     "location": "NFFN",
+     "lowerLimit": "SFC",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1420/26",
+     "purpose": "BO",
+     "radius": "1",
+     "schedule": "DLY 1800 - 0600",
+     "scope": "AW",
+     "selectionCode": "QWULW",
+     "series": "A",
+     "text": "UA OPS WILL TAKE PLACE AT NAISOSO ISLAND\r\n(APRX COORD: S17 44 58.92 E177 26 2.51) WI 250M RADIUS. \r\nSUBJ TO ATC APPROVAL. AIRMEN SHALL EXERCISE CTN WHEN \r\nOPERATING WI VCY OF THE AFFECTED AREA.",
+     "traffic": "IV",
+     "type": "N",
+     "upperLimit": "FL002",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1420/26 NOTAMN\r\nQ) NFFF/QWULW/IV/BO/AW/000/002/1744S17726E001\r\nA) NFFN\r\nB) 2611221800 C) 2612040600\r\nD) DLY 1800 - 0600\r\nE) UA OPS WILL TAKE PLACE AT NAISOSO ISLAND\r\n(APRX COORD: S17 44 58.92 E177 26 2.51) WI 250M RADIUS. \r\nSUBJ TO ATC APPROVAL. AIRMEN SHALL EXERCISE CTN WHEN \r\nOPERATING WI VCY OF THE AFFECTED AREA.\r\nF) SFC G) FL002",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      [
+       [
+        177.443611,
+        -17.739752200938103
+       ],
+       [
+        177.44664418067188,
+        -17.740004927984682
+       ],
+       [
+        177.44958522472706,
+        -17.740755432242985
+       ],
+       [
+        177.45234479205573,
+        -17.741980916073732
+       ],
+       [
+        177.45483905095458,
+        -17.743644153045437
+       ],
+       [
+        177.45699222333923,
+        -17.74569461792337
+       ],
+       [
+        177.45873888617137,
+        -17.74807002048211
+       ],
+       [
+        177.46002595930068,
+        -17.750698196702594
+       ],
+       [
+        177.46081431932288,
+        -17.753499300066355
+       ],
+       [
+        177.46107999029203,
+        -17.756388226531246
+       ],
+       [
+        177.46081487487203,
+        -17.759277199642007
+       ],
+       [
+        177.46002700339156,
+        -17.7620784373172
+       ],
+       [
+        177.45874029287117,
+        -17.764706819314732
+       ],
+       [
+        177.45699382297929,
+        -17.767082474296405
+       ],
+       [
+        177.45484065059466,
+        -17.76913320779722
+       ],
+       [
+        177.45234619875558,
+        -17.770796697191873
+       ],
+       [
+        177.44958626881802,
+        -17.77202238679969
+       ],
+       [
+        177.4466447362211,
+        -17.77277302536944
+       ],
+       [
+        177.443611,
+        -17.773025799061895
+       ],
+       [
+        177.44057726377892,
+        -17.77277302536944
+       ],
+       [
+        177.43763573118198,
+        -17.77202238679969
+       ],
+       [
+        177.43487580124443,
+        -17.770796697191873
+       ],
+       [
+        177.43238134940535,
+        -17.76913320779722
+       ],
+       [
+        177.43022817702072,
+        -17.767082474296405
+       ],
+       [
+        177.42848170712884,
+        -17.764706819314732
+       ],
+       [
+        177.42719499660845,
+        -17.7620784373172
+       ],
+       [
+        177.42640712512798,
+        -17.759277199642007
+       ],
+       [
+        177.426142009708,
+        -17.756388226531246
+       ],
+       [
+        177.42640768067713,
+        -17.753499300066355
+       ],
+       [
+        177.42719604069933,
+        -17.750698196702594
+       ],
+       [
+        177.42848311382863,
+        -17.74807002048211
+       ],
+       [
+        177.43022977666078,
+        -17.74569461792337
+       ],
+       [
+        177.43238294904543,
+        -17.743644153045437
+       ],
+       [
+        177.43487720794434,
+        -17.741980916073732
+       ],
+       [
+        177.43763677527295,
+        -17.740755432242985
+       ],
+       [
+        177.44057781932813,
+        -17.740004927984682
+       ],
+       [
+        177.443611,
+        -17.739752200938103
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1744S17727E",
+     "effectiveEnd": "2027-02-28T06:00:00.000Z",
+     "effectiveStart": "2026-12-01T19:00:00.000Z",
+     "icaoLocation": "NFFN",
+     "id": "NMS_ID_1796005031417000",
+     "issued": "2026-11-30T02:17:00.000Z",
+     "lastUpdated": "2026-11-30T02:17:00.000Z",
+     "location": "NFFN",
+     "lowerLimit": "SFC",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1462/26",
+     "purpose": "BO",
+     "radius": "1",
+     "schedule": "DLY 1900 - 0600",
+     "scope": "AW",
+     "selectionCode": "QWULW",
+     "series": "A",
+     "text": "UA OPS WILL TAKE PLACE AT THE FOLLOWING LOCATIONS:\r\n-FIJI AIRWAYS FIELD - S17 44 48.80 E177 27 09.70\r\n-FIJI DRUA HOMEBASE - S17 44 31.70 E177 27 16.50\r\n-FIJI DRUA FIELD - S17 44 28.70 E177 27 17.10\r\nWI 40M RADIUS. SUBJ ATC APPROVAL. AIRMEN SHALL\r\nEXERCISE CTN WHEN OPERATING WI VCY OF AFFECTED AREA.",
+     "traffic": "IV",
+     "type": "N",
+     "upperLimit": "FL002",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1462/26 NOTAMN\r\nQ) NFFF/QWULW/IV/BO/AW/000/002/1744S17727E001\r\nA) NFFN\r\nB) 2612011900 C) 2702280600\r\nD) DLY 1900 - 0600\r\nE) UA OPS WILL TAKE PLACE AT THE FOLLOWING LOCATIONS:\r\n-FIJI AIRWAYS FIELD - S17 44 48.80 E177 27 09.70\r\n-FIJI DRUA HOMEBASE - S17 44 31.70 E177 27 16.50\r\n-FIJI DRUA FIELD - S17 44 28.70 E177 27 17.10\r\nWI 40M RADIUS. SUBJ ATC APPROVAL. AIRMEN SHALL\r\nEXERCISE CTN WHEN OPERATING WI VCY OF AFFECTED AREA.\r\nF) SFC G) FL002",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "2026-12-09T11:00:00Z",
+     "effectiveStart": "2026-09-08T12:00:00Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1788823424448000",
+     "issued": "2026-09-07T23:23:00Z",
+     "lastUpdated": "2026-09-07T23:24:00Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F2828/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QPICH",
+     "series": "F",
+     "text": "FLW IFR PROCEDURES AMENDED DUE CRANE OPR VCY OF NZAA:\r\n\r\nREF AIP:\r\nNZAA AD 2 - 43.2 VOR/DME RWY 23L\r\nNZAA AD 2 - 70.4Y VOR/DME W RWY 23L\r\nAPCH MINIMA AMENDMENT:\r\nCAT A/B/C/D VOR/DME 520 (497) - 1900\r\n\r\nREF AIP NZAA AD 2 - 62.2 RNAV SID RWY 05R (2)\r\nCLIMB GRADIENT AMENDMENT:\r\nAVNAR2Q DEPARTURE MNM NET CLIMB GRADIENT 4.2 PERCENT (260FT/NM) TO \r\n600FT\r\n\r\nREF AIP NZAA AD 2 - 62.4 RNAV SID RWY 05R (4)\r\nNZAA AD 2 - 62.5 RNAV SID RWY 05R (5)\r\nCLIMB GRADIENT AMENDMENT:\r\nBROOK4Q AND REKIS5Q DEPARTURES, MNM NET CLIMB GRADIENT 4.4 PERCENT \r\n(270FT/NM) TO 700FT\r\n\r\nREF AIP NZAA AD 2 - 31.6 ARRIVAL/DEPARTURE (6) - ALL RWY\r\nCLIMB GRADIENT AMENDMENT:\r\nEVALUATED CLIMB SECTOR MNM NET CLIMB GRADIENT 4.6 PERCENT (280 \r\nTT/NM) TO 2200FT",
+     "traffic": "I",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F2828/26 NOTAMN\r\nQ) NZZC/QPICH/I /NBO/A /000/999/3700S17448E005\r\nA) NZAA B) 2609081200 C) 2612091100\r\nE) FLW IFR PROCEDURES AMENDED DUE CRANE OPR VCY OF NZAA:\r\n\r\nREF AIP:\r\nNZAA AD 2 - 43.2 VOR/DME RWY 23L\r\nNZAA AD 2 - 70.4Y VOR/DME W RWY 23L\r\nAPCH MINIMA AMENDMENT:\r\nCAT A/B/C/D VOR/DME 520 (497) - 1900\r\n\r\nREF AIP NZAA AD 2 - 62.2 RNAV SID RWY 05R (2)\r\nCLIMB GRADIENT AMENDMENT:\r\nAVNAR2Q DEPARTURE MNM NET CLIMB GRADIENT 4.2 PERCENT (260FT/NM) TO \r\n600FT\r\n\r\nREF AIP NZAA AD 2 - 62.4 RNAV SID RWY 05R (4)\r\nNZAA AD 2 - 62.5 RNAV SID RWY 05R (5)\r\nCLIMB GRADIENT AMENDMENT:\r\nBROOK4Q AND REKIS5Q DEPARTURES, MNM NET CLIMB GRADIENT 4.4 PERCENT \r\n(270FT/NM) TO 700FT\r\n\r\nREF AIP NZAA AD 2 - 31.6 ARRIVAL/DEPARTURE (6) - ALL RWY\r\nCLIMB GRADIENT AMENDMENT:\r\nEVALUATED CLIMB SECTOR MNM NET CLIMB GRADIENT 4.6 PERCENT (280 \r\nTT/NM) TO 2200FT",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-09-11T05:22:00.000Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1789104196539000",
+     "issued": "2026-09-11T05:22:00.000Z",
+     "lastUpdated": "2026-09-11T05:23:00.000Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F2894/26",
+     "purpose": "BO ",
+     "radius": "5",
+     "scope": "A ",
+     "selectionCode": "QOALC",
+     "series": "F",
+     "text": "REF AIP NZAA AD 2 - 53.7 \r\nGROUND MOVEMENTS (4) - ALL RWY\r\nAIRCRAFT PARKING DOMESTIC APRON \r\nSTANDS 57-59 (SKYCARE) PERMANENTLY CLOSED",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F2894/26 NOTAMN\r\nQ) NZZC/QOALC/IV/BO /A /000/999/3700S17448E005\r\nA) NZAA B) 2609110522 C) PERM\r\nE) REF AIP NZAA AD 2 - 53.7 \r\nGROUND MOVEMENTS (4) - ALL RWY\r\nAIRCRAFT PARKING DOMESTIC APRON \r\nSTANDS 57-59 (SKYCARE) PERMANENTLY CLOSED",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-10-01T20:28:00Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1790886606135976",
+     "issued": "2026-10-01T20:28:00Z",
+     "lastUpdated": "2026-10-01T20:29:00Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F3171/26",
+     "purpose": "NBO",
+     "radius": "999",
+     "scope": "A",
+     "selectionCode": "QOAXX",
+     "series": "F",
+     "text": "REF AIP NZAA AD 2-33.4\r\nAUCKLAND RNAV STAR RWY 05R (4) AND \r\nAIP NZAA AD 2-33.7\r\nAUCKLAND RNAV STAR RWY 05R (7)\r\n\r\nAMEND UKAPA HOLD MSA TO READ 1900FT DUE MET\r\nMAST IN VCY",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3171/26 NOTAMN\r\nQ) NZZC/QOAXX/IV/NBO/A /000/999/3700S17448E999\r\nA) NZAA B) 2610012028 C) PERM\r\nE) REF AIP NZAA AD 2-33.4\r\nAUCKLAND RNAV STAR RWY 05R (4) AND \r\nAIP NZAA AD 2-33.7\r\nAUCKLAND RNAV STAR RWY 05R (7)\r\n\r\nAMEND UKAPA HOLD MSA TO READ 1900FT DUE MET\r\nMAST IN VCY",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "2026-12-09T04:30:00.000Z",
+     "effectiveStart": "2026-10-21T20:52:00.000Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1792615997479000",
+     "issued": "2026-10-21T20:52:00.000Z",
+     "lastUpdated": "2026-10-21T20:53:00.000Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F3433/26",
+     "purpose": "M  ",
+     "radius": "5",
+     "schedule": "SUN-THU 1800-0430",
+     "scope": "A ",
+     "selectionCode": "QOBCE",
+     "series": "F",
+     "text": "LIT CRANE OPR AT 37 00 28.4 S 174 51 03.5 E, APRX 2.2NM ENE THR\r\nRWY 23L, MAX HGT 292FT AMSL",
+     "traffic": "IV",
+     "type": "R",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3433/26 NOTAMR F3432/26\r\nQ) NZZC/QOBCE/IV/M  /A /000/999/3700S17448E005\r\nA) NZAA B) 2610212052 C) 2612090430\r\nD) SUN-THU 1800-0430\r\nE) LIT CRANE OPR AT 37 00 28.4 S 174 51 03.5 E, APRX 2.2NM ENE THR\r\nRWY 23L, MAX HGT 292FT AMSL",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "2026-12-11T17:00:00Z",
+     "effectiveStart": "2026-11-08T12:30:00Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1793830379441000",
+     "issued": "2026-11-04T22:12:00Z",
+     "lastUpdated": "2026-11-04T22:13:00Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F3682/26",
+     "purpose": "M",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMXLC",
+     "series": "F",
+     "text": "TWY A1A CLSD DUE WIP",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3682/26 NOTAMN\r\nQ) NZZC/QMXLC/IV/M  /A /000/999/3700S17448E005\r\nA) NZAA B) 2611081230 C) 2612111700\r\nE) TWY A1A CLSD DUE WIP",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "2026-12-15T21:00:00Z",
+     "effectiveStart": "2026-11-15T19:53:00Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1794772479408349",
+     "issued": "2026-11-15T19:53:00Z",
+     "lastUpdated": "2026-11-15T19:54:00Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F3790/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMRHX",
+     "series": "F",
+     "text": "INCREASED BIRD ACTIVITY RWY 05R (BLACK SWAN)",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3790/26 NOTAMN\r\nQ) NZZC/QMRHX/IV/NBO/A /000/999/3700S17448E005\r\nA) NZAA B) 2611151953 C) 2612152100\r\nE) INCREASED BIRD ACTIVITY RWY 05R (BLACK SWAN)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3702S17453E",
+     "effectiveEnd": "2026-12-05T09:00:00Z",
+     "effectiveStart": "2026-12-05T07:30:00Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1795205263339000",
+     "issued": "2026-11-20T20:07:00Z",
+     "lastUpdated": "2026-11-20T20:08:00Z",
+     "location": "NZAA",
+     "lowerLimit": "SFC",
+     "maximumFl": "010",
+     "minimumFl": "000",
+     "number": "F3853/26",
+     "purpose": "M",
+     "radius": "001",
+     "scope": "AW",
+     "selectionCode": "QWDLW",
+     "series": "F",
+     "text": "FIREWORKS DISPLAY WILL TAKE PLACE AT 37 01 59.21 S 174 53 03.30 E \r\nAPRX 4.7NM E NZAA, APRX 4.3NM WSW NZAR AND APRX 1.48NM E CLENDON \r\nPARK VISUAL REP POINT",
+     "traffic": "IV",
+     "type": "N",
+     "upperLimit": "900FT AGL",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3853/26 NOTAMN\r\nQ) NZZC/QWDLW/IV/M  /AW/000/010/3702S17453E001\r\nA) NZAA B) 2612050730 C) 2612050900\r\nE) FIREWORKS DISPLAY WILL TAKE PLACE AT 37 01 59.21 S 174 53 03.30 E \r\nAPRX 4.7NM E NZAA, APRX 4.3NM WSW NZAR AND APRX 1.48NM E CLENDON \r\nPARK VISUAL REP POINT\r\nF) SFC G) 900FT AGL",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "2026-12-02T07:33:00Z",
+     "effectiveStart": "2026-11-29T07:33:00Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1795937633915000",
+     "issued": "2026-11-29T07:33:00Z",
+     "lastUpdated": "2026-11-29T07:34:00Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F3953/26",
+     "purpose": "M",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMXXX",
+     "series": "F",
+     "text": "F3953/26 NOTAMC F3897/26\r\nQ) NZZC/QMXXX/IV/M  /A /000/999/3700S17448E005\r\nA) NZAA B) 2611290733\r\nE) TWY B1 CLOSURE. FUTURE NOTAM TO BE REISSUED",
+     "traffic": "IV",
+     "type": "C",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3953/26 NOTAMC F3897/26\r\nQ) NZZC/QMXXX/IV/M  /A /000/999/3700S17448E005\r\nA) NZAA B) 2611290733\r\nE) TWY B1 CLOSURE. FUTURE NOTAM TO BE REISSUED",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      [
+       [
+        174.791667,
+        -36.924872004690535
+       ],
+       [
+        174.8097362405938,
+        -36.92613438634734
+       ],
+       [
+        174.82725820837697,
+        -36.92988329770284
+       ],
+       [
+        174.84370204888043,
+        -36.93600518485195
+       ],
+       [
+        174.85856927053848,
+        -36.94431458132652
+       ],
+       [
+        174.87140875313543,
+        -36.954559678132654
+       ],
+       [
+        174.88183038067748,
+        -36.96642989463607
+       ],
+       [
+        174.88951689348377,
+        -36.97956522983955
+       ],
+       [
+        174.89423359974538,
+        -36.99356712017028
+       ],
+       [
+        174.8958356430931,
+        -37.00801048357242
+       ],
+       [
+        174.89427258915813,
+        -37.02245659194282
+       ],
+       [
+        174.8895901696393,
+        -37.0364663860975
+       ],
+       [
+        174.8819291054339,
+        -37.04961383067002
+       ],
+       [
+        174.87152101886863,
+        -37.06149890152712
+       ],
+       [
+        174.85868153635948,
+        -37.07175980602266
+       ],
+       [
+        174.84380077385904,
+        -37.08008405688172
+       ],
+       [
+        174.82733148478525,
+        -37.086218053447055
+       ],
+       [
+        174.80977523017154,
+        -37.089974868668
+       ],
+       [
+        174.791667,
+        -37.09123999530946
+       ],
+       [
+        174.77355876982844,
+        -37.089974868668
+       ],
+       [
+        174.75600251521473,
+        -37.086218053447055
+       ],
+       [
+        174.7395332261409,
+        -37.08008405688172
+       ],
+       [
+        174.72465246364052,
+        -37.07175980602266
+       ],
+       [
+        174.71181298113135,
+        -37.06149890152712
+       ],
+       [
+        174.70140489456608,
+        -37.04961383067002
+       ],
+       [
+        174.69374383036072,
+        -37.0364663860975
+       ],
+       [
+        174.68906141084187,
+        -37.02245659194282
+       ],
+       [
+        174.6874983569069,
+        -37.00801048357242
+       ],
+       [
+        174.68910040025457,
+        -36.99356712017028
+       ],
+       [
+        174.69381710651624,
+        -36.97956522983955
+       ],
+       [
+        174.70150361932247,
+        -36.96642989463607
+       ],
+       [
+        174.71192524686458,
+        -36.954559678132654
+       ],
+       [
+        174.72476472946153,
+        -36.94431458132652
+       ],
+       [
+        174.73963195111958,
+        -36.93600518485195
+       ],
+       [
+        174.756075791623,
+        -36.92988329770284
+       ],
+       [
+        174.77359775940616,
+        -36.92613438634734
+       ],
+       [
+        174.791667,
+        -36.924872004690535
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "2026-12-06T15:30:00.000Z",
+     "effectiveStart": "2026-12-06T11:30:00.000Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1796008330480000",
+     "issued": "2026-11-30T03:11:00.000Z",
+     "lastUpdated": "2026-11-30T03:12:00.000Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F3967/26",
+     "purpose": "M  ",
+     "radius": "5",
+     "scope": "A ",
+     "selectionCode": "QMXLC",
+     "series": "F",
+     "text": "TWY C5 BTN ACFT STANDS 45 AND 46 CLSD DUE WIP. AVBL WITH 60 MIN PN\r\nTO APN FREQ 123.0 MHZ OR TEL +64 9 256 8990",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3967/26 NOTAMN\r\nQ) NZZC/QMXLC/IV/M  /A /000/999/3700S17448E005\r\nA) NZAA B) 2612061130 C) 2612061530\r\nE) TWY C5 BTN ACFT STANDS 45 AND 46 CLSD DUE WIP. AVBL WITH 60 MIN PN\r\nTO APN FREQ 123.0 MHZ OR TEL +64 9 256 8990",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      174.791667,
+      -37.008056
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NZZC",
+     "classification": "INTL",
+     "coordinates": "3700S17448E",
+     "effectiveEnd": "2026-12-06T15:30:00Z",
+     "effectiveStart": "2026-12-06T12:30:00Z",
+     "icaoLocation": "NZAA",
+     "id": "NMS_ID_1796008551631000",
+     "issued": "2026-11-30T03:15:00Z",
+     "lastUpdated": "2026-11-30T03:16:00Z",
+     "location": "NZAA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F3968/26",
+     "purpose": "M",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMXLC",
+     "series": "F",
+     "text": "TWY B BTN TAXIWAYS B3 AND B4 CLSD DUE WIP. AVBL WITH 60 MIN PN\r\nTO APN FREQ 123.0 MHZ OR TEL +64 9 256 8990",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F3968/26 NOTAMN\r\nQ) NZZC/QMXLC/IV/M  /A /000/999/3700S17448E005\r\nA) NZAA B) 2612061230 C) 2612061530\r\nE) TWY B BTN TAXIWAYS B3 AND B4 CLSD DUE WIP. AVBL WITH 60 MIN PN\r\nTO APN FREQ 123.0 MHZ OR TEL +64 9 256 8990",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      151.177222,
+      -33.946111
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "YMMM",
+     "classification": "INTL",
+     "coordinates": "3357S15111E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-07-08T16:00:00.000Z",
+     "icaoLocation": "YSSY",
+     "id": "NMS_ID_1780964729772000",
+     "issued": "2026-06-09T00:25:00.000Z",
+     "lastUpdated": "2026-06-09T00:25:00.000Z",
+     "location": "YSSY",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F2123/26",
+     "purpose": "NBO",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QPDCH",
+     "series": "F",
+     "text": "AIP DEP AND APCH (DAP) YSSY AMD\r\nSID AVMOV ONE DEPARTURE (RNAV)\r\nOGESO ALTITUDE REQUIREMENT AT OR ABOVE 10000FT",
+     "traffic": "I",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F2123/26 NOTAMN\r\nQ) YMMM/QPDCH/I/NBO/A/000/999/3357S15111E005\r\nA) YSSY\r\nB) 2607081600 C) PERM\r\nE) AIP DEP AND APCH (DAP) YSSY AMD\r\nSID AVMOV ONE DEPARTURE (RNAV)\r\nOGESO ALTITUDE REQUIREMENT AT OR ABOVE 10000FT",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      151.177222,
+      -33.946111
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "YMMM",
+     "classification": "INTL",
+     "coordinates": "3357S15111E",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-07-08T16:00:00Z",
+     "icaoLocation": "YSSY",
+     "id": "NMS_ID_1780964812534493",
+     "issued": "2026-06-09T00:25:00Z",
+     "lastUpdated": "2026-06-09T00:26:00Z",
+     "location": "YSSY",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "F2123/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QPDCH",
+     "series": "F",
+     "text": "AIP DEP AND APCH (DAP) YSSY AMD\r\nSID AVMOV ONE DEPARTURE (RNAV)\r\nOGESO ALTITUDE REQUIREMENT AT OR ABOVE 10000FT",
+     "traffic": "I",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "F2123/26 NOTAMN\r\nQ) YMMM/QPDCH/I/NBO/A/000/999/3357S15111E005\r\nA) YSSY\r\nB) 2607081600 C) PERM\r\nE) AIP DEP AND APCH (DAP) YSSY AMD\r\nSID AVMOV ONE DEPARTURE (RNAV)\r\nOGESO ALTITUDE REQUIREMENT AT OR ABOVE 10000FT",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      151.177222,
+      -33.946111
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "YMMM",
+     "classification": "INTL",
+     "coordinates": "3357S15111E",
+     "effectiveEnd": "2026-07-24T00:00:00.000Z",
+     "effectiveStart": "2026-06-23T21:23:00.000Z",
+     "estimated": "True",
+     "icaoLocation": "YSSY",
+     "id": "NMS_ID_1782249791392000",
+     "issued": "2026-06-23T21:23:00.000Z",
+     "lastUpdated": "2026-06-23T21:23:00.000Z",
+     "location": "YSSY",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "H5008/26",
+     "purpose": "M",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QLXAS",
+     "series": "H",
+     "text": "TWY G CL LGT LEADING INTO TWY Y SOUTHBOUND NOT TO STD (4 LIGHTS\r\nU/S)\r\nTEMPO BLUE EDGE LGT IN PLACE",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "H5008/26 NOTAMN\r\nQ) YMMM/QLXAS/IV/M/A/000/999/3357S15111E005\r\nA) YSSY\r\nB) 2606232123 C) 2607240000 EST\r\nE) TWY G CL LGT LEADING INTO TWY Y SOUTHBOUND NOT TO STD (4 LIGHTS\r\nU/S)\r\nTEMPO BLUE EDGE LGT IN PLACE",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -178.066389,
+      -14.311667
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1419S17804W",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2024-11-20T04:19:00Z",
+     "icaoLocation": "NLWF",
+     "id": "NMS_ID_1758720194565770",
+     "issued": "2024-11-20T04:19:00Z",
+     "lastUpdated": "2024-11-20T04:19:00Z",
+     "location": "NLWF",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1474/24",
+     "purpose": "M",
+     "radius": "005",
+     "scope": "AE",
+     "selectionCode": "QOLCS",
+     "series": "A",
+     "text": "OBSTACLE LIGHTS INSTALLED (NORTH OF AIRFIELD) AT THE\nFOLLOWING LOCATIONS:\n- OBSTACLE LGT 1: APRX COORD S14 18 41.19 W178 04 26.55\n- OBSTACLE LGT 2: APRX COORD S14 18 39.86 W178 04 13.97\n- OBSTACLE LGT 3: APRX COORD S14 18 37.26 W178 03 50.38\n- OBSTACLE LGT 4: APRX COORD S14 18 35.62 W178 03 38.42\n- OBSTACLE LGT 5: APRX COORD S14 18 17.35 W178 04 23.00",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2024"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1474/24 NOTAMN\nQ) NFFF/QOLCS/IV/M/AE/000/999/1419S17804W005\nA) NLWF B) 2411200419 C) PERM\nE) OBSTACLE LIGHTS INSTALLED (NORTH OF AIRFIELD) AT THE\nFOLLOWING LOCATIONS:\n- OBSTACLE LGT 1: APRX COORD S14 18 41.19 W178 04 26.55\n- OBSTACLE LGT 2: APRX COORD S14 18 39.86 W178 04 13.97\n- OBSTACLE LGT 3: APRX COORD S14 18 37.26 W178 03 50.38\n- OBSTACLE LGT 4: APRX COORD S14 18 35.62 W178 03 38.42\n- OBSTACLE LGT 5: APRX COORD S14 18 17.35 W178 04 23.00",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -176.199167,
+      -13.238333
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1314S17612W",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2025-09-04T22:32:00Z",
+     "icaoLocation": "NLWW",
+     "id": "NMS_ID_1758720118699300",
+     "issued": "2025-09-04T22:32:00Z",
+     "lastUpdated": "2025-09-04T22:33:00Z",
+     "location": "NLWW",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1208/25",
+     "purpose": "NBO",
+     "radius": "025",
+     "scope": "AE",
+     "selectionCode": "QNAXX",
+     "series": "A",
+     "text": "MODIFICATION OF AIP PAC-N: MODIFICATION PARAMETERS\nMETAR-AUTO, THUNDERSTORM PARAMETER CODING (TS) AND \nCLOUD INFO (CB, TCU). REF AIP: GEN 3.5.3: B) DIFFERENT INFO \nOR MISSING, AND SPREADSHEET 1.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2025"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1208/25 NOTAMN\nQ) NFFF/QNAXX/IV/NBO/AE/000/999/1314S17612W025\nA) NLWW B) 2509042232 C) PERM\nE) MODIFICATION OF AIP PAC-N: MODIFICATION PARAMETERS\nMETAR-AUTO, THUNDERSTORM PARAMETER CODING (TS) AND \nCLOUD INFO (CB, TCU). REF AIP: GEN 3.5.3: B) DIFFERENT INFO \nOR MISSING, AND SPREADSHEET 1.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -178.066389,
+      -14.311667
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "1419S17804W",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2025-09-04T22:33:00Z",
+     "icaoLocation": "NLWF",
+     "id": "NMS_ID_1758720064612706",
+     "issued": "2025-09-04T22:33:00Z",
+     "lastUpdated": "2025-09-04T22:33:00Z",
+     "location": "NLWF",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1209/25",
+     "purpose": "NBO",
+     "radius": "025",
+     "scope": "AE",
+     "selectionCode": "QNAXX",
+     "series": "A",
+     "text": "MODIFICATION OF AIP PAC-N: MODIFICATION PARAMETERS\nMETAR-AUTO, THUNDERSTORM PARAMETER CODING (TS) AND \nCLOUD INFO (CB, TCU). REF AIP: GEN 3.5.3: B) DIFFERENT INFO \nOR MISSING, AND SPREADSHEET 1.",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2025"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1209/25 NOTAMN\nQ) NFFF/QNAXX/IV/NBO/AE/000/999/1419S17804W025\nA) NLWF B) 2509042233 C) PERM\nE) MODIFICATION OF AIP PAC-N: MODIFICATION PARAMETERS\nMETAR-AUTO, THUNDERSTORM PARAMETER CODING (TS) AND \nCLOUD INFO (CB, TCU). REF AIP: GEN 3.5.3: B) DIFFERENT INFO \nOR MISSING, AND SPREADSHEET 1.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      165.48333333333332,
+      -21.566666666666666
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2134S16529E",
+     "effectiveEnd": "2026-12-14T12:59:00.000Z",
+     "effectiveStart": "2026-09-11T05:01:00.000Z",
+     "icaoLocation": "NFFF",
+     "id": "NMS_ID_1789102886835000",
+     "issued": "2026-09-11T05:01:00.000Z",
+     "lastUpdated": "2026-09-11T05:01:00.000Z",
+     "location": "NFFF",
+     "lowerLimit": "1500FT AGL",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1108/26",
+     "purpose": "BO",
+     "radius": "16",
+     "scope": "W",
+     "selectionCode": "QRTCA",
+     "series": "A",
+     "text": "TEMPO RESTRICTED AREA 'NESSADIOU' ACTIVATED WI \r\nNEW CALEDONIA SECTOR, IN THE AREA OF MOINDOU-NANDAI FOR EMERGENCY\r\nMISSION (RDL043DEG/8.1NM ARP NWWB)\r\n1) LATERAL LIMITS: QUADRILATERAL DEFINED BY THE POINTS:\r\n212023S 1652100E -\r\n213548S 1654512E -\r\n214319S 1654020E -\r\n213126S 1651222E -\r\n212023S 1652100E\r\n2) ACTIVATION SKED: CAN BE ACTIVATED H24 WITH 30 MIN NOTICE.\r\n3) STATUS: 'ZRT' REPLACING THE PORTIONS OF AIRSPACE WITH \r\nWHICH THEY OVERLAP.\r\n4) ENTRY CONDITIONS: GAT / OAT: COMPULSORY AVOIDANCE \r\nFOR ALL ACFT INCLUDING UA EXCEPT:\r\n- STATE ACFT, AND AFTER PERMISSION OF THE MANAGING \r\nAUTHORITY OF THE 'ZRT'\r\n-ACFT CONDUCTING MILITARY, CUSTOMS, POLICE, SEARCH\r\nAND RESCUE, FIRE FIGHTING, MEDICAL TRANSPORT ACTIVITIES, FLYING \r\nFOR THEIR MISSION AND WHEN IT DOES NOT ALLOW THE\r\nAVOIDANCE OF THE AREA  AND AFTER PERMISSION OF THE \r\nMANAGING AUTHORITY OF THE 'ZRT',\r\n- ACFT IN EMERG OR DISTRESS SITUATION.\r\n5) SERVICES PROVIDED: FLT  INFO AND ALERT BY TONTOUTA \r\nAPP/INFO 128.300MHZ\r\n6) ACTUAL ACTIVITY ON TONTOUTA APP/INFO 128.300MHZ\r\n7)MANAGING AUTHORITY OF THE 'ZRT' : FANC, CO RIMAP TEL : +687 463735.",
+     "traffic": "IV",
+     "type": "R",
+     "upperLimit": "3500FT AGL",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1108/26 NOTAMR A0689/26\r\nQ) NFFF/QRTCA/IV/BO/W/015/090/2134S16529E016\r\nA) NFFF\r\nB) 2609110501 C) 2612141259\r\nE) TEMPO RESTRICTED AREA 'NESSADIOU' ACTIVATED WI \r\nNEW CALEDONIA SECTOR, IN THE AREA OF MOINDOU-NANDAI FOR EMERGENCY\r\nMISSION (RDL043DEG/8.1NM ARP NWWB)\r\n1) LATERAL LIMITS: QUADRILATERAL DEFINED BY THE POINTS:\r\n212023S 1652100E -\r\n213548S 1654512E -\r\n214319S 1654020E -\r\n213126S 1651222E -\r\n212023S 1652100E\r\n2) ACTIVATION SKED: CAN BE ACTIVATED H24 WITH 30 MIN NOTICE.\r\n3) STATUS: 'ZRT' REPLACING THE PORTIONS OF AIRSPACE WITH \r\nWHICH THEY OVERLAP.\r\n4) ENTRY CONDITIONS: GAT / OAT: COMPULSORY AVOIDANCE \r\nFOR ALL ACFT INCLUDING UA EXCEPT:\r\n- STATE ACFT, AND AFTER PERMISSION OF THE MANAGING \r\nAUTHORITY OF THE 'ZRT'\r\n-ACFT CONDUCTING MILITARY, CUSTOMS, POLICE, SEARCH\r\nAND RESCUE, FIRE FIGHTING, MEDICAL TRANSPORT ACTIVITIES, FLYING \r\nFOR THEIR MISSION AND WHEN IT DOES NOT ALLOW THE\r\nAVOIDANCE OF THE AREA  AND AFTER PERMISSION OF THE \r\nMANAGING AUTHORITY OF THE 'ZRT',\r\n- ACFT IN EMERG OR DISTRESS SITUATION.\r\n5) SERVICES PROVIDED: FLT  INFO AND ALERT BY TONTOUTA \r\nAPP/INFO 128.300MHZ\r\n6) ACTUAL ACTIVITY ON TONTOUTA APP/INFO 128.300MHZ\r\n7)MANAGING AUTHORITY OF THE 'ZRT' : FANC, CO RIMAP TEL : +687 463735.\r\nF) 1500FT AGL G) 3500FT AGL",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      165.4,
+      -21.5
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "NFFF",
+     "classification": "INTL",
+     "coordinates": "2130S16524E",
+     "effectiveEnd": "2026-12-14T12:59:00.000Z",
+     "effectiveStart": "2026-09-11T05:01:00.000Z",
+     "icaoLocation": "NFFF",
+     "id": "NMS_ID_1789102921185000",
+     "issued": "2026-09-11T05:01:00.000Z",
+     "lastUpdated": "2026-09-11T05:02:00.000Z",
+     "location": "NFFF",
+     "lowerLimit": "1500FT AGL",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1109/26",
+     "purpose": "BO",
+     "radius": "12",
+     "scope": "W",
+     "selectionCode": "QRTCA",
+     "series": "A",
+     "text": "TEMPO RESTRICTED AREA 'BOURAIL'  ACTIVATED WI NEW \r\nCALEDONIA SECTOR, IN THE AREA OF BOURAIL-NANDAI FOR \r\nEMERGENCY MISSION (RDL350DEG/6.7NM ARP NWWB)\r\n1) LATERAL LIMITS: QUADRILATERAL DEFINED BY THE POINTS:\r\n212023S 1652100E -\r\n212901S 1653454E -\r\n213805S 1652758E -\r\n213126S 1651222E -\r\n212023S 1652100E\r\n2) ACTIVATION SKED: CAN BE ACTIVATED H24 WITH 30 MIN NOTICE.\r\n3) STATUS: 'ZRT' REPLACING THE PORTIONS OF AIRSPACE WITH \r\nWHICH THEY OVERLAP.\r\n4) ENTRY CONDITIONS: GAT / OAT: COMPULSORY AVOIDANCE \r\nFOR ALL ACFT INCLUDING UA EXCEPT:\r\n- STATE ACFT, AND AFTER PERMISSION OF THE MANAGING \r\nAUTHORITY OF THE 'ZRT'\r\n- ACFT CONDUCTING MILITARY, CUSTOMS, POLICE, SEARCH \r\nAND RESCUE, FIRE FIGHTING, MEDICAL TRANSPORT \r\nACTIVITIES, FLYING FOR THEIR MISSION AND WHEN IT DOES \r\nNOT ALLOW THE AVOIDANCE OF THE AREA  AND AFTER \r\nPERMISSION OF THE MANAGING AUTHORITY OF THE 'ZRT',\r\n- ACFT IN EMERG OR DISTRESS SITUATION.\r\n5) SERVICES PROVIDED: FLT INFO AND ALERT BY TONTOUTA \r\nAPP/INFO 128.300MHZ\r\n6) ACTUAL ACTIVITY ON TONTOUTA APP/INFO 128.300 MHZ\r\n7)MANAGING AUTHORITY OF THE 'ZRT': FANC, CO RIMAP TEL: +687 463735.",
+     "traffic": "IV",
+     "type": "R",
+     "upperLimit": "3500FT AGL",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1109/26 NOTAMR A0687/26\r\nQ) NFFF/QRTCA/IV/BO/W/015/090/2130S16524E012\r\nA) NFFF\r\nB) 2609110501 C) 2612141259\r\nE) TEMPO RESTRICTED AREA 'BOURAIL'  ACTIVATED WI NEW \r\nCALEDONIA SECTOR, IN THE AREA OF BOURAIL-NANDAI FOR \r\nEMERGENCY MISSION (RDL350DEG/6.7NM ARP NWWB)\r\n1) LATERAL LIMITS: QUADRILATERAL DEFINED BY THE POINTS:\r\n212023S 1652100E -\r\n212901S 1653454E -\r\n213805S 1652758E -\r\n213126S 1651222E -\r\n212023S 1652100E\r\n2) ACTIVATION SKED: CAN BE ACTIVATED H24 WITH 30 MIN NOTICE.\r\n3) STATUS: 'ZRT' REPLACING THE PORTIONS OF AIRSPACE WITH \r\nWHICH THEY OVERLAP.\r\n4) ENTRY CONDITIONS: GAT / OAT: COMPULSORY AVOIDANCE \r\nFOR ALL ACFT INCLUDING UA EXCEPT:\r\n- STATE ACFT, AND AFTER PERMISSION OF THE MANAGING \r\nAUTHORITY OF THE 'ZRT'\r\n- ACFT CONDUCTING MILITARY, CUSTOMS, POLICE, SEARCH \r\nAND RESCUE, FIRE FIGHTING, MEDICAL TRANSPORT \r\nACTIVITIES, FLYING FOR THEIR MISSION AND WHEN IT DOES \r\nNOT ALLOW THE AVOIDANCE OF THE AREA  AND AFTER \r\nPERMISSION OF THE MANAGING AUTHORITY OF THE 'ZRT',\r\n- ACFT IN EMERG OR DISTRESS SITUATION.\r\n5) SERVICES PROVIDED: FLT INFO AND ALERT BY TONTOUTA \r\nAPP/INFO 128.300MHZ\r\n6) ACTUAL ACTIVITY ON TONTOUTA APP/INFO 128.300 MHZ\r\n7)MANAGING AUTHORITY OF THE 'ZRT': FANC, CO RIMAP TEL: +687 463735.\r\nF) 1500FT AGL G) 3500FT AGL",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -73.77869222,
+      40.63992805
+     ],
+     "type": "Point"
+    },
+    {
+     "coordinates": [
+      [
+       [
+        -73.78527348,
+        40.62188115
+       ],
+       [
+        -73.78504695,
+        40.62217117
+       ],
+       [
+        -73.78566826,
+        40.62245075
+       ],
+       [
+        -73.78589478,
+        40.62216072
+       ],
+       [
+        -73.78527348,
+        40.62188115
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "KZNY",
+     "classification": "INTL",
+     "coordinates": "4038N07346W",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-09-23T02:19:00.000Z",
+     "icaoLocation": "KJFK",
+     "id": "NMS_ID_1790129980182879",
+     "issued": "2026-09-23T02:19:00Z",
+     "lastUpdated": "2026-09-23T02:19:00.000Z",
+     "location": "JFK",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A7835/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMRLT",
+     "series": "A",
+     "text": "RWY 04L/22R SOUTHWEST 123FT CLSD EXC MIL OPS",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "82"
+    },
+    "notamTranslation": [
+     {
+      "simpleText": "!JFK 09/342 JFK RWY 04L/22R SOUTHWEST 123FT CLSD EXC MIL OPS 2609230219-PERM",
+      "type": "LOCAL_FORMAT"
+     },
+     {
+      "formattedText": "A7835/26 NOTAMN\nQ) KZNY/QMRLT/IV/NBO/A/000/999/4038N07346W005\nA) KJFK B) 2609230219 C) PERM\nE) RWY 04L/22R SOUTHWEST 123FT CLSD EXC MIL OPS",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -73.77869222,
+      40.63992805
+     ],
+     "type": "Point"
+    },
+    {
+     "coordinates": [
+      [
+       [
+        -73.78527348,
+        40.62188115
+       ],
+       [
+        -73.78504695,
+        40.62217117
+       ],
+       [
+        -73.78566826,
+        40.62245075
+       ],
+       [
+        -73.78589478,
+        40.62216072
+       ],
+       [
+        -73.78527348,
+        40.62188115
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "KZNY",
+     "classification": "INTL",
+     "coordinates": "4038N07346W",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-09-23T02:19:00.000Z",
+     "icaoLocation": "KJFK",
+     "id": "NMS_ID_1790129999120493",
+     "issued": "2026-09-23T02:20:00Z",
+     "lastUpdated": "2026-09-23T02:20:00.000Z",
+     "location": "JFK",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A7852/26",
+     "purpose": "NBO",
+     "radius": "005",
+     "scope": "A",
+     "selectionCode": "QMRLT",
+     "series": "A",
+     "text": "RWY 04L/22R SOUTHWEST 123FT CLSD EXC GA",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "82"
+    },
+    "notamTranslation": [
+     {
+      "simpleText": "!JFK 09/344 JFK RWY 04L/22R SOUTHWEST 123FT CLSD EXC GA 2609230219-PERM",
+      "type": "LOCAL_FORMAT"
+     },
+     {
+      "formattedText": "A7852/26 NOTAMN\nQ) KZNY/QMRLT/IV/NBO/A/000/999/4038N07346W005\nA) KJFK B) 2609230219 C) PERM\nE) RWY 04L/22R SOUTHWEST 123FT CLSD EXC GA",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      3.2666666666666666,
+      45.516666666666666
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "LFMM",
+     "classification": "INTL",
+     "coordinates": "4531N00316E",
+     "effectiveEnd": "2026-12-18T16:35:00Z",
+     "effectiveStart": "2026-01-05T06:57:00Z",
+     "icaoLocation": "LFHA",
+     "id": "NMS_ID_1767347579091644",
+     "issued": "2026-01-02T09:51:00Z",
+     "lastUpdated": "2026-07-21T20:52:00Z",
+     "location": "LFHA",
+     "lowerLimit": "SFC",
+     "maximumFl": "019",
+     "minimumFl": "000",
+     "number": "W0004/26",
+     "purpose": "BO",
+     "radius": "001",
+     "schedule": "MON-FRI SR MINUS30-SS PLUS30",
+     "scope": "AW",
+     "selectionCode": "QWULW",
+     "series": "W",
+     "text": "DRONE TEST ACTIVITY OVER 'ISSOIRE LE BROC' AD :\n- CENTRED ON PSN 453050N 0031601E WITHIN 500M RADIUS\n- DURING TESTS, ACTUAL TIME INFO ON 'ISSOIRE A/A' 118.155MHZ\n- TEST MANAGER PROVIDES RADIO MONITORING ONLY DURING THE TEST \nREALISATION.\n- COMPLEMENTARY INFORMATION : 'ISSOIRE AVIATION' TEL +33 4 73 89 01 \n54.",
+     "traffic": "IV",
+     "type": "N",
+     "upperLimit": "492FT AGL",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "W0004/26 NOTAMN\nQ) LFMM/QWULW/IV/BO /AW/000/019/4531N00316E001\nA) LFHA B) 2601050657 C) 2612181635\nD) MON-FRI SR MINUS30-SS PLUS30\nE) DRONE TEST ACTIVITY OVER 'ISSOIRE LE BROC' AD :\n- CENTRED ON PSN 453050N 0031601E WITHIN 500M RADIUS\n- DURING TESTS, ACTUAL TIME INFO ON 'ISSOIRE A/A' 118.155MHZ\n- TEST MANAGER PROVIDES RADIO MONITORING ONLY DURING THE TEST \nREALISATION.\n- COMPLEMENTARY INFORMATION : 'ISSOIRE AVIATION' TEL +33 4 73 89 01 \n54.\nF) SFC G) 492FT AGL",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -76.17456722,
+      36.26057555
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "KZDC",
+     "classification": "INTL",
+     "coordinates": "3616N07610W",
+     "effectiveEnd": "2027-04-09T20:00:00Z",
+     "effectiveStart": "2026-01-01T00:38:00Z",
+     "estimated": "true",
+     "icaoLocation": "KECG",
+     "id": "NMS_ID_1767236215401315",
+     "issued": "2026-01-01T02:55:00Z",
+     "lastUpdated": "2026-01-01T02:56:00Z",
+     "location": "ECG",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A0003/26",
+     "radius": "005",
+     "selectionCode": "QLVAS",
+     "series": "A",
+     "text": "ECG RWY 01 VASI U/S",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A0003/26 NOTAMN\nQ) KZDC/QLVAS////000/999/3616N07610W005\nA) KECG\nB) 2601010038\nC) 2704092000 EST\nE) ECG RWY 01 VASI U/S",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      92.733333,
+      11.647222
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "VOMF",
+     "classification": "INTL",
+     "effectiveEnd": "2001-09-15T07:30:00Z",
+     "effectiveStart": "2001-09-12T01:00:00Z",
+     "estimated": "true",
+     "icaoLocation": "VOPB",
+     "id": "NMS_ID_1758720568292645",
+     "issued": "2001-09-12T03:19:00Z",
+     "lastUpdated": "2014-08-06T15:45:00Z",
+     "location": "VOPB",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "C0273/01",
+     "purpose": "NBO",
+     "scope": "AE",
+     "selectionCode": "QCAAU",
+     "series": "C",
+     "text": "PORTBLAIR TWR FREQ 123.5MHZ PRI AND 118.1MHZ SRY AVBL ON SDBY AND   REDUCED PWR DUE EQPT",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2001"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "C0273/01 NOTAMN\nQ) VOMF/QCAAU/IV/NBO/AE/000/999/\nA) VOPB B) 0109120100 C) 0109150730 EST\nE) PORTBLAIR TWR FREQ 123.5MHZ PRI AND 118.1MHZ SRY AVBL ON SDBY AND\n  REDUCED PWR DUE EQPT",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      0,
+      0
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "AYPM",
+     "classification": "INTL",
+     "effectiveEnd": "2026-03-02T06:00:00.000Z",
+     "effectiveStart": "2026-02-24T07:00:00.000Z",
+     "icaoLocation": "AYIQ",
+     "id": "NMS_ID_NOTAM_1_80137634",
+     "issued": "2026-02-24T07:40:00.000Z",
+     "lastUpdated": "2026-05-01T01:10:00.000Z",
+     "location": "AYIQ",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A0223/26",
+     "purpose": "NBO",
+     "radius": "999",
+     "scope": "A",
+     "selectionCode": "QMRXX",
+     "series": "A",
+     "text": "UNEXPLODED WORLD WAR II ORDNANCE EXPOSED DUE WIP AND SUBJECTED TO\r\nENVIRONMENTAL CONDITIONS. LCA APRX 460M BEYOND RWY 14 THR AND ABT\r\n100M RIGHT FM EXTENDED CL. CENTERED ON COORD 06 17 51.86S 155 43\r\n13.21E. PILOTS TO EXERCISE CTN DURING APCH AND AND DEP ON RWY 14.\r\nNIL CHANGES TO RWY AVBL, DECLARED DISTANCES OR AD OPS. FURTHUR\r\nNOTAM WILL BE ISSUED FOR CONDTROLLED DISPOSAL WHEN SCHEDULE\r\nCONFIRMED.)",
+     "traffic": "IV",
+     "type": "N",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "240740 AYPMYNYX\r\nNOTAM REPLACED BY A0225/26\r\nORIGINAL NOTAM\r\n(A0223/26 NOTAMN\r\nQ)AYPM/QMRXX/IV/NBO/A/000/999/\r\nA)AYIQ B)2602240700 C)2603020600 EST\r\nE)UNEXPLODED WORLD WAR II ORDNANCE EXPOSED DUE WIP AND SUBJECTED TO\r\nENVIRONMENTAL CONDITIONS. LCA APRX 460M BEYOND RWY 14 THR AND ABT\r\n100M RIGHT FM EXTENDED CL. CENTERED ON COORD 06 17 51.86S 155 43\r\n13.21E. PILOTS TO EXERCISE CTN DURING APCH AND AND DEP ON RWY 14.\r\nNIL CHANGES TO RWY AVBL, DECLARED DISTANCES OR AD OPS. FURTHUR\r\nNOTAM WILL BE ISSUED FOR CONDTROLLED DISPOSAL WHEN SCHEDULE\r\nCONFIRMED.)",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      71.419111,
+      30.203222
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "classification": "INTL",
+     "effectiveEnd": "2027-04-09T23:25:00.000Z",
+     "effectiveStart": "2027-04-09T15:25:00.000Z",
+     "icaoLocation": "OPMT",
+     "id": "NMS_ID_1789574246683000",
+     "issued": "2026-09-16T15:56:00.000Z",
+     "lastUpdated": "2026-09-16T15:57:00.000Z",
+     "location": "OPMT",
+     "number": "0023",
+     "series": "SWOP",
+     "text": "SWOP0023 OPMT 09161555\r (SNOWTAM 0023\r OPMT\r 16091525 18 5/5/5 100/100/100 NR/NR/NR WET/WET/WET)",
+     "year": "2027"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "SWOP0023 OPMT 09161555\r (SNOWTAM 0023\r OPMT\r 16091525 18 5/5/5 100/100/100 NR/NR/NR WET/WET/WET)",
+      "type": "OTHER:ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      8.133333333333333,
+      46.75
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "LSAS",
+     "classification": "INTL",
+     "coordinates": "4645N00808E",
+     "effectiveEnd": "2026-12-08T23:59:00Z",
+     "effectiveStart": "2026-12-08T00:00:00Z",
+     "icaoLocation": "LSAS",
+     "id": "NMS_ID_1767702747572818",
+     "issued": "2026-01-06T12:31:00Z",
+     "lastUpdated": "2026-01-06T12:31:00Z",
+     "location": "LSAS",
+     "lowerLimit": "FL130",
+     "maximumFl": "150",
+     "minimumFl": "130",
+     "number": "W0022/26",
+     "purpose": "BO",
+     "radius": "099",
+     "scope": "W",
+     "selectionCode": "QWELW",
+     "series": "W",
+     "text": "MIL OFF: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL150.\nREF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.",
+     "traffic": "V",
+     "type": "N",
+     "upperLimit": "FL150",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "W0022/26 NOTAMN\nQ) LSAS/QWELW/V/BO/W/130/150/4645N00808E099\nA) LSAS B) 2612080000 C) 2612082359\nE) MIL OFF: UPPER LIMIT AIRSPACE ECHO OVER ALPS FL150.\nREF VFR MANUAL GEN 1-0-5 PARAGRAPH 6.\nF) FL130\nG) FL150",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      9.138333,
+      54.51
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "DGFC",
+     "classification": "INTL",
+     "coordinates": "4025N00404W",
+     "effectiveEnd": "PERM",
+     "icaoLocation": "EDXJ",
+     "id": "NMS_ID_1776461651739000",
+     "issued": "2026-03-24T21:35:00.000Z",
+     "lastUpdated": "2026-09-17T15:14:54.512Z",
+     "location": "EDXJ",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "M1239/26",
+     "purpose": "NBO",
+     "radius": "999",
+     "scope": "A",
+     "selectionCode": "QKKKK",
+     "series": "M",
+     "text": "CHECKLIST YEAR=2026 0261 0536 0201",
+     "traffic": "IV",
+     "type": "N",
+     "year": "0001"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "M1239/26 NOTAMN Q) DGFC/QKKKK/IV/NBO/A/000/999/4025N00404W999 A) EDXJ B) 2604018000 C) 2605018000 E) CHECKLIST YEAR=2026 0261 0536 0201",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      166.917133,
+      -0.5447
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "ANYN",
+     "classification": "INTL",
+     "coordinates": "0032S16655E",
+     "effectiveEnd": "PERM",
+     "icaoLocation": "ANYN",
+     "id": "NMS_ID_1776459423814000",
+     "issued": "2026-04-01T00:00:00.000Z",
+     "lastUpdated": "2026-09-17T15:14:54.512Z",
+     "location": "ANYN",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A1111/25",
+     "purpose": "K",
+     "radius": "0",
+     "scope": "K",
+     "selectionCode": "QKKKK",
+     "series": "A",
+     "text": "CHECKLIST YEAR=2025 0076 0080 0079",
+     "traffic": "K",
+     "type": "R",
+     "year": "0001"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A1111/25 NOTAMR A1110/25 Q) ANYN/QKKKK/K/K/K/000/999/0032S16655E000 A) ANYN B) 2604018000 C) 2605018000 EST E) CHECKLIST YEAR=2025 0076 0080 0079",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -112.011583,
+      33.434278
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "KZAB",
+     "classification": "INTL",
+     "coordinates": "3326N11200W",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2026-11-09T23:18:00.000Z",
+     "icaoLocation": "KPHX",
+     "id": "NMS_ID_1794266324931593",
+     "issued": "2026-11-09T23:18:00Z",
+     "lastUpdated": "2026-11-09T23:18:00.000Z",
+     "location": "PHX",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "A2387/26",
+     "radius": "5",
+     "scope": "A",
+     "selectionCode": "QFFAK",
+     "series": "A",
+     "text": "SVC AUTOMATED TEST TEXT",
+     "type": "N"
+    },
+    "notamEvent": {
+     "scenario": "909"
+    },
+    "notamTranslation": [
+     {
+      "simpleText": "!PHX 11/141 PHX SVC AUTOMATED TEST TEXT 2611092318-PERM",
+      "type": "LOCAL_FORMAT"
+     },
+     {
+      "formattedText": "A2387/26 NOTAMN\nQ) KZAB/QFFAK///A/000/999/3326N11200W005\nA) KPHX B) 2611092318 C) PERM\nE) SVC AUTOMATED TEST TEXT",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      132.919444,
+      34.436111
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "RJJJ",
+     "classification": "INTL",
+     "coordinates": "3426N13255E",
+     "effectiveEnd": "2026-05-03T16:18:00.000Z",
+     "effectiveStart": "2026-04-30T16:18:00.000Z",
+     "icaoLocation": "RJOA",
+     "id": "NMS_ID_1777566370319000",
+     "issued": "2026-04-30T16:25:00.000Z",
+     "lastUpdated": "2026-04-30T16:26:00.000Z",
+     "location": "RJOA",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "K1338/26",
+     "purpose": "M",
+     "radius": "5",
+     "schedule": "GEN4.1 AERODROME/HELIPORT CHARGES\r\n1. LANDING CHARGES\r\n1.12 HIROSHIMA AIRPORT (RJOA)\r\n1) JET AIRCRAFT\r\nC) CHARGES IN PROPORTION TO PASSENGER NUMBER\r\nI) DOMESTIC AVIATION\r\nINFO INCORP IN AIP AMDT NR9/2026",
+     "scope": "A",
+     "selectionCode": "QXXXX",
+     "series": "K",
+     "text": "REF AIP PAGE GEN 4.1-14 (CHANGE TO READ)\r\nGEN4.1 AERODROME/HELIPORT CHARGES\r\n1. LANDING CHARGES\r\n1.12 HIROSHIMA AIRPORT (RJOA)\r\n1) JET AIRCRAFT\r\nC) CHARGES IN PROPORTION TO PASSENGER NUMBER\r\nI) DOMESTIC AVIATION\r\nINFO INCORP IN AIP AMDT NR9/2026",
+     "traffic": "IV",
+     "type": "C",
+     "year": "2026"
+    },
+    "notamEvent": {
+     "scenario": "982"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "K1338/26 NOTAMC K0938/26\r\nQ)RJJJ/QXXXX/IV/M/A/000/999/3426N13255E005\r\nA)RJOA B)2604301618\r\nE)REF AIP PAGE GEN 4.1-14 (CHANGE TO READ)\r\nGEN4.1 AERODROME/HELIPORT CHARGES\r\n1. LANDING CHARGES\r\n1.12 HIROSHIMA AIRPORT (RJOA)\r\n1) JET AIRCRAFT\r\nC) CHARGES IN PROPORTION TO PASSENGER NUMBER\r\nI) DOMESTIC AVIATION\r\nINFO INCORP IN AIP AMDT NR9/2026",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      -97.33997802670896,
+      28.71420491387695
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "classification": "INTL",
+     "effectiveEnd": "PERM",
+     "effectiveStart": "2002-08-19T21:29:00Z",
+     "icaoLocation": "KZHU",
+     "id": "NMS_ID_1758720853216507",
+     "issued": "2002-08-19T21:29:00Z",
+     "lastUpdated": "2014-08-06T15:45:00Z",
+     "location": "ZHU",
+     "number": "A0432/02",
+     "series": "A",
+     "text": "ZHU TX.. DUE TO THE LACK OF TERRAIN AND OBSTACLE   CLEARANCE DATA, ACCURATE AUTOMATION DATA BASES ARE NOT   AVAILABLE FOR PROVIDING MINIMUM SAFE ALTITUDE WARNING   INFORMATION TO AIRCRAFT OVERFLYING MEXICO. AIR TRAFFIC   FACILITIES ALONG THE UNITED STATES/MEXICO BORDER HAVE   INHIBITED MINIMUM SAFE ALTITUDE WARNING COMPUTER PROGRAMS   FOR AIRCRAFT OPERATING IN MEXICAN AIRSPACE UNTIL ACCURATE   TERRAIN DATA CAN BE OBTAINED.",
+     "type": "N",
+     "year": "2002"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "A0432/02 NOTAMN\nA) KZHU\nB) WIE\nC) UFN\nE) ZHU TX.. DUE TO THE LACK OF TERRAIN AND OBSTACLE\n  CLEARANCE DATA, ACCURATE AUTOMATION DATA BASES ARE NOT\n  AVAILABLE FOR PROVIDING MINIMUM SAFE ALTITUDE WARNING\n  INFORMATION TO AIRCRAFT OVERFLYING MEXICO. AIR TRAFFIC\n  FACILITIES ALONG THE UNITED STATES/MEXICO BORDER HAVE\n  INHIBITED MINIMUM SAFE ALTITUDE WARNING COMPUTER PROGRAMS\n  FOR AIRCRAFT OPERATING IN MEXICAN AIRSPACE UNTIL ACCURATE\n  TERRAIN DATA CAN BE OBTAINED.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ },
+ {
+  "geometry": {
+   "geometries": [
+    {
+     "coordinates": [
+      78.064192,
+      11.780992
+     ],
+     "type": "Point"
+    }
+   ],
+   "type": "GeometryCollection"
+  },
+  "properties": {
+   "coreNOTAMData": {
+    "notam": {
+     "affectedFir": "VOMF",
+     "classification": "INTL",
+     "effectiveEnd": "2001-12-21T07:30:00Z",
+     "effectiveStart": "2001-08-21T07:30:00Z",
+     "estimated": "true",
+     "icaoLocation": "VOSM",
+     "id": "NMS_ID_1758720909158716",
+     "issued": "2001-11-22T06:52:00Z",
+     "lastUpdated": "2014-08-06T15:45:00Z",
+     "location": "VOSM",
+     "maximumFl": "999",
+     "minimumFl": "000",
+     "number": "C0355/01",
+     "purpose": "NBO",
+     "scope": "AE",
+     "selectionCode": "QCOAH",
+     "series": "C",
+     "text": "HR OF SER:  TWR 122.4MHZ AND NDB IDENT ?SL? 241KHZ             BTN 0330-0730 ON MON TUE WED THU             BTN 0330-0630 ON FRI             NO OPS ON SAT SUN              72HR PN REQD TO USE SALEM AD.",
+     "traffic": "IV",
+     "type": "R",
+     "year": "2001"
+    },
+    "notamEvent": {
+     "scenario": "6000"
+    },
+    "notamTranslation": [
+     {
+      "formattedText": "C0355/01 NOTAMR C0247/01\nQ) VOMF/QCOAH/IV/NBO/AE/000/999/\nA) VOSM B) 0108210730 C) 0112210730 EST\nE) HR OF SER:  TWR 122.4MHZ AND NDB IDENT ?SL? 241KHZ\n            BTN 0330-0730 ON MON TUE WED THU\n            BTN 0330-0630 ON FRI\n            NO OPS ON SAT SUN \n            72HR PN REQD TO USE SALEM AD.",
+      "type": "ICAO"
+     }
+    ]
+   }
+  },
+  "type": "Feature"
+ }
+]

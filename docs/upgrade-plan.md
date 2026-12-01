@@ -1665,7 +1665,98 @@ Accept: a starLOG development build registers against the test instance and read
 
 ---
 
-## 16. Risks
+## 16. Phase 3 task list
+
+Written after probing the provider's test environment (one full load, deltas), so the mapping rests on real data. The
+provider details stay in the private note. Every task ends with `swift build` clean and `swift test` green.
+
+What the recorded data settled, as far as it shapes the design:
+
+- The full load is one gzip file holding a JSON array of GeoJSON features; a delta answers in the body. One feature
+  per NOTAM and per location: a NOTAM with several item A locations comes as one feature per location, each with its
+  own provider id. So the served location is the feature's location, and `notam_location` is not needed.
+- The ICAO text in the feature is the originator's text (number line, Q-line, items A–G), sometimes preceded by a
+  provider header ("NOTAM REPLACED BY …", "ORIGINAL NOTAM"). It is the `raw` of the product and the source of the
+  NOTAMR/NOTAMC reference, which has no structured field.
+- Designators repeat across states, so a reference is resolved by designator **and** location. A NOTAM ended by a
+  replacement or cancellation also comes back in the delta with a cancellation time.
+- The "active" set also holds NOTAMC (valid 72 h), SNOWTAMs (no ICAO text; not served) and, in the test
+  environment, stale NOTAMs whose end is long past (not stored).
+- Sizes (test environment): 43,134 NOTAMs; 12.1 MB compressed, 74.7 MB uncompressed; ICAO text 13.4 MB in total;
+  about 10 changed NOTAMs a minute in a delta.
+
+### A. Core (no Vapor)
+
+**1. ICAO NOTAM text parser.** `Sources/BlinkHubCore/Parsing/ICAONotam.swift`: number line (series of one or two
+letters, number, year, NOTAMN/R/C and the referenced number), Q-line (FIR, code, traffic, purpose, scope, lower and
+upper FL, centre and radius), items A–G with C's `EST`/`PERM`/`UFN`; tolerant of CRLF, missing spaces after `)`,
+one-line texts, an enclosing parenthesis and a provider header before the number line.
+Accept: every fixture text parses; parameterised edge cases (two-letter series, NOTAMC without C, F/G limits, E text
+containing `C)`); a text without a number line is reported, not guessed.
+
+**2. Provider GeoJSON mapper.** `Sources/BlinkHubCore/Parsing/NMSGeoJSON.swift`: the full-load array and the delta
+envelope; one malformed feature is rejected with a reason, never the file; a record combines the parsed text (first)
+with the structured fields (fallback); SNOWTAMs and features without ICAO text are rejected. GeoJSON is used, not
+AIXM: it carries the ICAO text, the structured fields and the footprint, and is a quarter of the size.
+
+**3. Wire types.** `Contract/Notam.swift`, `Contract/NotamsResponse.swift`: the contract's NOTAM object plus optional
+`designator`, `fir`, `q`, `lowerLimit`, `upperLimit`; the answer adds `removed` (§E).
+
+### B. Storage
+
+**4. `notam` table.** `M006_Notam.swift` per §5.5 with these changes: `series`/`ref_series` `VARCHAR(4)`,
+`text_e` `MEDIUMTEXT`, `schedule` `TEXT`, limits `VARCHAR(80)`; no `notam_location` (see above). The writer gains the
+`notam` typed row and `product_payload` (the provider feature, `geojson`).
+Accept: a fixture NOTAM round-trips through the writer; re-ingesting it allocates no change number.
+
+### C. Ingestion
+
+**5. Provider client.** `Sources/blinkhub/Ingest/NMSClient.swift` over a small request/response transport: token
+cached in memory and renewed after 25 minutes, renewed once on `401`; full load = classification request with
+`allowRedirect=false`, then the content path downloaded at once with the bearer token; delta = classification plus
+`lastUpdatedDate`. `429`/`408` are distinct errors. Tokens and content paths never appear in a log line or an error.
+Accept: stub-transport tests for token reuse, renewal on `401`, the two requests of a full load, error mapping.
+
+**6. One NOTAM feed.** `Ingest/Feeds/NotamFeed.swift`, one feed (`notam`) on a 210-second slot, so the provider
+never sees two pulls at once; each run records itself as `notam-full` or `notam-delta`. A full load runs when 24 h
+have passed since the last full pull; otherwise a delta from the watermark minus 60 s (at most 24 h back). Guards
+kept in `feed_state` before any request: no pull within 180 s of the previous one (restarts included), no full pull
+within 24 h; backoff starts at 210 s. The watermark moves only after the commit.
+Accept: stub tests for full-then-delta, the 180-second and 24-hour guards, watermark only after success.
+
+**7. Applying changes.** `Ingest/NotamIngest.swift`, shared by the feed and the import command: upsert by provider
+id in transactions of 1,000; a NOTAMR ends its reference (`superseded`), a NOTAMC (`cancelled`), resolved by
+designator and location; a feature with a cancellation time is ended; on a full load, active NOTAMs absent from the
+file and not updated since the file was built are ended (`cancelled`). NOTAMs already past their end are not stored.
+Accept: fixture tests for each case; the full-load fixture twice gives no new change numbers.
+
+**8. Retention.** Ended NOTAMs are purged 7 days after `ended_at` (§5.7); the highest purged change number is kept
+so that an older cursor answers `410`.
+
+### D. Administration
+
+**9. `blinkhub watch add|remove|list`.** Aerodromes by default, `--fir` for FIRs; `list` shows the active NOTAM count
+per watched location. **`blinkhub notam import <file.gz> --pulled-at <time>`** ingests a downloaded full load and
+records it as the last full pull (seeding without a second pull).
+
+### E. Read API
+
+**10. `GET /v1/notams`.** `locations` (item A) and `firs` (item A, or Q-line FIR with an en-route or warning scope),
+together at most 300; `cursor` as in §6.6, carrying the change number and both lists, so a shrunk list gets a delta
+and only a grown one `fullReload`. Full answers: active NOTAMN/NOTAMR in effect or coming. Deltas: changed NOTAMs
+including NOTAMC, plus `removed` for those that ended. Coverage `complete` when the feed is healthy and a full load
+has been applied, `partial` before, `failed` after three failures. Same auth, ETag and digest as the other endpoints.
+Accept: fixture tests for full, delta, grown and shrunk lists, `410`, the FIR filter.
+
+**11. Documents.** `docs/openapi.yaml` and examples; `docs/starlog-contract.md` only where the output differs.
+
+**12. Test deployment.** Migrate, seed the full-pull time of the probe, import the probe file, let deltas run.
+Accept: rows ingested, deltas `ok` every 210 s, `/test/v1/notams` answers for real airports; sizes noted against
+§6.11.
+
+---
+
+## 17. Risks
 
 | Risk | Effect | Mitigation |
 |---|---|---|
