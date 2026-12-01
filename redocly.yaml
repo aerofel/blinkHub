@@ -1,0 +1,6 @@
+# OpenAPI lint: npx @redocly/cli@2 lint docs/openapi.yaml
+extends:
+  - recommended
+rules:
+  # /meta is public, not rate limited and has no client error to describe.
+  operation-4xx-response: off

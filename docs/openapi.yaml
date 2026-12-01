@@ -24,8 +24,11 @@ security:
   - deviceToken: []
 tags:
   - name: Service
+    description: Server description and health; no authentication.
   - name: Registration
+    description: App Attest device registration and device-token renewal.
   - name: Weather
+    description: METAR, TAF and SIGMET for stations, FIRs and route corridors.
 paths:
   /meta:
     get:
@@ -404,7 +407,7 @@ components:
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         deviceID: { type: string, format: uuid }
-        token: { type: string, description: Bearer token, shown once; valid 30 days. }
+        token: { type: string, description: "Bearer token, shown once; valid 30 days." }
         expiresAt: { $ref: "#/components/schemas/Time" }
         refreshChallenge:
           description: The challenge for the next renewal, valid for the token's lifetime.
