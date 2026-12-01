@@ -28,3 +28,9 @@
 - The AWC cache CSV now starts directly with the header row (no status lines); files change every minute, so 2-minute polls rarely see a 304, but the server does answer 304 to the stored ETag.
 - Corridor expectations in tests were computed independently (dense sampling on the sphere in Python) rather than with the code under test.
 - The deprecated `RFC5280Policy(validationTime:)` warns; the injected validation time uses the `@_spi(FixedExpiryValidationTime)` initializer, as in Offto.
+
+## 2026-12-01 — First deploy on Linux
+- swift-corelibs-foundation `XMLParser.parse()` returns true for a truncated document (macOS returns false). Track element depth and require a closed root element.
+- Quote env-file values containing spaces/parentheses (`KEY="a (b)"`): systemd strips the quotes, and the file stays valid if a shell ever sources it.
+- "Failed to set thread priority … errno=13" at startup is harmless under the hardened unit (no realtime scheduling allowed).
+- First release build on the server takes ~3.5 min (Vapor + deps); tests run there with DATABASE_* unset, so DB suites skip.
