@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "sigmets": [
+    { "id": "NZZO-21-1796104800-a", "fir": "NZZO", "sequence": "21", "phenomenon": "SEV TURB",
+      "area": { "polygon": [[-20, 178], [-20, -178], [-24, -178], [-24, 178]] },
+      "baseFL": 300, "topFL": 400, "validFrom": "2026-12-01T06:00:00Z", "validTo": "2026-12-01T10:00:00Z",
+      "movement": "MOV E 20KT NC", "isCancelled": false,
+      "raw": "WSNZ21 NZKL 010600\nNZZO SIGMET 21 VALID 010600/011000 NZKL-\nNZZO AUCKLAND OCEANIC FIR SEV TURB FCST WI S2000 E17800 - S2000 W17800 - S2400 W17800 - S2400 E17800 - S2000 E17800 FL300/400 MOV E 20KT NC=",
+      "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:02:30Z" } },
+    { "id": "NTTT-05-1796104800-a", "fir": "NTTT", "sequence": "05", "phenomenon": "EMBD TS",
+      "area": { "undrawn": "NTTT TAHITI FIR EMBD TS OBS N OF S10 TOP FL450 STNR NC=" },
+      "baseFL": null, "topFL": 450, "validFrom": "2026-12-01T06:00:00Z", "validTo": "2026-12-01T10:00:00Z",
+      "movement": "STNR NC", "isCancelled": false,
+      "raw": "WSPF21 NTAA 010600\nNTTT SIGMET 05 VALID 010600/011000 NTAA-\nNTTT TAHITI FIR EMBD TS OBS N OF S10 TOP FL450 STNR NC=",
+      "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:02:30Z" } }
+  ],
+  "complete": true
+}

@@ -1,0 +1,416 @@
+openapi: 3.1.0
+info:
+  title: blinkHub API
+  version: "1"
+  summary: Aviation weather and SIGMET feed for the starLOG app.
+  description: |
+    Phase 1 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
+    `schemaVersion: 1`. Within v1 only additive changes are made; clients ignore fields they do not know.
+
+    JSON answers carry a weak `ETag` (answer `304` to a matching `If-None-Match`; a trailing `-gzip` or `-br` added by
+    the proxy is ignored), `Cache-Control: private, no-cache` and `Blinkhub-Digest: sha-256=:<base64>:`, the SHA-256 of
+    the uncompressed body. Compression (Brotli or gzip) is negotiated with the proxy through `Accept-Encoding`.
+
+    The examples are separate JSON files in `docs/examples/`; the test suite decodes each one with the server's types.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: https://hub.blink.aero/v1
+    description: Production
+  - url: https://hub.blink.aero/test/v1
+    description: Test instance
+security:
+  - deviceToken: []
+tags:
+  - name: Service
+  - name: Registration
+  - name: Weather
+paths:
+  /meta:
+    get:
+      tags: [Service]
+      operationId: getMeta
+      summary: Server version, optional features, limits and accepted apps
+      security: []
+      responses:
+        "200":
+          description: Server description.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/Digest" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MetaResponse" }
+              examples:
+                meta: { externalValue: examples/meta.json }
+        "304": { $ref: "#/components/responses/NotModified" }
+  /attest/challenge:
+    post:
+      tags: [Registration]
+      operationId: createChallenge
+      summary: A one-time challenge for an attestation or an assertion
+      description: 32 random bytes, valid 300 seconds, single use. Limited per client address.
+      security: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChallengeRequest" }
+            examples:
+              attest: { externalValue: examples/challenge-request.json }
+      responses:
+        "200":
+          description: The challenge.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChallengeResponse" }
+              examples:
+                challenge: { externalValue: examples/challenge.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /attest/register:
+    post:
+      tags: [Registration]
+      operationId: registerDevice
+      summary: Register a device with an App Attest attestation
+      description: |
+        The attestation of `DCAppAttestService.attestKey(keyId, clientDataHash: SHA256(challenge))`. The challenge is
+        spent first, even when verification fails. The device id is derived from the key id, so registering the same
+        key again returns the same device with a fresh token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+            examples:
+              register: { externalValue: examples/register-request.json }
+      responses:
+        "200":
+          description: The device and its bearer token (shown once).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenResponse" }
+              examples:
+                token: { externalValue: examples/token.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+        "503":
+          description: Registration is temporarily unavailable (code `try_later`).
+          headers:
+            Retry-After: { $ref: "#/components/headers/RetryAfter" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                tryLater: { externalValue: examples/error-try-later.json }
+  /auth/token:
+    post:
+      tags: [Registration]
+      operationId: renewToken
+      summary: Renew the device token with an App Attest assertion
+      description: |
+        `clientData` is the base64 of the JSON `{ "challenge": …, "deviceID": … }`; the assertion signs
+        `SHA256(clientData)`. Earlier tokens of the device stay valid for 24 hours at most.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TokenRequest" }
+            examples:
+              renew: { externalValue: examples/token-request.json }
+      responses:
+        "200":
+          description: A new token.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TokenResponse" }
+              examples:
+                token: { externalValue: examples/token.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: The assertion counter lost a race; fetch a new challenge and retry (code `retry`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                retry: { externalValue: examples/error-retry.json }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /weather:
+    get:
+      tags: [Weather]
+      operationId: getWeather
+      summary: Latest METAR and latest and previous TAF per station
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          description: 1 to 300 ICAO indicators, comma separated.
+          schema: { type: string, examples: ["NWWW,NZAA,NFFN"] }
+        - name: since
+          in: query
+          required: false
+          description: Only reports fetched after this time. Coverage is always given for every id.
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Reports and coverage.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/Digest" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WeatherResponse" }
+              examples:
+                weather: { externalValue: examples/weather.json }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /sigmets:
+    get:
+      tags: [Weather]
+      operationId: getSigmets
+      summary: Active SIGMETs, worldwide or within a route corridor
+      description: |
+        Without a corridor, every active SIGMET area. With one, the areas within `halfWidthNM` of the route; areas
+        without coordinates cannot be placed and appear only in the worldwide list. `complete` is true when the last
+        SIGMET feed run succeeded: the list is then everything NOAA currently publishes.
+      parameters:
+        - name: corridor
+          in: query
+          required: false
+          description: The route as an encoded polyline (precision 5).
+          schema: { type: string }
+        - name: halfWidthNM
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 300 }
+      responses:
+        "200":
+          description: SIGMET areas.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/Digest" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SigmetsResponse" }
+              examples:
+                sigmets: { externalValue: examples/sigmets.json }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+components:
+  securitySchemes:
+    deviceToken:
+      type: http
+      scheme: bearer
+      description: The device token from /attest/register or /auth/token (43 characters, base64url).
+  headers:
+    ETag:
+      description: Weak validator, `W/"<16 hex characters>"`.
+      schema: { type: string }
+    Digest:
+      description: "`sha-256=:<base64>:` over the uncompressed body."
+      schema: { type: string }
+    RetryAfter:
+      description: Seconds to wait.
+      schema: { type: integer }
+  responses:
+    NotModified:
+      description: The body has not changed since the `If-None-Match` validator.
+    BadRequest:
+      description: Malformed request.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+          examples:
+            badRequest: { externalValue: examples/error-bad-request.json }
+    Unauthorized:
+      description: Missing, expired or revoked token; refused attestation or assertion.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+          examples:
+            unauthorized: { externalValue: examples/error-unauthorized.json }
+    TooManyRequests:
+      description: Rate limit reached (60 requests per minute per device).
+      headers:
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+          examples:
+            rateLimited: { externalValue: examples/error-rate-limited.json }
+  schemas:
+    SchemaVersion:
+      type: integer
+      const: 1
+    Time:
+      type: string
+      format: date-time
+      description: ISO 8601 UTC with Z, whole seconds.
+    ICAO:
+      type: string
+      pattern: "^[A-Z][A-Z0-9]{3}$"
+    ErrorBody:
+      type: object
+      required: [schemaVersion, error]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+    SourceInfo:
+      type: object
+      required: [provider, fetchedAt]
+      properties:
+        provider: { type: string, enum: [noaa, noaa-tg, faa-nms, blinkhub] }
+        fetchedAt: { $ref: "#/components/schemas/Time" }
+    Coverage:
+      type: string
+      enum: [complete, partial, failed, none]
+    Metar:
+      type: object
+      required: [station, raw, observedAt, isCorrected, source]
+      properties:
+        station: { $ref: "#/components/schemas/ICAO" }
+        raw: { type: string }
+        observedAt: { $ref: "#/components/schemas/Time" }
+        isCorrected: { type: boolean }
+        source: { $ref: "#/components/schemas/SourceInfo" }
+    Taf:
+      type: object
+      required: [station, raw, issuedAt, validFrom, validTo, isAmended, isCorrected, isCancelled, source]
+      properties:
+        station: { $ref: "#/components/schemas/ICAO" }
+        raw: { type: string }
+        issuedAt: { $ref: "#/components/schemas/Time" }
+        validFrom: { $ref: "#/components/schemas/Time" }
+        validTo: { $ref: "#/components/schemas/Time" }
+        isAmended: { type: boolean }
+        isCorrected: { type: boolean }
+        isCancelled: { type: boolean }
+        source: { $ref: "#/components/schemas/SourceInfo" }
+    SigmetArea:
+      oneOf:
+        - type: object
+          required: [polygon]
+          properties:
+            polygon:
+              description: Open ring of `[lat, lon]` pairs, longitudes in [-180, 180]; may cross the antimeridian.
+              type: array
+              minItems: 3
+              items:
+                type: array
+                prefixItems: [{ type: number }, { type: number }]
+                minItems: 2
+                maxItems: 2
+        - type: object
+          required: [undrawn]
+          properties:
+            undrawn: { type: string, description: Location text of an area without coordinates. }
+    Sigmet:
+      type: object
+      required: [id, fir, sequence, phenomenon, area, baseFL, topFL, validFrom, validTo, movement, isCancelled, raw,
+                 source]
+      properties:
+        id: { type: string, description: "<fir>-<series>-<validFrom epoch>-<area letter>" }
+        fir: { type: string }
+        sequence: { type: string }
+        phenomenon: { type: string }
+        area: { $ref: "#/components/schemas/SigmetArea" }
+        baseFL: { type: [integer, "null"] }
+        topFL: { type: [integer, "null"] }
+        validFrom: { $ref: "#/components/schemas/Time" }
+        validTo: { $ref: "#/components/schemas/Time" }
+        movement: { type: [string, "null"] }
+        isCancelled: { type: boolean }
+        raw: { type: string }
+        source: { $ref: "#/components/schemas/SourceInfo" }
+    WeatherResponse:
+      type: object
+      required: [schemaVersion, metars, tafs, coverage]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        metars: { type: array, items: { $ref: "#/components/schemas/Metar" } }
+        tafs: { type: array, items: { $ref: "#/components/schemas/Taf" } }
+        coverage:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/Coverage" }
+    SigmetsResponse:
+      type: object
+      required: [schemaVersion, sigmets, complete]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        sigmets: { type: array, items: { $ref: "#/components/schemas/Sigmet" } }
+        complete: { type: boolean }
+    MetaResponse:
+      type: object
+      required: [schemaVersion, version, features, limits, apps]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        version: { type: string }
+        features: { type: array, items: { type: string } }
+        limits:
+          type: object
+          required: [maxIDs, requestsPerMinute]
+          properties:
+            maxIDs: { type: integer }
+            requestsPerMinute: { type: integer }
+        apps:
+          description: Bundle ids of the apps whose installs may register.
+          type: array
+          items: { type: string }
+    ChallengeRequest:
+      type: object
+      properties:
+        purpose: { type: string, enum: [attest, assert], default: attest }
+    ChallengeResponse:
+      type: object
+      required: [schemaVersion, challengeID, challenge, expiresIn]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        challengeID: { type: string, format: uuid }
+        challenge: { type: string, contentEncoding: base64 }
+        expiresIn: { type: integer, description: Seconds. }
+    RegisterRequest:
+      type: object
+      required: [challengeID, keyId, attestation, platform]
+      properties:
+        challengeID: { type: string, format: uuid }
+        keyId: { type: string, contentEncoding: base64, description: The App Attest key identifier (32 bytes). }
+        attestation: { type: string, contentEncoding: base64 }
+        platform: { type: string, enum: [ios, macos] }
+        appVersion: { type: string, maxLength: 32 }
+    TokenRequest:
+      type: object
+      required: [keyId, clientData, assertion]
+      properties:
+        keyId: { type: string, contentEncoding: base64 }
+        clientData: { type: string, contentEncoding: base64 }
+        assertion: { type: string, contentEncoding: base64 }
+    TokenResponse:
+      type: object
+      required: [schemaVersion, deviceID, token, expiresAt, refreshChallenge]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        deviceID: { type: string, format: uuid }
+        token: { type: string, description: Bearer token, shown once; valid 30 days. }
+        expiresAt: { $ref: "#/components/schemas/Time" }
+        refreshChallenge:
+          description: The challenge for the next renewal, valid for the token's lifetime.
+          type: object
+          required: [challengeID, challenge, expiresAt]
+          properties:
+            challengeID: { type: string, format: uuid }
+            challenge: { type: string, contentEncoding: base64 }
+            expiresAt: { $ref: "#/components/schemas/Time" }
