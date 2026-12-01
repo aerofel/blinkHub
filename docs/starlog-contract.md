@@ -1,0 +1,142 @@
+# starLOG ↔ blinkHub contract (v1, draft)
+
+Status: draft, 2026-12-01. Owner of the server side: blinkHub (`~/Sites/blinkHub`, Vapor 4, deployed on rbx). Owner of the client side: starLOG `BriefingKit/Live/` (Part 7 of the FLT cruise alternates plan).
+
+blinkHub collects weather and NOTAMs on the server (NOAA Aviation Weather Center, FAA NMS-API with the server's credentials, other sources later). It serves them to starLOG apps and pushes changes. This document fixes the messages between the two. Anything not written here is free on either side.
+
+## 1. Principles
+
+1. **Push is a hint; pull is the truth.** Every event says *what* changed. The app confirms by fetching through the pull endpoints, unless the event carries the full item inline, which then has the same schema as the pull answer. A lost, duplicated or late event can never leave wrong data in the app.
+2. **Raw text is authoritative.** METAR, TAF, NOTAM and SIGMET are sent as their original text plus a few machine fields (times, ids, coordinates). starLOG decodes the raw text with its own decoder, so there is one decoder for package, NOAA and blinkHub data. Fields the server decodes are optional extras.
+3. **Additive only within v1.** New fields and new event kinds may appear; clients ignore what they don't know. Removing or renaming anything means `/v2`.
+4. **No position, no crew.** The app sends a watch list (airports plus a route corridor), an opaque flight key and push tokens. It never sends the aircraft position, names, callsigns or the OFP.
+5. **Coverage is explicit.** Every list answer says, per location, whether its data is `complete`, `partial`, `failed` or `none`. An empty list never means "nothing exists" unless coverage is `complete`.
+
+## 2. Transport and authentication
+
+- Base URL: `https://<rbx host>/blinkhub/v1` (exact host chosen on deployment). HTTPS only. JSON in UTF-8. Times are ISO 8601 UTC with `Z`, for example `2026-12-01T06:42:00Z`.
+- Auth: `Authorization: Bearer <pilot token>`. A token is issued per pilot by blinkHub (sign-up flow is blinkHub's choice), revocable, and stored by the app in the Keychain. A `401` makes the app stop and show "blinkHub sign-in needed" in Settings › LIVE DATA, with no retry loop.
+- Every response carries `schemaVersion: 1`.
+- Errors: `{ "schemaVersion": 1, "error": { "code": "…", "message": "…" } }`, with HTTP `400` (bad request), `401`, `404`, `409` (sequence conflict), `410` (cursor or sequence too old; do a full pull), `429` (with `Retry-After`), or `5xx`.
+
+## 3. Wire objects
+
+These mirror starLOG's `BriefingKit` models. Names match so the client maps one to one.
+
+```jsonc
+// Source of any item
+"source": { "provider": "noaa" | "faa-nms" | "blinkhub", "fetchedAt": "2026-12-01T06:40:00Z" }
+
+// METAR
+{ "station": "WAAA", "raw": "WAAA 010630Z 09008KT 9999 FEW020 31/24 Q1009",
+  "observedAt": "2026-12-01T06:30:00Z", "isCorrected": false, "source": {…} }
+
+// TAF
+{ "station": "WAAA", "raw": "TAF WAAA 010500Z 0106/0212 …",
+  "issuedAt": "2026-12-01T05:00:00Z", "validFrom": "…", "validTo": "…",
+  "isAmended": false, "isCorrected": false, "isCancelled": false, "source": {…} }
+
+// NOTAM
+{ "id": { "series": "A", "number": 2210, "year": 2026 },
+  "location": "WAAA",                 // ICAO item A; mandatory, also on NOTAMR/NOTAMC
+  "action": "new" | "replace" | "cancel",
+  "references": { "series": "A", "number": 2187, "year": 2026 },   // NOTAMR/NOTAMC only
+  "qCode": "QMRLC", "validFrom": "…", "validTo": "…" | null,
+  "isPermanent": false, "isEstimatedEnd": false,
+  "schedule": "0130-0400" | null,     // item D text as published
+  "publishedAt": "2026-12-01T06:28:00Z",   // creation time; mandatory for live NOTAMs
+  "raw": "A2210/26 NOTAMN Q) WAAF/QMRLC/…", "source": {…} }
+
+// SIGMET (one object per area; a multi-area bulletin gives ids ending -a, -b …)
+{ "id": "WAAF-3-1796100000-a", "fir": "WAAF", "sequence": "3", "phenomenon": "EMBD TS",
+  "area": { "polygon": [[-5.0, 115.5], [-5.5, 114.07], …] } | { "undrawn": "OBS W OF E10040" },
+  "baseFL": null, "topFL": 530, "validFrom": "…", "validTo": "…",
+  "movement": "MOV NW 10KT NC" | null, "isCancelled": false, "raw": "…", "source": {…} }
+```
+
+Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted), longitudes in [-180, 180]. A ring may cross the antimeridian; the client splits it.
+
+## 4. Pull endpoints
+
+| Method and path | Query or body | Answer |
+|---|---|---|
+| `GET /weather` | `ids=WAAA,YBCS,…` (≤ 300) | `{ metars: [METAR], tafs: [TAF], coverage: { ICAO: Coverage } }`. It returns the latest METAR, plus the latest and previous TAF, per station. |
+| `GET /notams` | `locations=…` (≤ 300), `cursor=<opaque>` optional | `{ notams: [NOTAM], cursor: "…", fullReload: Bool, coverage: { ICAO: Coverage } }`. Without a cursor, or with `fullReload: true`, the answer holds all NOTAMs in effect for those locations. With a cursor it holds only changes since then, including NOTAMR and NOTAMC. `410` means the cursor is too old. |
+| `GET /sigmets` | `corridor=<encoded polyline>&halfWidthNM=300` optional | `{ sigmets: [SIGMET], complete: Bool }`. With `complete: true` the list is authoritative and replaces the client's live list. Without a corridor, the answer is the whole world. |
+| `GET /changes` | `subscription=<id>&after=<seq>` | `{ events: [Event], lastSeq: Int }`, oldest first. `410` means the sequence is too old, so the client does a full pull of the three endpoints above. |
+
+`Coverage` is one of `"complete" | "partial" | "failed" | "none"`.
+
+## 5. Devices and subscriptions
+
+```jsonc
+// POST /devices  →  { "deviceID": "…" }
+{ "platform": "ios" | "macos", "appVersion": "1.4.0",
+  "apnsToken": "hex…" | null, "apnsEnvironment": "production" | "sandbox",
+  "liveActivityPushToken": "hex…" | null }
+
+// PUT /subscriptions/{flightKey}  →  { "subscriptionID": "…", "lastSeq": 0 }
+{ "deviceID": "…",
+  "airports": ["WAAA", "YBCS", "NFFN", "…"],          // the app's remaining-route watch list
+  "corridor": { "polyline": [[13.7, 100.7], …], "halfWidthNM": 300 },   // remaining route only
+  "packageCreatedAt": "2026-11-26T06:05:00Z",          // NOTAMs published after this are "last-minute"
+  "limits": { "minCeilingFt": 400, "minVisibilityM": 1500 },   // optional, for significance only
+  "validUntil": "2026-12-01T20:10:00Z",                // block-in + 1 h; server drops it after
+  "products": ["metar", "taf", "notam", "sigmet"] }
+
+// DELETE /subscriptions/{flightKey}
+```
+
+- `flightKey` is opaque to the server: the app sends a SHA-256 of `flightID + revision + device salt`.
+- The app sends `PUT` again whenever the watch list changes, at most once every 5 minutes. As the flight moves on, the list shrinks.
+- A subscription expires at `validUntil`; the server then sends `subscription.expired` and stops.
+
+## 6. Events
+
+```jsonc
+{ "seq": 42,                       // per subscription, strictly +1, starts at 1
+  "eventID": "uuid",               // idempotency key
+  "kind": "notam" | "metar" | "taf" | "sigmet" | "subscription.expired",
+  "icao": "WAAA" | null,           // null for sigmet / subscription events
+  "ref": "A2210/26" | "WAAF-3-1796100000-a" | null,
+  "action": "new" | "replace" | "cancel" | "update",
+  "issuedAt": "…",                 // the item's publication or issue time
+  "sentAt": "…",
+  "significance": "info" | "caution" | "critical",
+  "lastMinute": true,              // NOTAM published after packageCreatedAt
+  "item": { … } | null }           // optional inline item, same schema as §3
+```
+
+What the server should emit:
+- `notam`: any new, replaced or cancelled NOTAM at a watched airport. `lastMinute: true` when `publishedAt > packageCreatedAt`. `significance: critical` for aerodrome or runway closures, otherwise `caution`.
+- `metar` and `taf`: every new issue at a watched airport. `significance: caution` when, using the subscription's `limits`, the new report crosses a limit either way; otherwise `info`.
+- `sigmet`: new, cancelled or amended SIGMETs intersecting the corridor.
+
+The client handles each event the same way:
+1. **Duplicate:** if `seq ≤ lastSeq`, ignore it.
+2. **Gap:** if `seq > lastSeq + 1`, call `GET /changes?after=lastSeq` first.
+3. **Apply:** apply the inline `item`, or fetch the matching pull endpoint for `icao` and `kind`.
+4. **Advance:** set `lastSeq = seq`.
+
+## 7. Channels
+
+| App state | Channel | Contract |
+|---|---|---|
+| Foreground | WebSocket `wss://…/v1/stream?subscription=<id>&after=<seq>` (Bearer header) | Server sends Event JSON text frames and pings every 30 s. The client reconnects with backoff (2, 5, 15, 30, 60 s) and resumes with `after=lastSeq`. If the socket is down, the client keeps its own 15 min refresh. |
+| Background or locked | APNs alert push (`push-type: alert`, `interruption-level: time-sensitive`) | For `lastMinute` NOTAMs and `significance: critical` only. `aps.alert.title` reads `"WAAA · new NOTAM"`; `aps.alert.body` holds the first 180 characters of the raw text. `apns-collapse-id` is the NOTAM ref. The custom key `"starlog": { "subscriptionID", "seq", "kind", "icao", "ref" }` is the event without `item`. Payload ≤ 4 KB. |
+| Background | APNs background push (`content-available: 1`) | Best effort, for other events, carrying the `starlog` key only. The app may not wake; the next foreground pull catches up. |
+| Lock screen | Live Activity push (`push-type: liveactivity`) | Reserved. The content-state shape will be defined when starLOG adds Live Activity pushes (plan Part 9). |
+
+## 8. Limits and housekeeping
+
+- Pull requests: at most 60 per minute per token. `GET /weather` and `GET /notams` take at most 300 ids.
+- The server keeps events for 48 h per subscription; older sequences answer `410`.
+- Retention: subscriptions and device rows are deleted 6 h after `validUntil`; push tokens stay until the device unregisters or APNs reports them invalid.
+
+## 9. Not covered yet (to settle in the blinkHub session)
+
+- Pilot sign-up and token issue flow; whether one token may serve several devices.
+- Exact host and path on rbx; TLS certificate; WebSocket proxying.
+- How the server maps FAA NMS-API (GeoJSON or AIXM) to the §3 NOTAM object, especially `publishedAt` and NOTAMR/NOTAMC references; international coverage.
+- APNs key: the team's `.p8` key stays on rbx only.
+- Live Activity content-state.

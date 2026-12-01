@@ -7,6 +7,14 @@
 - NOTAM source specifics are kept in the private note outside the repo (not here — public repo).
 - Repo is public: no secrets or account identifiers in docs or code; secrets go in root-only EnvironmentFiles on the server.
 
+## 2026-12-01 — Server setup on rbx (task 24/26 groundwork)
+- Swift on rbx is swiftly 1.0.1 (`/usr/local/bin/swiftly`, env in `/usr/local/share/swift/env.sh`, toolchains under the login user's home). `--static-swift-stdlib` builds carry no libswift*.so and run as another user; no `/opt/swift` toolchain needed.
+- swiftly picks the toolchain from `.swift-version` in the working directory; `deploy.sh` checks `swiftly list` first so a missing version fails instead of triggering an install.
+- `readlink -f` prints a path even when the link does not exist; use `readlink -e` to test whether an instance link is set.
+- `BrotliCompressionQuality`/`BrotliAlterETag` are server/vhost-level only (not inside `<Location>`); Ubuntu's `brotli.load` adds no global filter.
+- `ConditionFileIsExecutable=/opt/blinkHub/%i/blinkhub` lets an enabled instance be skipped (not failed) before the first release.
+- `systemd-analyze verify` exits non-zero while the binary is missing; that is the only complaint expected before the first deploy.
+
 ## 2026-12-01 — Phase 1 implementation (tasks 1–23)
 - mysql-nio prepared statements do not support `INSERT … RETURNING` (debug assertion "Statement not closed"); use `SELECT LAST_INSERT_ID()` on the same connection (inside a transaction).
 - SQLKit `raw(...).first()` on MySQL can leave a statement open; use `.all().first`.

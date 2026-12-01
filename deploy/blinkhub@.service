@@ -1,0 +1,61 @@
+# /etc/systemd/system/blinkhub@.service: one blinkHub instance (%i = prod or test).
+# The port and public base URL of each instance come from its drop-in, blinkhub@<instance>.service.d/instance.conf.
+[Unit]
+Description=blinkHub (%i)
+After=network-online.target mariadb.service
+# Wants, not Requires: a database restart during unattended upgrades must not leave this service stopped.
+Wants=network-online.target mariadb.service
+StartLimitIntervalSec=0
+# No release deployed yet: the unit is skipped (not failed), so an enabled instance does not crash-loop at boot.
+ConditionFileIsExecutable=/opt/blinkHub/%i/blinkhub
+
+[Service]
+Type=simple
+User=blinkhub
+Group=blinkhub
+# Read by systemd as root before privileges are dropped; the service user cannot read the file itself.
+# Provides DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USERNAME, DATABASE_PASSWORD and the rest of the
+# plan's section 11. A value set here overrides the drop-in's Environment= lines.
+EnvironmentFile=/etc/blinkhub/%i.env
+EnvironmentFile=-/opt/blinkHub/%i/version.env
+WorkingDirectory=/opt/blinkHub/%i
+ExecStartPre=/opt/blinkHub/%i/blinkhub migrate --yes --env production
+ExecStart=/opt/blinkHub/%i/blinkhub serve --env production --hostname 127.0.0.1 --port ${BLINKHUB_PORT}
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+UMask=0077
+SyslogIdentifier=blinkhub-%i
+
+# APNs signing keys, once push is implemented: one line per key in a per-instance drop-in
+# (blinkhub@<instance>.service.d/apns.conf). The unit does not start while a named file is missing.
+#LoadCredential=apns-<TEAMID>-<KEYID>:/etc/blinkhub/apns/<TEAMID>-<KEYID>.p8
+
+# Sandbox
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryMax=1G
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
