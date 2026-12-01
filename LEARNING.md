@@ -34,3 +34,12 @@
 - Quote env-file values containing spaces/parentheses (`KEY="a (b)"`): systemd strips the quotes, and the file stays valid if a shell ever sources it.
 - "Failed to set thread priority … errno=13" at startup is harmless under the hardened unit (no realtime scheduling allowed).
 - First release build on the server takes ~3.5 min (Vapor + deps); tests run there with DATABASE_* unset, so DB suites skip.
+
+## 2026-12-01 — Phase 3 (NOTAMs)
+- `blinkhub@.service` runs the migrations at start: a "schema missing" guard in a feed never fires after a deploy. Any state a new feed needs (here: the time of a manual full pull) must be in the database **before** `deploy.sh` restarts the instance. Not doing so cost one extra full pull on the test account.
+- The provider's full load is ~43k NOTAMs, 12 MB gzip / 75 MB JSON; parse + apply via `notam import` peaks at ~400 MB RSS and 26 s on rbx (unit cap 1 GB). First insert of 43k rows ~700 rows/s.
+- Provider features come one per location (a multi-location item A is split), and the same NOTAM can appear twice under two ids: identify by number + location, end references by number + location, de-duplicate when serving.
+- References (NOTAMR/NOTAMC) exist only in the ICAO text's first line; some texts start with a provider header before `(A0223/26 NOTAMN`, so search for the number line instead of anchoring at the start.
+- `LTXX`-style Q-line FIRs are valid indicators (several FIRs), not parse errors.
+- A slot interval close to a rate limit plus jitter can violate it (180 s slots + 10 s jitter give 171 s gaps): use an interval above the limit (210 s) and a stored "last pull" guard that survives restarts.
+- MariaDB `JSON_SET(NULL, …)` is NULL: wrap with `COALESCE(detail, '{}')`.
