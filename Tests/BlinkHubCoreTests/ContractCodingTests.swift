@@ -31,10 +31,13 @@ struct ContractCodingTests {
     func `Contract example decodes and re-encodes to equivalent JSON`(_ example: Example) throws {
         let original = try Fixture.data("contract/\(example.rawValue).json")
         let encoded = try example.roundTrip(original)
-        let a = try JSONSerialization.jsonObject(with: original) as? NSDictionary
-        let b = try JSONSerialization.jsonObject(with: encoded) as? NSDictionary
-        #expect(a != nil)
-        #expect(a == b)
+        // Equivalent JSON: both parsed and written again with sorted keys (no Foundation bridging, so this runs
+        // the same way on Linux).
+        func canonical(_ data: Data) throws -> Data {
+            try JSONSerialization.data(withJSONObject: try JSONSerialization.jsonObject(with: data),
+                                       options: [.sortedKeys])
+        }
+        #expect(try canonical(original) == (try canonical(encoded)))
     }
 
     @Test func `Times are ISO 8601 UTC with Z and no fraction`() throws {

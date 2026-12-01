@@ -63,11 +63,17 @@ final class TestClock: @unchecked Sendable {
 
     init(_ start: Date = TestClock.fixtureTime) { current = start }
 
-    var now: Date { lock.withLock { current } }
+    var now: Date { locked { current } }
 
-    func advance(_ seconds: TimeInterval) { lock.withLock { current += seconds } }
+    func advance(_ seconds: TimeInterval) { locked { current += seconds } }
 
-    func set(_ date: Date) { lock.withLock { current = date } }
+    func set(_ date: Date) { locked { current = date } }
+
+    private func locked<T>(_ body: () throws -> T) rethrows -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body()
+    }
 
     var function: @Sendable () -> Date { { [self] in self.now } }
 }
@@ -122,19 +128,25 @@ final class StubUpstream: Upstream, @unchecked Sendable {
     private(set) var requests: [(url: String, validators: Validators)] = []
     private var _failure: (any Error)?
     var failure: (any Error)? {
-        get { lock.withLock { _failure } }
-        set { lock.withLock { _failure = newValue } }
+        get { locked { _failure } }
+        set { locked { _failure = newValue } }
+    }
+
+    private func locked<T>(_ body: () throws -> T) rethrows -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body()
     }
 
     func serve(_ suffix: String, _ data: Data, etag: String? = nil) {
-        lock.withLock {
+        locked {
             files[suffix] = data
             etags[suffix] = etag
         }
     }
 
     func fetch(_ url: String, validators: Validators, maxBytes: Int) async throws -> UpstreamResult {
-        try lock.withLock {
+        try locked {
             requests.append((url, validators))
             if let failure = _failure { throw failure }
             guard let (suffix, data) = files.first(where: { url.hasSuffix($0.key) }) else {
