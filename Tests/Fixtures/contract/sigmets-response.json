@@ -1,0 +1,7 @@
+{ "schemaVersion": 1,
+  "sigmets": [ { "id": "WAAF-3-1796100000-a", "fir": "WAAF", "sequence": "3", "phenomenon": "EMBD TS",
+                 "area": { "polygon": [[-5.0, 115.5], [-5.5, 114.07], [-3.2, 113.9]] },
+                 "baseFL": null, "topFL": 530, "validFrom": "2026-12-01T04:40:00Z", "validTo": "2026-12-01T08:40:00Z",
+                 "movement": "MOV NW 10KT NC", "isCancelled": false, "raw": "WAAF SIGMET 3 VALID 010440/010840 WAAA-",
+                 "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:40:00Z" } } ],
+  "complete": true }

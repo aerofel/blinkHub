@@ -1,0 +1,6 @@
+{ "id": "WAAF-4-1796100000-a", "fir": "WAAF", "sequence": "4", "phenomenon": "EMBD TS",
+  "area": { "undrawn": "OBS W OF E10040" },
+  "baseFL": null, "topFL": 450, "validFrom": "2026-12-01T04:40:00Z", "validTo": "2026-12-01T08:40:00Z",
+  "movement": null, "isCancelled": false,
+  "raw": "WSID21 WAAA 010440\nWAAF SIGMET 4 VALID 010440/010840 WAAA-\nWAAF UJUNG PANDANG FIR EMBD TS OBS W OF E10040 TOP FL450=",
+  "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:40:00Z" } }

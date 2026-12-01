@@ -1,0 +1,7 @@
+raw_text,station_id,observation_time,latitude,longitude,temp_c,dewpoint_c,wind_dir_degrees,wind_speed_kt,wind_gust_kt,visibility_statute_mi,altim_in_hg,sea_level_pressure_mb,corrected,auto,auto_station,maintenance_indicator_on,no_signal,lightning_sensor_off,freezing_rain_sensor_off,present_weather_sensor_off,wx_string,sky_cover,cloud_base_ft_agl,sky_cover,cloud_base_ft_agl,sky_cover,cloud_base_ft_agl,sky_cover,cloud_base_ft_agl,flight_category,three_hr_pressure_tendency_mb,maxT_c,minT_c,maxT24hr_c,minT24hr_c,precip_in,pcp3hr_in,pcp6hr_in,pcp24hr_in,snow_in,vert_vis_ft,metar_type,elevation_m
+"METAR NWWW 010700Z COR 12010KT 9999 FEW020 27/20 Q1012",NWWW,2026-12-01T07:00:00.000Z,-22.0150,166.2130,27,20,120,10,,6+,29.88,,TRUE,,,,,,,,,FEW,2000,,,,,,,VFR,,,,,,,,,,,,METAR,16
+"KXYZ 010656Z AUTO 00000KT 10SM CLR 05/M01 A3001 RMK AO2, TEST ""Q""",KXYZ,2026-12-01T06:56:00.000Z,40.0000,-75.0000,5,-1,0,0,,10+,30.01,,,TRUE,,,,,,,,CLR,,,,,,,,VFR,,,,,,,,,,,,METAR,10
+"METAR SHORT 010700Z",SHRT,2026-12-01T07:00:00.000Z
+"METAR ZZZZ 010700Z 00000KT 9999 SKC 10/05 Q1020",ZZZZ,not-a-time,0,0,10,5,0,0,,6+,30.12,,,,,,,,,,,,,,,,,,,VFR,,,,,,,,,,,,METAR,0
+"METAR X1 010700Z 00000KT 9999 SKC 10/05 Q1020",X1,2026-12-01T07:00:00.000Z,0,0,10,5,0,0,,6+,30.12,,,,,,,,,,,,,,,,,,,VFR,,,,,,,,,,,,METAR,0
+"SPECI YBCS 010712Z 14012KT 4000 SHRA BKN008 OVC020 24/23 Q1011",YBCS,2026-12-01T07:12:00.000Z,-16.8850,145.7550,24,23,140,12,,2.49,29.86,,,,,,,,,,SHRA,BKN,800,OVC,2000,,,,,IFR,,,,,,,,,,,,SPECI,3

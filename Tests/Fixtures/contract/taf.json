@@ -1,0 +1,4 @@
+{ "station": "WAAA", "raw": "TAF WAAA 010500Z 0106/0212 09010KT 9999 FEW020",
+  "issuedAt": "2026-12-01T05:00:00Z", "validFrom": "2026-12-01T06:00:00Z", "validTo": "2026-12-02T12:00:00Z",
+  "isAmended": false, "isCorrected": false, "isCancelled": false,
+  "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:40:00Z" } }
