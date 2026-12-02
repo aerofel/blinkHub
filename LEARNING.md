@@ -58,3 +58,7 @@
 - Telegram: `getUpdates` refuses while a webhook is set, so delete it at start; keep the update offset in the database so a restart does not answer commands twice; the request URL holds the token, so never let a transport error's description through.
 - `ON UPDATE CASCADE` on `telegram_watch`'s foreign key makes a group→supergroup migration a single `UPDATE telegram_chat SET chat_id`.
 - Live on test: 12 active VAAs (Washington 6, Darwin 4, Buenos Aires 1, Tokyo 1), no TCA; `/v1/advisories` 28 KB plain, 5 KB Brotli.
+
+## 2026-12-02 — Apache picks gzip over Brotli
+- With `AddOutputFilterByType BROTLI_COMPRESS;DEFLATE`, Apache 2.4.52 answers gzip as soon as the client also accepts gzip (q-values ignored). URLSession sends `gzip, deflate, br`, so iOS got gzip. Fix: `SetEnvIfNoCase Accept-Encoding "(^|[\s,])br($|[\s,;])" no-gzip` in the `/v1/` LocationMatch. Test with the exact client header, not `Accept-Encoding: br` alone.
+- rbx defaults that matter for satellite clients: cubic (BBR not loaded), `tcp_slow_start_after_idle=1`, `SSLSessionCacheTimeout 300` (TLS resumption lost between 15 min polls).
