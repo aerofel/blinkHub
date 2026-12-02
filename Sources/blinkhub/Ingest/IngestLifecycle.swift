@@ -19,6 +19,9 @@ struct IngestLifecycle: LifecycleHandler {
         }
         let housekeeping = Housekeeping(database: app.db, services: services, logger: Logger(label: "blinkhub.housekeeping"))
         await tasks.add(Task { await housekeeping.loop() })
+        let matcher = SubscriptionMatcherLoop(database: app.db, now: services.now,
+                                              logger: Logger(label: "blinkhub.subscriptions"))
+        await tasks.add(Task { await matcher.loop() })
         app.logger.info("ingestion started: \(feeds.map(\.name).joined(separator: ", "))")
     }
 

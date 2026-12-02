@@ -70,8 +70,21 @@ struct WeatherController: RouteCollection {
         }
 
         // Coverage is computed on everything held, before the `since` filter.
-        let metarHealth = try await FeedHealth.read(sourceID: SourceID.noaaAWC, feed: "metar", on: req.db)
-        let tafHealth = try await FeedHealth.read(sourceID: SourceID.noaaAWC, feed: "taf", on: req.db)
+        let coverage = try await Self.coverage(ids: ids, metars: metars, tafs: tafs, on: req.db, now: now)
+
+        if let since {
+            return WeatherResponse(metars: metars.filter { $0.source.fetchedAt > since },
+                                   tafs: tafs.filter { $0.source.fetchedAt > since }, coverage: coverage)
+        }
+        return WeatherResponse(metars: metars, tafs: tafs, coverage: coverage)
+    }
+
+    /// Per station: `complete` with a METAR of the last 3 h or a TAF in force, `failed` while a feed keeps failing,
+    /// `none` otherwise.
+    static func coverage(ids: [String], metars: [Metar], tafs: [Taf], on db: any Database, now: Date) async throws
+        -> [String: Coverage] {
+        let metarHealth = try await FeedHealth.read(sourceID: SourceID.noaaAWC, feed: "metar", on: db)
+        let tafHealth = try await FeedHealth.read(sourceID: SourceID.noaaAWC, feed: "taf", on: db)
         let failing = metarHealth.failures >= Self.failingAfter || tafHealth.failures >= Self.failingAfter
         var current = Set(metars.filter { now.timeIntervalSince($0.observedAt) <= Self.metarCurrency }.map(\.station))
         current.formUnion(tafs.filter { $0.validFrom <= now }.map(\.station))
@@ -79,12 +92,7 @@ struct WeatherController: RouteCollection {
         for id in ids {
             coverage[id] = failing ? .failed : (current.contains(id) ? .complete : Coverage.none)
         }
-
-        if let since {
-            return WeatherResponse(metars: metars.filter { $0.source.fetchedAt > since },
-                                   tafs: tafs.filter { $0.source.fetchedAt > since }, coverage: coverage)
-        }
-        return WeatherResponse(metars: metars, tafs: tafs, coverage: coverage)
+        return coverage
     }
 
     /// `ids`: 1 to 300 ICAO indicators, comma separated; upper-cased and de-duplicated in order.

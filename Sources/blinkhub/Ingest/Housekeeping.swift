@@ -54,6 +54,7 @@ struct Housekeeping: Sendable {
 
     struct PurgeCounts: Sendable, Equatable {
         var metar = 0, taf = 0, sigmet = 0, notam = 0, advisory = 0, challenges = 0, tokens = 0, runs = 0
+        var subscriptions = 0, events = 0
     }
 
     /// Deletes rows past retention, in batches. The latest and previous TAF of a station are always kept.
@@ -88,7 +89,33 @@ struct Housekeeping: Sendable {
         counts.runs = try await deleteBatches(sql, table: "ingestion_run", """
             SELECT id FROM ingestion_run WHERE started_at < \(bind: now - 90 * 24 * h)
             """)
+        (counts.subscriptions, counts.events) = try await purgeSubscriptions(now: now)
         return counts
+    }
+
+    /// Subscriptions 6 h after `validUntil` (with their events), and events older than 48 h, raising the
+    /// subscription's `purged_seq` so that an older position answers 410 (plan §5.7, §19 task 7). Under the
+    /// subscription lock, like every subscription writer.
+    func purgeSubscriptions(now: Date) async throws -> (subscriptions: Int, events: Int) {
+        try await SubscriptionStore.withLock(database, now: services.now) { sql in
+            let gone = try await sql.raw("""
+                SELECT COUNT(*) AS n FROM subscription WHERE valid_until < \(bind: now - 6 * 3600)
+                """).all().first?.decode(column: "n", as: Int.self) ?? 0
+            try await sql.raw("DELETE FROM subscription WHERE valid_until < \(bind: now - 6 * 3600)").run()
+            let cutoff = now - 48 * 3600
+            let old = try await sql.raw("""
+                SELECT COUNT(*) AS n FROM subscription_event WHERE created_at < \(bind: cutoff)
+                """).all().first?.decode(column: "n", as: Int.self) ?? 0
+            guard old > 0 else { return (gone, 0) }
+            try await sql.raw("""
+                UPDATE subscription s JOIN (
+                  SELECT subscription_id, MAX(seq) AS top FROM subscription_event
+                  WHERE created_at < \(bind: cutoff) GROUP BY subscription_id) x ON x.subscription_id = s.id
+                SET s.purged_seq = GREATEST(s.purged_seq, x.top)
+                """).run()
+            try await sql.raw("DELETE FROM subscription_event WHERE created_at < \(bind: cutoff)").run()
+            return (gone, old)
+        }
     }
 
     /// Name of the `worker_state` row holding the highest change number of a purged NOTAM: a NOTAM cursor below it

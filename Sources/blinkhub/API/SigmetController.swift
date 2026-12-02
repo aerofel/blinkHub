@@ -47,35 +47,40 @@ struct SigmetController: RouteCollection {
     static func load(on db: any Database, now: Date) async throws -> [SigmetCache.Entry] {
         let sql = db as! any SQLDatabase
         let rows = try await sql.raw("""
-            SELECT p.raw, p.fetched_at, p.source_id, p.attrs, p.geometry, s.wire_id, s.fir, s.series, s.base_fl,
-                   s.top_fl, s.valid_from, s.valid_to, s.undrawn
-            FROM product p JOIN sigmet s ON s.product_id = p.id
+            SELECT \(columns) FROM product p JOIN sigmet s ON s.product_id = p.id
             WHERE p.kind = 'sigmet' AND p.status = 'active' AND s.cancels_series IS NULL AND s.valid_to > \(bind: now)
             ORDER BY s.fir, s.wire_id
             """).all()
-        return try rows.map { row in
-            let attrsText = try row.decode(column: "attrs", as: String.self)
-            let attrs = (try? JSONDecoder().decode([String: String].self, from: Data(attrsText.utf8))) ?? [:]
-            let polygon = try row.decode(column: "geometry", as: String?.self).flatMap(GeoJSONPolygon.ring(from:))
-            let undrawn = try row.decode(column: "undrawn", as: String?.self) ?? ""
-            let area: SigmetArea = polygon.map { .polygon($0.ring.map { [$0.lat, $0.lon] }) } ?? .undrawn(undrawn)
-            let sigmet = Sigmet(
-                id: try row.decode(column: "wire_id", as: String.self),
-                fir: try row.decode(column: "fir", as: String.self),
-                sequence: try row.decode(column: "series", as: String.self),
-                phenomenon: attrs["phenomenon"] ?? "UNK",
-                area: area,
-                baseFL: try row.decode(column: "base_fl", as: Int?.self),
-                topFL: try row.decode(column: "top_fl", as: Int?.self),
-                validFrom: try row.decode(column: "valid_from", as: Date.self),
-                validTo: try row.decode(column: "valid_to", as: Date.self),
-                movement: attrs["movement"],
-                isCancelled: false,
-                raw: try row.decode(column: "raw", as: String.self),
-                source: SourceInfo(provider: SourceID.provider(try row.decode(column: "source_id", as: UInt16.self)),
-                                   fetchedAt: try row.decode(column: "fetched_at", as: Date.self)))
-            return SigmetCache.Entry(sigmet: sigmet, polygon: polygon)
-        }
+        return try rows.map(entry)
+    }
+
+    static let columns: SQLQueryString = """
+        p.raw, p.fetched_at, p.source_id, p.attrs, p.geometry, s.wire_id, s.fir, s.series, s.base_fl, s.top_fl,
+        s.valid_from, s.valid_to, s.undrawn
+        """
+
+    static func entry(_ row: any SQLRow) throws -> SigmetCache.Entry {
+        let attrsText = try row.decode(column: "attrs", as: String.self)
+        let attrs = (try? JSONDecoder().decode([String: String].self, from: Data(attrsText.utf8))) ?? [:]
+        let polygon = try row.decode(column: "geometry", as: String?.self).flatMap(GeoJSONPolygon.ring(from:))
+        let undrawn = try row.decode(column: "undrawn", as: String?.self) ?? ""
+        let area: SigmetArea = polygon.map { .polygon($0.ring.map { [$0.lat, $0.lon] }) } ?? .undrawn(undrawn)
+        let sigmet = Sigmet(
+            id: try row.decode(column: "wire_id", as: String.self),
+            fir: try row.decode(column: "fir", as: String.self),
+            sequence: try row.decode(column: "series", as: String.self),
+            phenomenon: attrs["phenomenon"] ?? "UNK",
+            area: area,
+            baseFL: try row.decode(column: "base_fl", as: Int?.self),
+            topFL: try row.decode(column: "top_fl", as: Int?.self),
+            validFrom: try row.decode(column: "valid_from", as: Date.self),
+            validTo: try row.decode(column: "valid_to", as: Date.self),
+            movement: attrs["movement"],
+            isCancelled: false,
+            raw: try row.decode(column: "raw", as: String.self),
+            source: SourceInfo(provider: SourceID.provider(try row.decode(column: "source_id", as: UInt16.self)),
+                               fetchedAt: try row.decode(column: "fetched_at", as: Date.self)))
+        return SigmetCache.Entry(sigmet: sigmet, polygon: polygon)
     }
 }
 
