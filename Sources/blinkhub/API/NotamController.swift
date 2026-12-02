@@ -1,4 +1,5 @@
 import BlinkHubCore
+import Crypto
 import Fluent
 import Foundation
 import SQLKit
@@ -33,7 +34,11 @@ struct NotamController: RouteCollection {
             guard let c = NotamCursor(t) else { throw APIError.badRequest("cursor is not valid") }
             return c
         }
+        let (corridor, corridorKey, halfWidth) = try Self.corridor(req)
         let scope = NotamQuery.Scope(locations: locations, firs: firs)
+        // The corridor filter (plan §19): NOTAMs selected through a FIR only when their footprint is near the route.
+        let filter = SubscriptionScope(airports: locations, firs: firs, corridor: corridor, halfWidthNM: halfWidth,
+                                       products: ["notam"])
         let now = req.hub.now()
         let configured = req.hub.nms != nil
 
@@ -46,23 +51,33 @@ struct NotamController: RouteCollection {
                     throw APIError(status: .gone, code: "cursor_expired", message: "cursor too old: reload without it")
                 }
                 let grew = !Set(locations).isSubset(of: cursor.locations) || !Set(firs).isSubset(of: cursor.firs)
-                if !grew, cursor.seq <= seq {
-                    let rows = try await NotamQuery.changes(scope, after: cursor.seq, upTo: seq, on: sql)
+                if !grew, cursor.corridor == corridorKey, cursor.seq <= seq {
+                    let rows = try await StoredItems.notams("""
+                        p.change_seq > \(bind: cursor.seq) AND p.change_seq <= \(bind: seq) AND \(NotamQuery.matches(scope))
+                        """, on: sql)
                     var notams: [Notam] = [], removed: [NotamRemoval] = []
-                    for row in rows {
-                        if row.inEffect(now) { notams.append(row.notam) } else { removed.append(row.removal) }
+                    for stored in rows {
+                        guard case .notam(let notam) = stored.item else { continue }
+                        let row = NotamQuery.Row(notam: notam, status: stored.status)
+                        if row.inEffect(now), filter.matches(stored) { notams.append(notam) } else { removed.append(row.removal) }
                     }
                     return (seq, false, NotamQuery.unique(notams), removed)
                 }
             }
-            return (seq, true, NotamQuery.unique(try await NotamQuery.current(scope, on: sql, now: now).map(\.notam)), [])
+            let rows = try await StoredItems.notams("""
+                p.status = 'active' AND n.type <> 'C' AND \(NotamQuery.inForce(now)) AND \(NotamQuery.matches(scope))
+                """, on: sql)
+            let current = rows.filter(filter.matches).compactMap { s -> Notam? in
+                if case .notam(let n) = s.item { n } else { nil }
+            }
+            return (seq, true, NotamQuery.unique(current), [])
         }
 
         let coverage = configured ? try await Self.coverage(on: req.db, now: now) : Coverage.none
         var perLocation: [String: Coverage] = [:]
         for id in locations + firs { perLocation[id] = coverage }
         return NotamsResponse(notams: answer.notams, removed: answer.removed,
-                              cursor: NotamCursor(seq: answer.seq, locations: locations, firs: firs).text,
+                              cursor: NotamCursor(seq: answer.seq, locations: locations, firs: firs, corridor: corridorKey).text,
                               fullReload: answer.full, coverage: perLocation)
     }
 
@@ -75,6 +90,21 @@ struct NotamController: RouteCollection {
         }
         let state = try await NotamState.peek(db as! any SQLDatabase)
         return state.lastFullFileAt == nil ? .partial : .complete
+    }
+
+    /// `corridor` (encoded polyline) and `halfWidthNM`, and the 16-hex key of both carried in the cursor ("" without
+    /// a corridor).
+    static func corridor(_ req: Request) throws -> (Corridor?, String, Int) {
+        let halfWidth = req.query[Int.self, at: "halfWidthNM"] ?? SigmetController.defaultHalfWidthNM
+        guard (1 ... SigmetController.maxHalfWidthNM).contains(halfWidth) else {
+            throw APIError.badRequest("halfWidthNM is between 1 and \(SigmetController.maxHalfWidthNM)")
+        }
+        guard let text = req.query[String.self, at: "corridor"], !text.isEmpty else { return (nil, "", halfWidth) }
+        guard let corridor = Corridor(encodedPolyline: text), corridor.polyline.count >= 2 else {
+            throw APIError.badRequest("corridor is an encoded polyline of at least two points")
+        }
+        let key = SHA256.hash(data: Data("\(text)|\(halfWidth)".utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+        return (corridor, key, halfWidth)
     }
 
     /// A comma-separated list of ICAO indicators, upper-cased, de-duplicated in order; absent or empty is empty.
@@ -90,23 +120,26 @@ struct NotamController: RouteCollection {
     }
 }
 
-/// The cursor of `GET /v1/notams`: the change number and both lists, as base64url of `1.<seq>.<locations>.<firs>`
-/// (indicators concatenated, four characters each). Opaque to the client.
+/// The cursor of `GET /v1/notams`: the change number, both lists and the corridor key, as base64url of
+/// `1.<seq>.<locations>.<firs>[.<corridor key>]` (indicators concatenated, four characters each; no fifth part without
+/// a corridor, so cursors issued before the corridor filter stay valid). Opaque to the client.
 struct NotamCursor: Equatable, Sendable {
     var seq: UInt64
     var locations: [String]
     var firs: [String]
+    var corridor = ""
 
     var text: String {
-        let plain = "1.\(seq).\(locations.joined()).\(firs.joined())"
+        let plain = "1.\(seq).\(locations.joined()).\(firs.joined())" + (corridor.isEmpty ? "" : ".\(corridor)")
         return Data(plain.utf8).base64EncodedString().replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
     }
 
-    init(seq: UInt64, locations: [String], firs: [String]) {
+    init(seq: UInt64, locations: [String], firs: [String], corridor: String = "") {
         self.seq = seq
         self.locations = locations
         self.firs = firs
+        self.corridor = corridor
     }
 
     init?(_ text: String) {
@@ -115,7 +148,9 @@ struct NotamCursor: Equatable, Sendable {
         while b64.count % 4 != 0 { b64 += "=" }
         guard let data = Data(base64Encoded: b64), let plain = String(data: data, encoding: .utf8) else { return nil }
         let parts = plain.split(separator: ".", omittingEmptySubsequences: false)
-        guard parts.count == 4, parts[0] == "1", let seq = UInt64(parts[1]) else { return nil }
+        guard parts.count == 4 || parts.count == 5, parts[0] == "1", let seq = UInt64(parts[1]) else { return nil }
+        let corridor = parts.count == 5 ? String(parts[4]) : ""
+        guard corridor.isEmpty || (corridor.count == 16 && corridor.allSatisfy(\.isHexDigit)) else { return nil }
         func codes(_ s: Substring) -> [String]? {
             guard s.count % 4 == 0 else { return nil }
             let chars = Array(s)
@@ -123,7 +158,7 @@ struct NotamCursor: Equatable, Sendable {
             return list.allSatisfy { isICAO($0) } ? list : nil
         }
         guard let locations = codes(parts[2]), let firs = codes(parts[3]) else { return nil }
-        self.init(seq: seq, locations: locations, firs: firs)
+        self.init(seq: seq, locations: locations, firs: firs, corridor: corridor)
     }
 }
 
