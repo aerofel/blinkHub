@@ -29,6 +29,7 @@ extension DatabaseTests {
             upstream.serve("tafs.cache.xml.gz", try Fixture.data("awc/tafs.cache.xml.gz"))
             upstream.serve("stations.cache.json.gz", try Fixture.data("awc/stations.cache.json.gz"))
             upstream.serve("sigmets.cache.json.gz", try Fixture.data("awc/sigmets.cache.json.gz"))
+            try TestGateway.serveRecorded(upstream)
             for feed in IngestLifecycle.feeds() {
                 #expect(await FeedTests.run(feed, app) == 0)
             }

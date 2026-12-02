@@ -40,6 +40,17 @@ public struct Corridor: Sendable, Equatable {
         return false
     }
 
+    /// Whether the point lies within `nm` nautical miles of the route.
+    public func isNear(_ point: GeoPoint, within nm: Double) -> Bool {
+        guard let first = polyline.first else { return false }
+        let limit = nm / GreatCircle.earthRadiusNM
+        let v = point.vector
+        if polyline.count == 1 { return GreatCircle.angleToArc(v, first.vector, first.vector) <= limit }
+        return (0 ..< polyline.count - 1).contains {
+            GreatCircle.angleToArc(v, polyline[$0].vector, polyline[$0 + 1].vector) <= limit
+        }
+    }
+
     /// Encodes points as an encoded polyline (precision 5).
     public static func encode(_ points: [GeoPoint]) -> String {
         var out = ""

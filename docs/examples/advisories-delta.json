@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "advisories": [],
+  "removed": [
+    "ADRM-FVAU04-20261202T0305Z"
+  ],
+  "cursor": "MS40MjMwLjNmOWMxYzA0ZTFkNWE3Yjg",
+  "fullReload": false,
+  "complete": true
+}

@@ -317,6 +317,17 @@ struct WriteContext {
                   move_kt = VALUES(move_kt), intensity = VALUES(intensity), valid_from = VALUES(valid_from),
                   valid_to = VALUES(valid_to), undrawn = VALUES(undrawn), cancels_series = VALUES(cancels_series)
                 """).run()
+        case .advisory(let a):
+            try await sql.raw("""
+                INSERT INTO advisory (product_id, wire_id, type, centre, issuer, wmo_header, subject, advisory_number,
+                  issued_at, next_at, is_final, position_lat, position_lon)
+                VALUES (\(bind: id), \(bind: a.wireID), \(bind: a.type), \(bind: a.centre), \(bind: a.issuer),
+                  \(bind: a.header), \(bind: a.subject), \(bind: a.advisoryNumber), \(bind: a.issuedAt), \(bind: a.nextAt),
+                  \(bind: a.isFinal), \(bind: a.positionLat), \(bind: a.positionLon))
+                ON DUPLICATE KEY UPDATE centre = VALUES(centre), subject = VALUES(subject),
+                  advisory_number = VALUES(advisory_number), issued_at = VALUES(issued_at), next_at = VALUES(next_at),
+                  is_final = VALUES(is_final), position_lat = VALUES(position_lat), position_lon = VALUES(position_lon)
+                """).run()
         case .notam(let n):
             try await sql.raw("""
                 INSERT INTO notam (product_id, upstream_id, classification, account_id, series, number, year, type,
@@ -352,6 +363,22 @@ enum TypedRow: Sendable {
     case taf(TafRow)
     case sigmet(SigmetRow)
     case notam(NotamRow)
+    case advisory(AdvisoryRow)
+}
+
+struct AdvisoryRow: Sendable {
+    var wireID: String
+    var type: String
+    var centre: String
+    var issuer: String
+    var header: String
+    var subject: String
+    var advisoryNumber: String?
+    var issuedAt: Date
+    var nextAt: Date?
+    var isFinal: Bool
+    var positionLat: Double?
+    var positionLon: Double?
 }
 
 struct NotamRow: Sendable {

@@ -2,9 +2,9 @@ openapi: 3.1.0
 info:
   title: blinkHub API
   version: "1"
-  summary: Aviation weather, SIGMET and NOTAM feed for the starLOG app.
+  summary: Aviation weather, SIGMET, advisory and NOTAM feed for the starLOG app.
   description: |
-    Phases 1 and 3 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
+    Phases 1 to 3 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
     `schemaVersion: 1`. Within v1 only additive changes are made; clients ignore fields they do not know.
 
     JSON answers carry a weak `ETag` (answer `304` to a matching `If-None-Match`; a trailing `-gzip` or `-br` added by
@@ -31,6 +31,8 @@ tags:
     description: METAR, TAF and SIGMET for stations, FIRs and route corridors.
   - name: NOTAM
     description: ICAO-format NOTAMs for aerodromes and FIRs.
+  - name: Advisories
+    description: Volcanic ash and tropical cyclone advisories of every VAAC and TCAC.
 paths:
   /meta:
     get:
@@ -268,6 +270,72 @@ paths:
               examples:
                 cursorExpired: { externalValue: examples/error-cursor-expired.json }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /advisories:
+    get:
+      tags: [Advisories]
+      operationId: getAdvisories
+      summary: Volcanic ash and tropical cyclone advisories, in full or as changes since a cursor
+      description: |
+        The advisories of every VAAC and TCAC as relayed by the NOAA/NWS gateway (`source.provider` `noaa-tg`); the
+        issuing centre is in `centre` and `issuer`. `raw` is authoritative; decoded fields are extras and absent when
+        the bulletin does not give them. An advisory is in effect until a later one of its series replaces it or until
+        `validTo` (its last forecast time, or issue time + 18 h for a VAA and + 24 h for a TCA).
+
+        With a corridor, an advisory is included when an area polygon, its position, its track or its cumulonimbus
+        radius comes within `halfWidthNM` of the route. Test, exercise and service messages (`isTest`) are left out
+        unless `includeTest=true`.
+
+        Without a cursor, or when the filters differ from those of the cursor, the answer is every advisory in effect
+        and `fullReload` is true. With a cursor and the same filters it holds only the advisories new or changed since
+        then; `removed` lists the ids that ended or no longer match. `complete` is true when the last run of the feed
+        succeeded.
+      parameters:
+        - name: types
+          in: query
+          required: false
+          description: "`vaa`, `tca` or both, comma separated (default both)."
+          schema: { type: string, examples: ["vaa,tca"] }
+        - name: corridor
+          in: query
+          required: false
+          description: The route as an encoded polyline (precision 5).
+          schema: { type: string }
+        - name: halfWidthNM
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 300 }
+        - name: includeTest
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+        - name: cursor
+          in: query
+          required: false
+          description: The opaque `cursor` of a previous answer.
+          schema: { type: string }
+      responses:
+        "200":
+          description: Advisories.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/Digest" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdvisoriesResponse" }
+              examples:
+                full: { externalValue: examples/advisories.json }
+                delta: { externalValue: examples/advisories-delta.json }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "410":
+          description: The cursor is older than the retention of ended advisories (code `cursor_expired`); call again without it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                cursorExpired: { externalValue: examples/error-cursor-expired.json }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
 components:
   securitySchemes:
     deviceToken:
@@ -482,6 +550,82 @@ components:
         coverage:
           type: object
           additionalProperties: { $ref: "#/components/schemas/Coverage" }
+    AdvisoryArea:
+      type: object
+      required: [step, text]
+      properties:
+        step: { type: string, description: "`obs` (observed or estimated) or `+6`, `+12`, … hours." }
+        validAt: { $ref: "#/components/schemas/Time" }
+        baseFL: { type: integer, description: "0 for SFC." }
+        topFL: { type: integer }
+        polygon:
+          description: Open ring of `[lat, lon]` pairs, longitudes in [-180, 180]; may cross the antimeridian.
+          type: array
+          minItems: 3
+          items:
+            type: array
+            prefixItems: [{ type: number }, { type: number }]
+            minItems: 2
+            maxItems: 2
+        radiusNM: { type: integer, description: "Cumulonimbus radius around the cyclone centre." }
+        movement: { type: string, examples: ["W 05KT"] }
+        text: { type: string, description: "The step as published." }
+    AdvisoryTrackPoint:
+      type: object
+      required: [step, text]
+      properties:
+        step: { type: string, examples: ["+6"] }
+        validAt: { $ref: "#/components/schemas/Time" }
+        position:
+          type: array
+          prefixItems: [{ type: number }, { type: number }]
+          minItems: 2
+          maxItems: 2
+        maxWindKt: { type: integer }
+        text: { type: string }
+    Advisory:
+      type: object
+      required: [id, type, centre, issuer, header, subject, issuedAt, areas, track, validTo, isTest, isFinal, raw,
+                 source]
+      properties:
+        id: { type: string, description: "<issuer>-<header>-<issue time yyyyMMddTHHmmZ>", examples: ["ADRM-FVAU02-20261202T0435Z"] }
+        type: { type: string, enum: [vaa, tca] }
+        centre: { type: string, examples: ["DARWIN"] }
+        issuer: { $ref: "#/components/schemas/ICAO" }
+        header: { type: string, description: "WMO bulletin header.", examples: ["FVAU02"] }
+        subject: { type: string, description: "Volcano name and number, or cyclone name." }
+        advisoryNumber: { type: string, examples: ["2026/1373"] }
+        issuedAt: { $ref: "#/components/schemas/Time" }
+        position:
+          description: Volcano position or observed cyclone centre, `[lat, lon]`.
+          type: array
+          prefixItems: [{ type: number }, { type: number }]
+          minItems: 2
+          maxItems: 2
+        region: { type: string }
+        areas: { type: array, items: { $ref: "#/components/schemas/AdvisoryArea" } }
+        track: { type: array, items: { $ref: "#/components/schemas/AdvisoryTrackPoint" } }
+        movement: { type: string }
+        intensityChange: { type: string, examples: ["WKN"] }
+        pressureHPa: { type: integer }
+        maxWindKt: { type: integer }
+        remarks: { type: string }
+        nextAt: { $ref: "#/components/schemas/Time" }
+        validTo: { $ref: "#/components/schemas/Time" }
+        isTest: { type: boolean, description: "Test, exercise or service message." }
+        isFinal: { type: boolean, description: "No further advisories follow." }
+        raw: { type: string }
+        source: { $ref: "#/components/schemas/SourceInfo" }
+    AdvisoriesResponse:
+      type: object
+      required: [schemaVersion, advisories, removed, cursor, fullReload, complete]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        advisories: { type: array, items: { $ref: "#/components/schemas/Advisory" } }
+        removed: { type: array, items: { type: string }, description: "Ids of advisories that ended or left the filter." }
+        cursor: { type: string }
+        fullReload: { type: boolean }
+        complete: { type: boolean }
     MetaResponse:
       type: object
       required: [schemaVersion, version, features, limits, apps]

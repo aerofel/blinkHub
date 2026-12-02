@@ -7,6 +7,47 @@ import Vapor
 @testable import blinkhub
 
 struct UpstreamTests {
+    /// Counts calls; fails the first `failures` of them with `error`.
+    final class Flaky: @unchecked Sendable {
+        private let lock = NSLock()
+        private var count = 0
+        let failures: Int
+        let error: any Error
+
+        init(failures: Int, error: any Error) {
+            self.failures = failures
+            self.error = error
+        }
+
+        var calls: Int { lock.withLock { count } }
+
+        func call() throws -> String {
+            let n = lock.withLock { count += 1; return count }
+            if n <= failures { throw error }
+            return "ok"
+        }
+    }
+
+    struct StreamClosed: Error {}
+
+    @Test func `A transport error is retried once, an HTTP status error is not`() async throws {
+        let once = Flaky(failures: 1, error: StreamClosed())
+        #expect(try await HTTPUpstream.retryingOnce(pause: .milliseconds(1)) { try once.call() } == "ok")
+        #expect(once.calls == 2)
+
+        let twice = Flaky(failures: 2, error: StreamClosed())
+        await #expect(throws: StreamClosed.self) {
+            try await HTTPUpstream.retryingOnce(pause: .milliseconds(1)) { try twice.call() }
+        }
+        #expect(twice.calls == 2)
+
+        let status = Flaky(failures: 1, error: UpstreamError.status(503))
+        await #expect(throws: UpstreamError.status(503)) {
+            try await HTTPUpstream.retryingOnce(pause: .milliseconds(1)) { try status.call() }
+        }
+        #expect(status.calls == 1)
+    }
+
     @Test func `Conditional headers are sent and a 304 is handled`() async throws {
         let server = try await Application.make(.testing)
         server.http.server.configuration.hostname = "127.0.0.1"

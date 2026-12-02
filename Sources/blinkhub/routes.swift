@@ -12,4 +12,5 @@ func routes(_ app: Application) throws {
     try authenticated.register(collection: WeatherController())
     try authenticated.register(collection: SigmetController())
     try authenticated.register(collection: NotamController())
+    try authenticated.register(collection: AdvisoryController())
 }

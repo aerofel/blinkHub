@@ -14,6 +14,7 @@ struct OpenAPIExampleTests {
         case "weather.json": return d(WeatherResponse.self)
         case "sigmets.json": return d(SigmetsResponse.self)
         case "notams.json", "notams-delta.json": return d(NotamsResponse.self)
+        case "advisories.json", "advisories-delta.json": return d(AdvisoriesResponse.self)
         case "challenge-request.json": return d(ChallengeRequest.self)
         case "challenge.json": return d(ChallengeResponse.self)
         case "register-request.json": return d(RegisterRequest.self)

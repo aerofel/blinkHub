@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — Phase 2 (advisories, decoders, Telegram)
+
+- Volcanic ash and tropical cyclone advisories of all VAACs and TCACs from the NOAA/NWS gateway: `advisory` feed
+  every 5 min (listing times compared, latest file per header, 48 h window), text parser for every layout seen,
+  test/exercise flag, supersession per series, retention 48 h after the end; migration M007 (`advisory`).
+- `GET /v1/advisories` with `types`, `corridor`/`halfWidthNM`, `includeTest`, cursor deltas (`removed`) and
+  `complete`; OpenAPI, examples and contract; `/v1/meta` lists `advisories`.
+- NOAA fetches retry once on a transport error (HTTP/2 stream closed mid-download).
+- METAR and TAF decoders in `BlinkHubCore` (seeded from starLOG; layers, temperature, QNH, RVR, trend; TAF groups and
+  worst values) and one-line summaries.
+
 ## Unreleased — Phase 3 (NOTAMs)
 
 - NOTAM provider client: OAuth token cached in memory (renewed after 25 min, once on 401), full load through the

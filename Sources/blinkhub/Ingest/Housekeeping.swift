@@ -53,7 +53,7 @@ struct Housekeeping: Sendable {
     }
 
     struct PurgeCounts: Sendable, Equatable {
-        var metar = 0, taf = 0, sigmet = 0, notam = 0, challenges = 0, tokens = 0, runs = 0
+        var metar = 0, taf = 0, sigmet = 0, notam = 0, advisory = 0, challenges = 0, tokens = 0, runs = 0
     }
 
     /// Deletes rows past retention, in batches. The latest and previous TAF of a station are always kept.
@@ -77,6 +77,7 @@ struct Housekeeping: Sendable {
             SELECT id FROM product WHERE kind = 'sigmet' AND valid_to < \(bind: now - 48 * h)
             """)
         counts.notam = try await purgeNotams(sql, before: now - 7 * 24 * h)
+        counts.advisory = try await purgeAdvisories(sql, before: now - 48 * h)
         counts.challenges = try await deleteBatches(sql, table: "attest_challenge", uuidIDs: true, """
             SELECT id FROM attest_challenge WHERE expires_at < \(bind: now - h)
             """)
@@ -109,6 +110,34 @@ struct Housekeeping: Sendable {
             try await sql.raw("""
                 INSERT INTO worker_state (name, change_seq, updated_at)
                 VALUES (\(bind: Self.notamPurgeHorizon), \(bind: top), \(bind: services.now()))
+                ON DUPLICATE KEY UPDATE change_seq = GREATEST(change_seq, VALUES(change_seq)), updated_at = VALUES(updated_at)
+                """).run()
+            try await sql.delete(from: "product").where("id", .in, ids).run()
+            total += rows.count
+            if rows.count < Self.batch { break }
+        }
+        return total
+    }
+
+    /// Name of the `worker_state` row holding the highest change number of a purged advisory (cursor horizon).
+    static let advisoryPurgeHorizon = "advisory-purged"
+
+    /// Deletes advisories ended (superseded, or expired at the end of validity) more than 48 h ago (plan §5.7) and
+    /// raises the purge horizon.
+    private func purgeAdvisories(_ sql: any SQLDatabase, before: Date) async throws -> Int {
+        var total = 0
+        while true {
+            let rows = try await sql.raw("""
+                SELECT id, change_seq FROM product
+                WHERE kind IN ('vaa', 'tca') AND status <> 'active' AND ended_at < \(bind: before)
+                LIMIT \(unsafeRaw: String(Self.batch))
+                """).all()
+            guard !rows.isEmpty else { break }
+            let ids = try rows.map { try $0.decode(column: "id", as: UInt64.self) }
+            let top = try rows.map { try $0.decode(column: "change_seq", as: UInt64.self) }.max() ?? 0
+            try await sql.raw("""
+                INSERT INTO worker_state (name, change_seq, updated_at)
+                VALUES (\(bind: Self.advisoryPurgeHorizon), \(bind: top), \(bind: services.now()))
                 ON DUPLICATE KEY UPDATE change_seq = GREATEST(change_seq, VALUES(change_seq)), updated_at = VALUES(updated_at)
                 """).run()
             try await sql.delete(from: "product").where("id", .in, ids).run()

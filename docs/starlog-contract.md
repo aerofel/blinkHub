@@ -25,7 +25,7 @@ These mirror starLOG's `BriefingKit` models. Names match so the client maps one 
 
 ```jsonc
 // Source of any item
-"source": { "provider": "noaa" | "faa-nms" | "blinkhub", "fetchedAt": "2026-12-01T06:40:00Z" }
+"source": { "provider": "noaa" | "noaa-tg" | "faa-nms" | "blinkhub", "fetchedAt": "2026-12-01T06:40:00Z" }
 
 // METAR
 { "station": "WAAA", "raw": "WAAA 010630Z 09008KT 9999 FEW020 31/24 Q1009",
@@ -54,7 +54,32 @@ These mirror starLOG's `BriefingKit` models. Names match so the client maps one 
   "area": { "polygon": [[-5.0, 115.5], [-5.5, 114.07], …] } | { "undrawn": "OBS W OF E10040" },
   "baseFL": null, "topFL": 530, "validFrom": "…", "validTo": "…",
   "movement": "MOV NW 10KT NC" | null, "isCancelled": false, "raw": "…", "source": {…} }
+
+// ADVISORY (volcanic ash "vaa" or tropical cyclone "tca"; added 2026-12-02). Optional fields are absent, not null.
+{ "id": "ADRM-FVAU02-20261202T0435Z", "type": "vaa" | "tca",
+  "centre": "DARWIN", "issuer": "ADRM", "header": "FVAU02",
+  "subject": "SEMERU 263300",          // volcano name and number, or cyclone name
+  "advisoryNumber": "2026/1373", "issuedAt": "…",
+  "position": [-8.1, 112.9167],        // volcano, or observed cyclone centre
+  "region": "INDONESIA",
+  "areas": [ { "step": "obs" | "+6" | "+12" | "+18", "validAt": "…", "baseFL": 0, "topFL": 150,
+               "polygon": [[-8.1667, 112.9833], …], "radiusNM": 250, "movement": "W 05KT",
+               "text": "SFC/FL150 S0810 E11259 - … MOV W 05KT" } ],   // VA cloud layers; TC cumulonimbus area
+  "track": [ { "step": "+6", "validAt": "…", "position": [29.8333, 152.6667], "maxWindKt": 60, "text": "…" } ],  // TC only
+  "movement": "ENE 25KT", "intensityChange": "WKN", "pressureHPa": 980, "maxWindKt": 65,   // TC only
+  "remarks": "…", "nextAt": "…", "validTo": "…",
+  "isTest": false, "isFinal": false, "raw": "FVAU02 ADRM 020435\nVA ADVISORY\n…", "source": {…} }
 ```
+
+Advisory notes (2026-12-02):
+- Source: the NOAA/NWS gateway, which relays the bulletins of all nine VAACs and seven TCACs (`source.provider`
+  `"noaa-tg"`). The app shows the issuing centre, not NOAA, as the originator.
+- An advisory stays in effect until a later one of the same series (same issuer and subject, or same issuer and WMO
+  header) replaces it, or until `validTo`: the last forecast time, else issue time + 18 h (VAA) or + 24 h (TCA).
+  `isFinal` ("NO FURTHER ADVISORIES") does not end it before `validTo`.
+- `isTest` covers `STATUS: TEST`, `STATUS: EXER` and VAAC service messages; they are served only with
+  `includeTest=true`.
+- A step without coordinates (`NO VA EXP`, `NOT AVBL`, `VA NOT IDENTIFIABLE …`) is an area with `text` only.
 
 NOTAM notes (settled on the provider's data, 2026-12-01):
 - `id.series` has **one or two letters** as published (`VA0967/26` → `"VA"`); `designator` carries the number as published. A parser that keeps one letter loses information.
@@ -72,6 +97,7 @@ Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted)
 | `GET /weather` | `ids=WAAA,YBCS,…` (≤ 300) | `{ metars: [METAR], tafs: [TAF], coverage: { ICAO: Coverage } }`. It returns the latest METAR, plus the latest and previous TAF, per station. |
 | `GET /notams` | `locations=…`, `firs=…` (≤ 300 together), `cursor=<opaque>` optional | `{ notams: [NOTAM], removed: [{ id, location }], cursor: "…", fullReload: Bool, coverage: { ICAO: Coverage } }`. `locations` match item A; `firs` match item A or the Q-line FIR with scope `E`/`W`. Without a cursor, or when a list has grown since the cursor (`fullReload: true`), the answer holds all NOTAMN and NOTAMR in effect or to come for those locations. With a cursor and the same or shorter lists it holds only changes since then, including NOTAMR and NOTAMC, and `removed` lists the NOTAMs no longer in effect. `410` means the cursor is too old. |
 | `GET /sigmets` | `corridor=<encoded polyline>&halfWidthNM=300` optional | `{ sigmets: [SIGMET], complete: Bool }`. With `complete: true` the list is authoritative and replaces the client's live list. Without a corridor, the answer is the whole world. |
+| `GET /advisories` | `types=vaa,tca`, `corridor=<encoded polyline>&halfWidthNM=300`, `includeTest=true`, `cursor=<opaque>`, all optional | `{ advisories: [ADVISORY], removed: [id], cursor: "…", fullReload: Bool, complete: Bool }` (added 2026-12-02). Without a cursor, or with other filters than the cursor's (`fullReload: true`), every advisory in effect; otherwise the new or changed ones since the cursor and the ids that ended or left the filter. `410` means the cursor is too old. |
 | `GET /changes` | `subscription=<id>&after=<seq>` | `{ events: [Event], lastSeq: Int }`, oldest first. `410` means the sequence is too old, so the client does a full pull of the three endpoints above. |
 
 `Coverage` is one of `"complete" | "partial" | "failed" | "none"`.

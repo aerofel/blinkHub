@@ -43,7 +43,24 @@ struct HTTPUpstream: Upstream {
     var client: HTTPClient = .shared
     var timeout: TimeAmount = .seconds(30)
 
+    /// A failure below HTTP (NOAA sometimes closes an HTTP/2 stream mid-download) is retried once, a second later.
     func fetch(_ url: String, validators: Validators, maxBytes: Int) async throws -> UpstreamResult {
+        try await Self.retryingOnce { try await fetchOnce(url, validators: validators, maxBytes: maxBytes) }
+    }
+
+    /// Runs `body`, and once more after `pause` when it failed with a transport error: not an HTTP status, an
+    /// oversized body or a cancellation. Only for idempotent requests.
+    static func retryingOnce<T: Sendable>(pause: Duration = .seconds(1),
+                                          _ body: () async throws -> T) async throws -> T {
+        do {
+            return try await body()
+        } catch where !(error is UpstreamError || error is CancellationError || error is NIOTooManyBytesError) {
+            try await Task.sleep(for: pause)
+            return try await body()
+        }
+    }
+
+    private func fetchOnce(_ url: String, validators: Validators, maxBytes: Int) async throws -> UpstreamResult {
         var request = HTTPClientRequest(url: url)
         request.headers.add(name: "User-Agent", value: userAgent)
         if let etag = validators.etag { request.headers.add(name: "If-None-Match", value: etag) }
