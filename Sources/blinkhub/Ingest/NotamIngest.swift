@@ -30,6 +30,9 @@ struct NotamIngest: Sendable {
                 for (record, outcome) in zip(live, outcomes) where record.reference != nil && outcome.isNewOrChanged {
                     try await Self.applyReference(of: record, productID: outcome.productID, in: &w)
                 }
+                // EST NOTAMs expired by the former rule come back while the provider still holds them.
+                let estimated = zip(live, outcomes).filter { $0.0.isEstimatedEnd }.map { $0.1.productID }
+                try await w.reactivate(estimated, from: "expired")
                 for record in ended {
                     try await Self.end(record, in: &w)
                 }
@@ -70,7 +73,8 @@ struct NotamIngest: Sendable {
 
     static func inEffect(_ r: NMSNotamRecord, now: Date) -> Bool {
         if let c = r.cancelledAt, c <= now { return false }
-        if let end = r.validTo, end <= now { return false }
+        // An estimated end (EST) is not an expiry: the NOTAM stays in force until replaced or cancelled.
+        if let end = r.validTo, end <= now, !r.isEstimatedEnd { return false }
         return true
     }
 

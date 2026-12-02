@@ -381,6 +381,71 @@ extension DatabaseTests {
             }
         }
 
+        /// An EST NOTAM whose estimated end is already past (08:00 on the test day, the clock is at 09:00).
+        static var estimated: [String: Any] { NMSTest.feature(
+            id: "NMS_ID_9000000000000010",
+            text: "A2100/26 NOTAMN\nQ) NFFF/QMRLC/IV/NBO/A/000/999/2201S16613E005\nA) NWWW B) 2611300800 C) 2612010800 EST\nE) RWY 11/29 CLSD",
+            location: "NWWW", issued: "2026-11-30T07:00:00Z", end: "2026-12-01T08:00:00Z") }
+
+        @Test func `An EST NOTAM past its estimated end stays in force until a NOTAMC or a full load ends it`() async throws {
+            try await withTestApp(config: try NMSTest.config(), dependencies: dependencies) { app in
+                try await prepare(app)
+                let token = try await token(app)
+                transport.delta = try NMSTest.deltaBody([Self.estimated])
+                clock.advance(210)
+                #expect(await run(app) == 0)
+                #expect(try await active(app, "A2100/26", at: "NWWW") == 1)
+
+                // Expiry and purge leave it alone; it is still served, with its end and the estimated flag.
+                let housekeeping = Housekeeping(database: app.db, services: app.hub, logger: Logger(label: "test"))
+                try await housekeeping.expire()
+                try await housekeeping.purge()
+                #expect(try await active(app, "A2100/26", at: "NWWW") == 1)
+                let body = try decode(try await get(app, "v1/notams?locations=NWWW", token: token))
+                let est = try #require(body.notams.first { $0.designator == "A2100/26" })
+                #expect(est.isEstimatedEnd && est.validTo == ISOTime.parse("2026-12-01T08:00:00Z"))
+                let rows = try await WatchList.list(on: app.db, now: clock.now)
+                #expect(rows.isEmpty)
+                #expect(try await NotamQuery.count(.init(locations: ["NWWW"], firs: []), on: app.db as! any SQLDatabase,
+                                                    now: clock.now) >= body.notams.count)
+
+                // Expired by the former rule: the provider still holding it brings it back.
+                let sql = app.db as! any SQLDatabase
+                try await sql.raw("""
+                    UPDATE product p JOIN notam n ON n.product_id = p.id SET p.status = 'expired', p.ended_at = \(bind: clock.now)
+                    WHERE n.number = 2100
+                    """).run()
+                clock.advance(210)
+                #expect(await run(app) == 0)
+                #expect(try await active(app, "A2100/26", at: "NWWW") == 1)
+                let delta = try decode(try await get(app, "v1/notams?locations=NWWW&cursor=\(body.cursor)", token: token))
+                #expect(delta.notams.map(\.designator) == ["A2100/26"] && delta.removed.isEmpty)
+
+                // A NOTAMC ends it.
+                transport.delta = try NMSTest.deltaBody([
+                    NMSTest.feature(id: "NMS_ID_9000000000000011", text: "A2101/26 NOTAMC A2100/26\nQ) NFFF/QMRLC/IV/NBO/A/000/999/\nA) NWWW B) 2612010905\nE) RWY 11/29 OPEN", location: "NWWW", issued: "2026-12-01T09:05:00Z", end: "2026-12-04T09:05:00Z"),
+                ])
+                clock.advance(210)
+                #expect(await run(app) == 0)
+                #expect(try await active(app, "A2100/26", at: "NWWW") == 0)
+            }
+        }
+
+        @Test func `A full load that no longer holds an EST NOTAM ends it`() async throws {
+            try await withTestApp(config: try NMSTest.config(), dependencies: dependencies) { app in
+                try await prepare(app)
+                transport.delta = try NMSTest.deltaBody([Self.estimated])
+                clock.advance(210)
+                #expect(await run(app) == 0)
+                #expect(try await active(app, "A2100/26", at: "NWWW") == 1)
+                clock.advance(24 * 3600)
+                transport.full = try NMSTest.fullFixtureGz()
+                #expect(await run(app) == 0)
+                #expect(try await runs(app).last?.feed == "notam-full")
+                #expect(try await active(app, "A2100/26", at: "NWWW") == 0)
+            }
+        }
+
         // MARK: /v1/notams
 
         func token(_ app: Application) async throws -> String {

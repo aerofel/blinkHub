@@ -438,7 +438,12 @@ components:
         validFrom: { $ref: "#/components/schemas/Time" }
         validTo: { oneOf: [{ $ref: "#/components/schemas/Time" }, { type: "null" }] }
         isPermanent: { type: boolean }
-        isEstimatedEnd: { type: boolean }
+        isEstimatedEnd:
+          type: boolean
+          description: |
+            Item C ends with EST: `validTo` is an estimate, not an expiry. The NOTAM stays in force, and is served,
+            after `validTo` until a NOTAMR or NOTAMC ends it (it then appears in `removed`). Overdue when
+            `isEstimatedEnd` and `validTo` is past.
         schedule: { type: [string, "null"], description: Item D as published. }
         publishedAt: { $ref: "#/components/schemas/Time" }
         raw: { type: string, description: "The ICAO text as received; authoritative." }

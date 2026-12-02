@@ -61,6 +61,7 @@ NOTAM notes (settled on the provider's data, 2026-12-01):
 - A NOTAM with several item A locations is served as **one object per location**, each with that location in `location`; numbers repeat across states, so a NOTAM is identified by `id` **and** `location`.
 - `references` is read from the NOTAM's first line; the referenced NOTAM is identified by `references` + `location`.
 - `qCode` may be null (a few NOTAMs carry no Q-line).
+- `isEstimatedEnd: true` (item C ends with `EST`): `validTo` is an estimate, not an expiry. The server keeps serving the NOTAM after `validTo` until a NOTAMR or NOTAMC ends it (it then appears in `removed`); the client must not drop it at `validTo`. "Overdue" = `isEstimatedEnd` and `validTo` past.
 
 Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted), longitudes in [-180, 180]. A ring may cross the antimeridian; the client splits it.
 

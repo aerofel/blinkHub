@@ -43,3 +43,7 @@
 - `LTXX`-style Q-line FIRs are valid indicators (several FIRs), not parse errors.
 - A slot interval close to a rate limit plus jitter can violate it (180 s slots + 10 s jitter give 171 s gaps): use an interval above the limit (210 s) and a stored "last pull" guard that survives restarts.
 - MariaDB `JSON_SET(NULL, …)` is NULL: wrap with `COALESCE(detail, '{}')`.
+
+## 2026-12-02 — NOTAM EST ends
+- An item C ending in `EST` is an estimate, not an expiry (ICAO practice): the NOTAM stays in force until a NOTAMR/NOTAMC ends it. Generic "expire at `valid_to`" housekeeping must skip EST NOTAMs, and ingest/serve filters must treat them as in force. The provider's own "active" set keeps such NOTAMs for years (back to 2001 on the test environment).
+- Rows already expired by the old rule are reactivated when the provider sends them again (delta or full load), so the fix repairs data without a manual step.

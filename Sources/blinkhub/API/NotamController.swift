@@ -140,7 +140,7 @@ enum NotamQuery {
         var removal: NotamRemoval { NotamRemoval(id: notam.id, location: notam.location) }
 
         func inEffect(_ now: Date) -> Bool {
-            status == "active" && (notam.validTo.map { $0 > now } ?? true)
+            status == "active" && (notam.isEstimatedEnd || (notam.validTo.map { $0 > now } ?? true))
         }
     }
 
@@ -172,12 +172,17 @@ enum NotamQuery {
         return clause + ")"
     }
 
+    /// In force: no end, an end to come, or an estimated end (EST), which only a NOTAMR or NOTAMC closes.
+    static func inForce(_ now: Date) -> SQLQueryString {
+        "(p.valid_to IS NULL OR p.valid_to > \(bind: now) OR n.is_estimated_end = 1)"
+    }
+
     /// NOTAMN and NOTAMR in effect now or later.
     static func current(_ s: Scope, on sql: any SQLDatabase, now: Date) async throws -> [Row] {
         try await sql.raw("""
             SELECT \(columns) FROM product p JOIN notam n ON n.product_id = p.id
             WHERE p.kind = 'notam' AND p.status = 'active' AND n.type <> 'C'
-              AND (p.valid_to IS NULL OR p.valid_to > \(bind: now)) AND \(matches(s))
+              AND \(inForce(now)) AND \(matches(s))
             \(order)
             """).all().map(row)
     }
@@ -186,7 +191,7 @@ enum NotamQuery {
         try await sql.raw("""
             SELECT COUNT(*) AS n FROM product p JOIN notam n ON n.product_id = p.id
             WHERE p.kind = 'notam' AND p.status = 'active' AND n.type <> 'C'
-              AND (p.valid_to IS NULL OR p.valid_to > \(bind: now)) AND \(matches(s))
+              AND \(inForce(now)) AND \(matches(s))
             """).all().first?.decode(column: "n", as: Int.self) ?? 0
     }
 

@@ -193,6 +193,27 @@ struct WriteContext {
         return active
     }
 
+    /// Makes products with status `from` active again; each gets a new `change_seq`. Returns the ids that changed.
+    @discardableResult
+    mutating func reactivate(_ ids: [UInt64], from status: String) async throws -> [UInt64] {
+        guard !ids.isEmpty else { return [] }
+        var found: [UInt64] = []
+        for chunk in ids.chunked(500) {
+            let rows = try await sql.select().column("id").from("product")
+                .where("id", .in, chunk).where("status", .equal, status).orderBy("id").all()
+            found += try rows.map { try $0.decode(column: "id", as: UInt64.self) }
+        }
+        for id in found {
+            let seq = nextSeq()
+            try await sql.raw("""
+                UPDATE product SET status = 'active', ended_at = NULL, superseded_by = NULL, change_seq = \(bind: seq)
+                WHERE id = \(bind: id)
+                """).run()
+        }
+        stats.changed += found.count
+        return found
+    }
+
     /// Keeps one active product per location for a kind: the latest by `issued_at` (then by id). The others become
     /// `superseded` by it. Used for METAR and TAF, where a new issue replaces the previous one.
     mutating func keepLatestActive(kind: String, sourceID: UInt16, locations: Set<String>) async throws {

@@ -27,7 +27,8 @@ struct Housekeeping: Sendable {
         }
     }
 
-    /// Moves active products past `valid_to` to `expired`; each gets a new `change_seq`. Returns how many.
+    /// Moves active products past `valid_to` to `expired`; each gets a new `change_seq`. Returns how many. A NOTAM
+    /// whose end is estimated (`EST`) is not expired: it stays in force until a NOTAMR or NOTAMC ends it.
     @discardableResult
     func expire() async throws -> Int {
         let sql = database as! any SQLDatabase
@@ -38,6 +39,7 @@ struct Housekeeping: Sendable {
             let rows = try await sql.raw("""
                 SELECT id FROM product
                 WHERE status = 'active' AND valid_to IS NOT NULL AND valid_to < \(bind: now)
+                  AND NOT EXISTS (SELECT 1 FROM notam n WHERE n.product_id = product.id AND n.is_estimated_end = 1)
                 ORDER BY id LIMIT \(unsafeRaw: String(Self.batch))
                 """).all()
             let ids = try rows.map { try $0.decode(column: "id", as: UInt64.self) }
