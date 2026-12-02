@@ -1756,7 +1756,109 @@ Accept: rows ingested, deltas `ok` every 210 s, `/test/v1/notams` answers for re
 
 ---
 
-## 17. Risks
+## 17. Phase 2 task list
+
+Written after reading the live gateway directories (2026-12-02): 63 files under `fv`, 35 under `fk`, most of them
+years old. What the files settled:
+
+- One file per bulletin header, holding only the latest bulletin. Some headers exist twice, as `fvak21.pawu..txt` and
+  `fvak21.pawu.vaa.ak1.txt` (an AWIPS copy with an extra identifier line, sometimes a different advisory). The latest
+  file per header and issuer is the one read.
+- The directory listings carry no `ETag` or `Last-Modified`; the files do. A file is fetched only when its time in the
+  listing differs from the stored one.
+- Layout varies by centre: blank lines between labels (Washington, Buenos Aires), aligned columns (Tokyo, Nadi, Miami),
+  `+6 HR`, `+6HR`, `+06HR`, `PSN+06HR`, two labels on one line (`MAX WIND: NIL FCST PSN +6HR: NIL`), continuation
+  lines with or without indentation, a preamble before `TC ADVISORY` (Miami, Honolulu), `DTG` without the slash,
+  forecast times with or without `Z`, `NR:` instead of `ADVISORY NR:` (New Delhi), centre names or indicators after
+  `TCAC:`. `FKPS20 NFFN` is a regional cyclone outlook, not an advisory.
+- Test and exercise messages are common (`STATUS: TEST`, `STATUS: EXER`, `VOLCANO: TEST 999999`).
+
+Every task ends with `swift build` clean and `swift test` green on macOS and Linux.
+
+### A. Core (no Vapor)
+
+**1. Advisory text parser.** `Parsing/AdvisoryText.swift`: WMO header (`TTAAii CCCC YYGGgg [BBB]`), the advisory line
+found within the first lines (anything else is `notAdvisory`), labels found by a tolerant pattern (spacing, several
+per line, continuation lines; after `RMK` only the closing labels), DTG, centre, subject (volcano name and number,
+or cyclone name), position, advisory number, status, VA cloud areas (observed or estimated and `+6/+12/+18 HR`, with
+levels, polygons, movement; several layers per step), TC observed and forecast positions with maximum wind, CB
+polygon or radius and top, movement, intensity change, pressure; next advisory time or "no further advisories";
+remarks. Unknown lines stay in the raw text and never reject a bulletin.
+Accept: every live fixture of both directories parses or is classified as not an advisory; tests for each layout
+variant, the coordinate forms, test/exercise flags and the final bulletin.
+
+**2. Directory listing parser.** `Parsing/GatewayListing.swift`: file name, header, issuer and time of every entry;
+latest entry per header and issuer.
+
+**3. Wire types.** `Contract/Advisory.swift`, `Contract/AdvisoriesResponse.swift`: the Advisory object of §3.4 plus
+`header`, `validTo`, `region`, `movement`, `intensityChange`, `pressureHPa`, `maxWindKt`, `track` (TC forecast
+positions), `remarks`; the answer carries `removed`, `cursor`, `fullReload` and `complete`.
+
+**4. METAR decoder.** `Decoding/MetarDecoder.swift`, `Decoding/ReportTime.swift`: starLOG's decoder (wind, gusts,
+visibility in metres and statute miles, ceiling, vertical visibility, CAVOK, weather, COR/AUTO/NIL), extended with
+temperature and dew point, QNH (`Q` and `A`), the cloud layer list, RVR and the trend kept as text.
+Accept: starLOG's cases plus Pacific and US examples (NWWW, NFFN, NZAA, YSSY, KJFK).
+
+**5. TAF decoder.** `Decoding/TafDecoder.swift`: groups (base, FM, BECMG, TEMPO, PROB, PROB TEMPO) with their periods,
+AMD/COR/CNL/NIL, and the worst ceiling and visibility over a time window.
+
+**6. Message formatting.** `Decoding/WeatherSummary.swift`: a one-line summary of a METAR (sky, weather, wind, QNH with
+its arrow) and of a TAF (validity, worst ceiling and visibility); HTML escaping is done by the Telegram module.
+
+### B. Storage
+
+**7. Migrations.** `M007_Advisory` (`advisory` per §5.5, `subject` 120 characters) and `M008_Telegram`
+(`telegram_chat`, `telegram_watch` per §5.5). The writer gains the `advisory` row.
+
+### C. Ingestion
+
+**8. Outbound retry.** A GET that fails below HTTP (for example an HTTP/2 stream closed by NOAA mid-download) is
+retried once, after a second, within the same run. HTTP status errors are not retried.
+
+**9. Advisory feed.** `Ingest/Feeds/AdvisoryFeed.swift`, feed `advisory` of source `noaa-tg`, every 5 minutes: both
+listings, the latest file per header, only files whose listing time changed and is under 48 h old; a changed file
+whose bulletin is older than 48 h or is not an advisory is counted and skipped. Upsert by wire id; an advisory
+supersedes the active ones of the same centre and subject, or of the same header, issued before it; end of validity is
+the last forecast time (at least issue + 6 h), or issue + 18 h (VAA) / 24 h (TCA) without forecast times. File
+times are stored in `feed_state.detail` in the same transaction as the products.
+Accept: stub tests for first run, unchanged listing (no fetch), supersession, 48-hour filter, test messages flagged.
+
+**10. Retention.** Advisories purged 48 h after `valid_to`; the purge horizon makes older cursors answer `410`.
+
+### D. Read API
+
+**11. `GET /v1/advisories`.** `types=vaa,tca`, `corridor` + `halfWidthNM` (polygons, positions and track within the
+half-width), `includeTest`, `cursor` (change number and a hash of the filters; changed filters give `fullReload`).
+`complete` when the feed's last run succeeded. Same auth, ETag and digest as the other endpoints. `/v1/meta` lists
+`advisories`.
+
+### E. Telegram (off when `TELEGRAM_BOT_TOKEN` is empty)
+
+**12. Client.** `Telegram/TelegramAPI.swift`: protocol `TelegramAPI` (`getMe`, `deleteWebhook`, `getUpdates`,
+`sendMessage`, `setMyCommands`) and `TelegramBotClient` over the request/response transport, Bot API 10.4 field names
+(`link_preview_options`, `allowed_updates`); errors keep `error_code`, `retry_after` and `migrate_to_chat_id`; the
+token never appears in a log line or an error.
+
+**13. Bot.** Long polling (timeout 50 s, `message` and `my_chat_member`), commands registered with `setMyCommands`:
+`/start`, `/help`, `/watch <ICAO> [metar|taf|all]`, `/unwatch <ICAO>`, `/list`, `/wx <ICAO>`. Allow-list from
+`TELEGRAM_ALLOWED_CHAT_IDS`; chats stored in `telegram_chat`, watches in `telegram_watch`; removal from a chat sets
+`blocked_at`; a group migration moves the chat id.
+
+**14. Notifier.** Reads METAR and TAF products past its `worker_state` position (starting at the current change number
+on first run); one message per chat per pass with the summary and the raw text in `<pre>`; at most one message per
+second per chat and 25 per second in total; `429` waits `retry_after`; `403` blocks the chat.
+
+**15. Operations alerts.** To `TELEGRAM_OPS_CHAT_ID`: the start of an instance (version), a feed reaching 3
+consecutive failures, and its recovery.
+
+### F. Documents and deployment
+
+**16.** OpenAPI, examples and contract (Advisory object, `/advisories`), changelog; deploy to test; advisories
+ingested per centre and answer sizes noted.
+
+---
+
+## 18. Risks
 
 | Risk | Effect | Mitigation |
 |---|---|---|
