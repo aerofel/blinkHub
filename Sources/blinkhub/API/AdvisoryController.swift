@@ -35,16 +35,7 @@ struct AdvisoryController: RouteCollection {
         func matches(_ a: Advisory) -> Bool {
             guard includeTest || !a.isTest else { return false }
             guard let corridor else { return true }
-            let width = Double(halfWidthNM)
-            func point(_ pair: [Double]) -> GeoPoint { GeoPoint(lat: pair[0], lon: pair[1]) }
-            for area in a.areas {
-                if let ring = area.polygon,
-                   corridor.intersects(polygon: GeoPolygon(ring: ring.map(point)), within: width) { return true }
-                if let radius = area.radiusNM, let p = a.position,
-                   corridor.isNear(point(p), within: width + Double(radius)) { return true }
-            }
-            let points = (a.position.map { [$0] } ?? []) + a.track.compactMap(\.position)
-            return points.contains { corridor.isNear(point($0), within: width) }
+            return SubscriptionScope.advisoryNear(a, corridor: corridor, halfWidthNM: Double(halfWidthNM))
         }
     }
 
