@@ -37,12 +37,24 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
         app.logger.error("App Attest root certificate unavailable: registration answers 'try later'")
     }
     let live = HTTPUpstream(userAgent: config.userAgent)
+    // Telegram is off when no bot token is configured (plan §9.2).
+    let telegram: (any TelegramAPI)? = config.telegram.botToken.map {
+        dependencies.telegram ?? TelegramBotClient(token: $0, transport: dependencies.transport ?? live)
+    }
+    let ops = telegram.flatMap { api in
+        config.telegram.opsChatID.map {
+            OpsAlerter(api: api, chatID: $0, instance: "\(config.version) \(config.publicBaseURL)",
+                       logger: Logger(label: "blinkhub.ops"))
+        }
+    }
     app.hub = HubServices(
         config: config,
         now: dependencies.now,
         upstream: dependencies.upstream ?? live,
         nms: NMSClient(config: config.nms, transport: dependencies.transport ?? live, now: dependencies.now),
         attestVerifier: verifier,
+        telegram: telegram,
+        ops: ops,
         sigmetCache: SigmetCache(),
         deviceLimiter: RateLimiter(limit: dependencies.deviceRequestsPerMinute, now: dependencies.now),
         addressLimiter: RateLimiter(limit: dependencies.addressRequestsPerMinute, now: dependencies.now))
@@ -55,8 +67,9 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
 
     try routes(app)
 
-    if dependencies.startIngestion, config.ingestEnabled, isServeCommand(app.environment.arguments) {
-        app.lifecycle.use(IngestLifecycle())
+    if dependencies.startIngestion, isServeCommand(app.environment.arguments) {
+        if config.ingestEnabled { app.lifecycle.use(IngestLifecycle()) }
+        if telegram != nil { app.lifecycle.use(TelegramLifecycle()) }
     }
 }
 

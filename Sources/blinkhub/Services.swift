@@ -8,8 +8,10 @@ struct Dependencies: Sendable {
     var now: @Sendable () -> Date = { Date() }
     /// Outbound HTTP; nil means the live client.
     var upstream: (any Upstream)? = nil
-    /// Request/response HTTP for the NOTAM provider; nil means the live client.
+    /// Request/response HTTP for the NOTAM provider and Telegram; nil means the live client.
     var transport: (any HTTPTransport)? = nil
+    /// The Telegram Bot API; nil means the live client (used only when `TELEGRAM_BOT_TOKEN` is set).
+    var telegram: (any TelegramAPI)? = nil
     /// The trusted App Attest roots; nil when they could not be loaded (registration then answers "try later").
     var attestRoots: [Certificate]? = AppleAppAttestRoot.certificates()
     var deviceRequestsPerMinute = 60
@@ -26,6 +28,10 @@ struct HubServices: Sendable {
     /// The NOTAM provider, when `NMS_ENABLED` and its settings are present.
     var nms: NMSClient?
     var attestVerifier: AppAttestVerifier?
+    /// The Telegram Bot API when `TELEGRAM_BOT_TOKEN` is set; nil means the module is off.
+    var telegram: (any TelegramAPI)?
+    /// Operations alerts, when Telegram is on and `TELEGRAM_OPS_CHAT_ID` is set.
+    var ops: OpsAlerter?
     var sigmetCache: SigmetCache
     var deviceLimiter: RateLimiter
     var addressLimiter: RateLimiter

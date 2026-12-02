@@ -87,7 +87,9 @@ struct FeedRunner: Sendable {
             } catch {
                 return  // cancelled
             }
+            let before = failures
             failures = await runOnce()
+            await services.ops?.feedRan(feed.name, failuresBefore: before, failuresAfter: failures)
             delay = failures == 0
                 ? feed.schedule.delayToNextSlot(from: services.now())
                 : feed.schedule.delay(afterFailures: failures)

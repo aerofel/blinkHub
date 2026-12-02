@@ -1807,8 +1807,9 @@ its arrow) and of a TAF (validity, worst ceiling and visibility); HTML escaping 
 
 ### B. Storage
 
-**7. Migrations.** `M007_Advisory` (`advisory` per §5.5, `subject` 120 characters) and `M008_Telegram`
-(`telegram_chat`, `telegram_watch` per §5.5). The writer gains the `advisory` row.
+**7. Migrations.** `M007_Advisory` (`advisory` per §5.5, `subject` 120 characters, an index on issuer and header)
+and `M008_Telegram` (`telegram_chat`, `telegram_watch` per §5.5; the watch's foreign key also cascades on update, so
+a group migration moves its watches). The writer gains the `advisory` row.
 
 ### C. Ingestion
 
@@ -1841,8 +1842,10 @@ token never appears in a log line or an error.
 
 **13. Bot.** Long polling (timeout 50 s, `message` and `my_chat_member`), commands registered with `setMyCommands`:
 `/start`, `/help`, `/watch <ICAO> [metar|taf|all]`, `/unwatch <ICAO>`, `/list`, `/wx <ICAO>`. Allow-list from
-`TELEGRAM_ALLOWED_CHAT_IDS`; chats stored in `telegram_chat`, watches in `telegram_watch`; removal from a chat sets
-`blocked_at`; a group migration moves the chat id.
+`TELEGRAM_ALLOWED_CHAT_IDS` (a chat outside it is answered with its chat id, so that the owner can add it); chats
+stored in `telegram_chat`, watches in `telegram_watch`; removal from a chat sets `blocked_at`; a group migration moves
+the chat id. The next update offset is kept in `worker_state` (`telegram-updates`), so a restart answers nothing
+twice. The webhook is deleted at start (long polling and a webhook exclude each other).
 
 **14. Notifier.** Reads METAR and TAF products past its `worker_state` position (starting at the current change number
 on first run); one message per chat per pass with the summary and the raw text in `<pre>`; at most one message per

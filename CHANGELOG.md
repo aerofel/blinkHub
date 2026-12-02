@@ -8,6 +8,10 @@
 - `GET /v1/advisories` with `types`, `corridor`/`halfWidthNM`, `includeTest`, cursor deltas (`removed`) and
   `complete`; OpenAPI, examples and contract; `/v1/meta` lists `advisories`.
 - NOAA fetches retry once on a transport error (HTTP/2 stream closed mid-download).
+- Telegram module on Bot API 10.4, off without `TELEGRAM_BOT_TOKEN`: thin client behind `TelegramAPI`, long polling,
+  `/watch`, `/unwatch`, `/list`, `/wx`, `/help`, allow-list, notifier of new METAR/TAF per watching chat (rate
+  limits, 429/403/migration handling), operations alerts (start, third consecutive feed failure, recovery);
+  migration M008 (`telegram_chat`, `telegram_watch`).
 - METAR and TAF decoders in `BlinkHubCore` (seeded from starLOG; layers, temperature, QNH, RVR, trend; TAF groups and
   worst values) and one-line summaries.
 
