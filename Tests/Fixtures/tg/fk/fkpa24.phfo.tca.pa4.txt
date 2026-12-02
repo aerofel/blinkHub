@@ -1,0 +1,39 @@
+FKPA24 PHFO 121433
+TCAPA4
+ 
+REMNANTS OF PENA ICAO ADVISORY NUMBER  24
+NWS CENTRAL PACIFIC HURRICANE CENTER HONOLULU HI   CP042026
+ISSUED BY NWS NATIONAL HURRICANE CENTER MIAMI FL
+1500 UTC THU NOV 12 2026
+ 
+TC ADVISORY
+DTG:                      20261112/1500Z
+TCAC:                     PHFO
+TC:                       PENA
+ADVISORY NR:              2026/024
+OBS PSN:                  12/1500Z N0948 W17324
+MOV:                      W 16KT
+INTST CHANGE:             NC
+C:                        1006HPA
+MAX WIND:                 030KT
+FCST PSN +3 HR:           12/1800Z N0950 W17337
+FCST MAX WIND +3 HR:      030KT
+FCST PSN +6 HR:           12/2100Z N//// W/////
+FCST MAX WIND +6 HR:      ///KT
+FCST PSN +9 HR:           13/0000Z N//// W/////
+FCST MAX WIND +9 HR:      ///KT
+FCST PSN +15 HR:          13/0600Z N//// W/////
+FCST MAX WIND +15 HR:     ///KT
+FCST PSN +21 HR:          13/1200Z N//// W/////
+FCST MAX WIND +21 HR:     ///KT
+FCST PSN +27 HR:          13/1800Z N//// W/////
+FCST MAX WIND +27 HR:     ///KT
+RMK:                      THE FORECAST POSITION INFORMATION IN
+                          THIS PRODUCT IS INTERPOLATED FROM
+                          OFFICIAL FORECAST DATA VALID AT 0000...
+                          0600...1200...AND 1800Z.
+NXT MSG:                  NO MSG EXP
+ 
+$$
+
+

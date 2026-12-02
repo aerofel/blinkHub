@@ -1,0 +1,39 @@
+FKPA23 PHFO 270231
+TCAPA3
+ 
+POST-TROPICAL CYCLONE OLANA ICAO ADVISORY NUMBER   7
+NWS CENTRAL PACIFIC HURRICANE CENTER HONOLULU HI   CP032026
+ISSUED BY NWS NATIONAL HURRICANE CENTER MIAMI FL
+0300 UTC TUE OCT 27 2026
+ 
+TC ADVISORY
+DTG:                      20261027/0300Z
+TCAC:                     PHFO
+TC:                       OLANA
+ADVISORY NR:              2026/007
+OBS PSN:                  27/0300Z N1300 W17554
+MOV:                      SSE 06KT
+INTST CHANGE:             WKN
+C:                        1007HPA
+MAX WIND:                 025KT
+FCST PSN +3 HR:           27/0600Z N1306 W17537
+FCST MAX WIND +3 HR:      025KT
+FCST PSN +6 HR:           27/0900Z N1312 W17522
+FCST MAX WIND +6 HR:      020KT
+FCST PSN +9 HR:           27/1200Z N1318 W17506
+FCST MAX WIND +9 HR:      020KT
+FCST PSN +15 HR:          27/1800Z N//// W/////
+FCST MAX WIND +15 HR:     ///KT
+FCST PSN +21 HR:          28/0000Z N//// W/////
+FCST MAX WIND +21 HR:     ///KT
+FCST PSN +27 HR:          28/0600Z N//// W/////
+FCST MAX WIND +27 HR:     ///KT
+RMK:                      THE FORECAST POSITION INFORMATION IN
+                          THIS PRODUCT IS INTERPOLATED FROM
+                          OFFICIAL FORECAST DATA VALID AT 0000...
+                          0600...1200...AND 1800Z.
+NXT MSG:                  NO MSG EXP
+ 
+$$
+
+

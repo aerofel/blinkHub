@@ -1,0 +1,38 @@
+FKPZ25 KNHC 162035
+TCAPZ5
+ 
+REMNANTS OF SIMON ICAO ADVISORY NUMBER  38
+NWS NATIONAL HURRICANE CENTER MIAMI FL       EP202026
+2100 UTC FRI OCT 16 2026
+ 
+TC ADVISORY
+DTG:                      20261016/2100Z
+TCAC:                     KNHC
+TC:                       SIMON
+ADVISORY NR:              2026/038
+OBS PSN:                  16/2100Z N2130 W11018
+MOV:                      NW 11KT
+INTST CHANGE:             WKN
+C:                        1006HPA
+MAX WIND:                 030KT
+FCST PSN +3 HR:           17/0000Z N//// W/////
+FCST MAX WIND +3 HR:      ///KT
+FCST PSN +6 HR:           17/0300Z N//// W/////
+FCST MAX WIND +6 HR:      ///KT
+FCST PSN +9 HR:           17/0600Z N//// W/////
+FCST MAX WIND +9 HR:      ///KT
+FCST PSN +15 HR:          17/1200Z N//// W/////
+FCST MAX WIND +15 HR:     ///KT
+FCST PSN +21 HR:          17/1800Z N//// W/////
+FCST MAX WIND +21 HR:     ///KT
+FCST PSN +27 HR:          18/0000Z N//// W/////
+FCST MAX WIND +27 HR:     ///KT
+RMK:                      THE FORECAST POSITION INFORMATION IN
+                          THIS PRODUCT IS INTERPOLATED FROM
+                          OFFICIAL FORECAST DATA VALID AT 0000...
+                          0600...1200...AND 1800Z.
+NXT MSG:                  NO MSG EXP
+ 
+$$
+
+
