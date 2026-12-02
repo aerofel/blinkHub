@@ -38,6 +38,7 @@ enum Migrations {
         app.migrations.add(M006_Notam())
         app.migrations.add(M007_Advisory())
         app.migrations.add(M008_Telegram())
+        app.migrations.add(M009_Subscription())
     }
 }
 
