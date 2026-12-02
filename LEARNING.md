@@ -47,3 +47,14 @@
 ## 2026-12-02 — NOTAM EST ends
 - An item C ending in `EST` is an estimate, not an expiry (ICAO practice): the NOTAM stays in force until a NOTAMR/NOTAMC ends it. Generic "expire at `valid_to`" housekeeping must skip EST NOTAMs, and ingest/serve filters must treat them as in force. The provider's own "active" set keeps such NOTAMs for years (back to 2001 on the test environment).
 - Rows already expired by the old rule are reactivated when the provider sends them again (delta or full load), so the fix repairs data without a manual step.
+
+## 2026-12-02 — Phase 2 (advisories, decoders, Telegram)
+- Gateway directories (`/data/raw/fv/`, `/fk/`) send no `ETag`/`Last-Modified` on the listing (the files do): compare the listed minute times, kept in `feed_state.detail` and written in the product transaction.
+- Most gateway files are years old; some headers exist twice (`fvak21.pawu..txt` and an AWIPS copy `….vaa.ak1.txt` with an extra id line and sometimes another advisory): take the latest file per header and issuer.
+- Not everything under `fv`/`fk` is an advisory: regional cyclone outlooks (`FKPS20 NFFN`), `PART 2` of long London bulletins, `VA EXTENDED ADVISORY`, a WINTEM under `FVXX01 SABM`. Classify by the advisory line, don't reject.
+- Advisory layouts differ per centre (blank lines, aligned columns, two labels on one line, `+6 HR`/`+6HR`/`+06HR`, `PSN+06HR`, `NR:`, DTG without slash, forecast times without `Z`, preambles before `TC ADVISORY`). A label regex anchored on "start or whitespace" + colon, with only closing labels accepted after `RMK`, handles them all.
+- VAAC "USER MESSAGE" bulletins (service notices, `PSN: S0000 W00000`) are not advisories: flag them like tests.
+- `Regex<AnyRegexOutput>` is not `Sendable`: a `static let` of it fails under Swift 6; keep the pattern text static and compile per call (cheap at this volume).
+- Telegram: `getUpdates` refuses while a webhook is set, so delete it at start; keep the update offset in the database so a restart does not answer commands twice; the request URL holds the token, so never let a transport error's description through.
+- `ON UPDATE CASCADE` on `telegram_watch`'s foreign key makes a group→supergroup migration a single `UPDATE telegram_chat SET chat_id`.
+- Live on test: 12 active VAAs (Washington 6, Darwin 4, Buenos Aires 1, Tokyo 1), no TCA; `/v1/advisories` 28 KB plain, 5 KB Brotli.
