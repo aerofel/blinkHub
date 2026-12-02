@@ -1889,3 +1889,133 @@ ingested per centre and answer sizes noted.
 | Secrets leak through the repository | credential revocation | §11 |
 | NOTAM size estimates wrong | higher satcom cost | measure in Phase 3; first load is meant for the ground |
 | Use as a primary briefing source | safety and liability | positioned as supplementary; raw text always shown; source and fetch time on every item |
+
+---
+
+## 19. Phase 4 task list
+
+Subscriptions, the event log and delta sync (contract §5–6, plan §6.6, §6.8). Written on 2026-12-03 after Phases 1, 3
+and 2. Every task ends with `swift build` clean and `swift test` green on macOS and Linux.
+
+The client's cycle, which every task serves:
+
+1. On the ground: `PUT /v1/subscriptions/{flightKey}` → `{ subscriptionID, lastSeq, snapshotRequired: true }`, then
+   `GET /v1/subscriptions/{id}/snapshot` → everything the flight needs and the `lastSeq` it reflects.
+2. In flight, every 15 min (or on a push): `GET /v1/changes?subscription={id}&after={lastSeq}&inline=1` → the events
+   since, each with its item. One call brings the whole flight up to date; nothing changed is about 60 bytes.
+3. When the remaining route changes (at most every 5 min): `PUT` again; the events that follow say what entered and
+   what left the scope, so no snapshot is needed.
+
+Design points settled here:
+
+- **The event log describes the subscription's set exactly.** Every change to what the subscription holds is an
+  event: `new` (hold the item, replacing a held copy of the same identity), `replace` (NOTAMR: drop `ref`, hold the
+  item), `cancel` (the item `ref` ended early: NOTAMC, cancelled SIGMET, superseded advisory, withdrawn NOTAM; the
+  item, when present, is the NOTAMC), `remove` (the item `ref` left the subscription's scope after a `PUT`). Expiry
+  is not an event (§6.6): items carry their validity. METAR and TAF are never dropped by an event: the client keeps the
+  latest METAR and the latest two TAFs per station. `remove` is an addition to the contract's action list.
+- **`ref` names the item the action applies to**: the NOTAM designator (with `icao` = item A), the SIGMET or advisory
+  id, the METAR/TAF station. For `replace` and `cancel` of a NOTAM it is the replaced or cancelled NOTAM, so the rule
+  "drop `icao` + `ref`" needs no look into the item.
+- **Inline items are built when `/changes` is read**, from the product the event points to (`product_id`), not stored
+  per event: no duplicate storage per subscription, and the client gets the item's latest state. Events for the same
+  identity are coalesced in an answer (only the last is sent; only the last METAR and last two TAFs per station), so a
+  two-hour gap costs one METAR per station, not eight. `seq` values may skip in a `/changes` answer; the client takes
+  `lastSeq` from the answer.
+- **One subscription writer at a time.** Every writer of subscription tables (the matcher, `PUT`, `DELETE`, the purge)
+  first locks the `subscription-matcher` row of `worker_state` (`SELECT … FOR UPDATE`), like the product writer lock of
+  §5.6. Per-subscription `seq` is then gap-free without further locking, and the matcher can never race a scope change.
+- **Pull-driven matching.** The matcher is a function "catch up from the stored product position to the current change
+  number". A background loop calls it every 15 s, and `PUT`, `/changes` and the snapshot call it first, inside their
+  own transaction. So an answer always reflects every product committed before it, and the snapshot's `lastSeq` and
+  data come from the same database snapshot (no duplicates, no gaps). On its first run the position starts at the
+  current change number (no backlog).
+- **Scope**: `airports` (METAR, TAF, NOTAMs by item A), `firs` (NOTAMs whose item A is the FIR, or whose Q-line FIR is
+  it with scope `E`/`W`, as `/notams`; SIGMETs of that FIR without a drawable area), `corridor` + `halfWidthNM`
+  (SIGMETs and advisories as `/sigmets` and `/advisories`). Without a corridor, SIGMETs come only through `firs`, and
+  advisories (a dozen worldwide) are all included.
+- **NOTAM corridor filter** (deferred from Phase 3): with a corridor, a NOTAM selected only through a FIR is kept when
+  its footprint comes within the half-width of the route: the provider's polygons when the feature has them, otherwise
+  the Q-line circle (centre and radius). A NOTAM without a footprint is kept (it cannot be placed). Aerodrome NOTAMs
+  (item A in `airports`) are never filtered. The same filter is offered on `GET /v1/notams` (`corridor`,
+  `halfWidthNM`; a changed corridor gives `fullReload`).
+- **Significance and `lastMinute`** (contract §6): NOTAM `critical` for an aerodrome or runway closure (Q-code subject
+  `FA`/`MR` with condition `LC`, or `XX` with `CLSD`/`CLOSED` in item E), otherwise `caution`; `lastMinute` when
+  `publishedAt` > `packageCreatedAt`. METAR/TAF `caution` when, with the subscription's `limits`, the new report is on
+  the other side of a limit than the previous one of the station (ceiling and visibility each; a first report counts
+  as crossing when below), otherwise `info`; TAFs use their worst ceiling and visibility. SIGMET and advisory `new`
+  are `caution`. `cancel` and `remove` are `info`, except a NOTAMC (`caution`).
+- **Snapshot**: `{ subscriptionID, lastSeq, asOf, metars, tafs, notams, sigmets, advisories, weatherCoverage,
+  notamCoverage, sigmetsComplete, advisoriesComplete, inventory }`, ordered deterministically, so the same state gives
+  the same bytes (weak ETag, `304` on a retry). It depends only on the subscription's scope and the data, which is what
+  a later immutable, pre-compressed, resumable bundle (§6.8, Phase 7) needs; Range support is not built now.
+- **Inventory**: `{ count, digest }` over the NOTAMs, SIGMETs and advisories the subscription holds at `asOf` (those
+  are the sets that only events change; METAR/TAF heal themselves with the next issue). Keys `notam|<location>|<series>
+  <number>/<yy>`, `sigmet|<id>`, `vaa|<id>`, `tca|<id>`; digest = the first 16 hex characters of the SHA-256 of the
+  sorted keys joined by `\n`. Validity is judged at `asOf` (server time), so the client's clock does not matter. Always
+  in the snapshot; in `/changes` with `inventory=1` (not on every call: it costs a full scope evaluation).
+- **Size**: answers aim at ~14 KB compressed (one TCP initial window). `/changes` returns at most 300 events per answer
+  (`more: true` asks for another call); typical 15-minute deltas are far below.
+- **Subscription row** (new table, additive migration M009; the reviewed §5.5 DDL plus): `firs` and `airports` as JSON
+  (the matcher reads all live subscriptions into memory; `subscription_location` is not needed at this scale),
+  `corridor` stored as an encoded polyline, `purged_seq` (highest purged event, for `410`), `expired_at` (the
+  `subscription.expired` event was written), `snapshot_seq` is not needed. `subscription_event` as in §5.5.
+- **Later use by operator tools** (the MCP plan): a watch list is a subscription owned by an administrator-created
+  device, and "what changed since" is `/changes` with a stored `lastSeq`; the scope matcher and the item loaders are
+  plain functions, so nothing here needs to change for them.
+
+### A. Core (no Vapor)
+
+**1. Subscription scope and matcher.** `Sources/BlinkHubCore/Subscription/SubscriptionScope.swift`: airports, FIRs,
+corridor, half-width, products; `matches(notam:polygons:)` with the corridor filter, `matches(sigmet:)`,
+`matches(advisory:)` (the `/advisories` corridor rule, moved here from the controller), `matches(station:)`.
+Accept: parameterised tests for aerodrome, FIR item A, Q-line FIR with and without `E`/`W`, corridor in and out,
+radius widening, polygon footprint, NOTAM without footprint, antimeridian route, products filter.
+
+**2. Significance.** `Subscription/Significance.swift`: NOTAM closure rule, METAR/TAF limit crossing, `lastMinute`.
+Accept: table tests for each closure form, each limit crossing direction, missing values, no limits.
+
+**3. Wire types.** `Contract/Subscription.swift`: `SubscriptionRequest` (contract §5 plus optional `firs`, corridor
+as `polyline` or `encoded`), `SubscriptionResponse`, `Event` (item typed by kind), `ChangesResponse`,
+`SnapshotResponse`, `Inventory` with its key and digest functions; event coalescing as a pure function.
+Accept: round trips; coalescing tests (same product, METAR per station, two TAFs, cancel after new).
+
+### B. Storage
+
+**4. Migration M009.** `subscription`, `subscription_event` (additive; the previous release ignores them).
+
+### C. Matching
+
+**5. Item loaders.** One loader per kind building wire items from product rows for a condition (by product ids, by
+change range, or in effect for a scope); `/weather`, `/notams`, `/sigmets`, `/advisories` keep their own SQL.
+
+**6. Matcher.** `Subscriptions/SubscriptionMatcher.swift`: under the subscription lock, reads the product changes in
+(position, current], matches them against the live subscriptions, writes events with `seq` +1 per subscription and
+the significance of each, a `subscription.expired` event once `validUntil` has passed, then stores the position.
+NOTAMs ended by a NOTAMR/NOTAMC that exists give no own event; expired products give none.
+Accept: DB tests for each kind and action, two subscriptions, the gap-free sequence, no backlog on first run,
+expiry event once.
+
+**7. Background loop and retention.** The loop runs with the ingestion (every 15 s). Purge (hourly): events older than
+48 h (raising `purged_seq`), subscriptions 6 h after `validUntil`.
+
+### D. API
+
+**8. `PUT /v1/subscriptions/{flightKey}`** and **`DELETE`**: validation (flight key 1–64 of `[A-Za-z0-9_-]`, ≤ 300
+airports and FIRs together, polyline 2–2,000 points, half-width 1–1,000 NM, `validUntil` in (now, now + 72 h], at most
+20 live subscriptions per device); idempotent; a changed scope writes `new`/`remove` events for the difference; a new
+or revived subscription answers `snapshotRequired: true`. `DELETE` answers `204`, also when absent.
+
+**9. `GET /v1/subscriptions/{id}/snapshot`**, **10. `GET /v1/changes`** (`subscription`, `after`, `inline`,
+`inventory`): `404` for another device's or an unknown subscription, `409` when `after` > `lastSeq`, `410` when
+`after` is below the purge horizon; coalescing; `more`.
+
+**11. NOTAM corridor on `/v1/notams`.** `corridor`, `halfWidthNM`; the cursor carries a key of the corridor; in a
+delta a NOTAM that changed and no longer passes the filter is in `removed`.
+
+**12. Documents.** OpenAPI paths and schemas, examples (`subscription-request.json`, `subscription.json`,
+`snapshot.json`, `changes.json`, `changes-empty.json`), contract §4–6 marked 2026-12-03, `/v1/meta` feature
+`subscriptions`, changelog.
+
+**13. Test deployment.** Deploy to test, subscribe a realistic long-haul flight (NWWW–RJAA with alternates and FIRs),
+measure snapshot and `/changes` sizes with `Accept-Encoding: gzip, deflate, br`, record them in LEARNING.md.
