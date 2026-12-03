@@ -82,3 +82,27 @@
   the corridor filter halves the NOTAMs (`/notams` 1.29 MB / 139 KB br → 707 KB / 78 KB br); empty `/changes` 56 B;
   16-minute delta (7 weather events, inline) 3.3 KB / 797 B br; inventory check 113 B; `PUT` body 401 B with an
   encoded polyline. RJJJ (336) and RJTT (178) dominate the NOTAM volume.
+
+## 2026-12-03 — Phase 5 (stream and push)
+- Vapor 4.122: a request with `Connection: Upgrade` answered without `101` leaves its connection unusable (the HTTP
+  decoder has already switched to the upgraded protocol). Apache reuses backend connections, so every second refusal
+  on `/stream` hung until the proxy timeout; loopback tests with fresh connections never showed it. Fix: a route
+  middleware sets `Connection: close` on every non-101 stream answer (Vapor still appends its own `keep-alive`;
+  Apache honours the `close`). `Request.isKeepAlive` is internal, so the app cannot close the connection itself.
+- websocket-kit: `channel` is internal; the only public way to drop a dead peer after sending a close frame is
+  `ws.pingInterval` (its timeout closes the channel). The synchronous `onText`/`onPong` must run on the event loop
+  (`NIOLoopBound` precondition trap from an `onUpgrade` Task); use the async variants or none.
+- No `permessage-deflate` in websocket-kit, and Apache tunnels the socket: frames are plain JSON. Measured through
+  Apache (NWWW–RJAA, 12 aerodromes, 5 FIRs): METAR frames 446–475 B, inline NOTAM frames 982–2,504 B (median 1.2 KB),
+  hint frames (`inline=0`) ~240 B; a 10-frame catch-up 6.95 KB plain, 1.65 KB if it were deflated. On satcom,
+  `/changes` with Brotli stays cheaper than a held socket.
+- A socket stayed open 12.6 min through Apache (`timeout=660`) with 30 s pings; live NOTAM events arrived on the
+  provider's 210 s delta slot. URLSessionWebSocketTask reports a refused upgrade as a failed task whose `response`
+  carries the HTTP status, and server close codes in `closeCode` (4001 seen on replacement).
+- Between two matcher passes a product keeps only its latest state, so tests of stream coalescing must run the
+  matcher after each write.
+- Push quiet-while-connected needs proof of delivery, not just an open socket: every ping carries the last sent
+  `seq`, and the pong echoes it (TCP order), so the dispatcher skips exactly what the client received.
+- gitleaks `generic-api-key` flags identifiers ending in `key` followed by a type (`var privateKey: P256…`), hex
+  example tokens and the RFC 6455 sample nonce: rename (`signer`), use low-entropy examples, build nonces at run time.
+- Redocly wants a 2xx on every operation; a WebSocket route has only `101`: one entry in `.redocly.lint-ignore.yaml`.
