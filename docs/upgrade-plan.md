@@ -858,7 +858,7 @@ For endpoints without a cursor: a weak validator `ETag: W/"<16 hex chars of the 
 - **Per payload**: `Blinkhub-Digest: sha-256=:<base64>:` over the **uncompressed** body (RFC 9530 syntax; a custom field name because the standard `Repr-Digest` covers the compressed bytes, which `URLSession` never exposes). The client discards a response whose digest does not match.
 - **State check**: optional `inventory: { count, digest }` in snapshot and `/changes` answers, a hash over the sorted list of what the subscription should hold; a mismatch makes the client fetch a snapshot.
 - **Retry**: all reads are `GET`; the client advances `lastSeq` only after a complete, verified response; `PUT`/`DELETE` on subscriptions are idempotent; device registration is idempotent by construction (§7). Client timeouts 30 s, retries at 2, 5, 15, 30, 60 s.
-- **Resume** (later phase): the first snapshot is also kept for an hour as an immutable, already-compressed bundle at `/v1/bundles/{sha256}` with `Accept-Ranges` and a strong ETag, named in `Content-Location`; `URLSession` download tasks resume it by themselves.
+- **Resume** (built in Phase 7, §21 A): `POST /v1/subscriptions/{id}/bundle` keeps the snapshot of the minute for an hour as an immutable bundle compressed with Brotli 11 at `/v1/bundles/{bundleID}` (a random id; the strong ETag is the SHA-256 of the bytes), with `Accept-Ranges`; `URLSession` download tasks resume it by themselves.
 
 ### 6.9 Request scopes
 
@@ -1511,7 +1511,7 @@ would affect every site on the server.
 
 **Phase 6 — Production.** Provider production access; production instance and certificate; backups; data-source notices in starLOG; first push to GitHub with CI. **Done on the server (2026-12-03)**: backups by the server's nightly dump, CI (Linux tests with MariaDB, Redocly lint, gitleaks), and the notices: `GET /v1/meta` carries `notices` (texts of §12.5 by id, with a `version`) and `feeds` (each feed's last successful check from `feed_state.last_ok_at`, to the minute); `/weather`, `/sigmets`, `/notams`, `/advisories` and the snapshot name their notices by id; the snapshot and `/changes` carry the feed times of the subscription's products. Pull answers carry no times, because a time that moves every minute would defeat their `ETag`. **Still open: starLOG must display the notices and the data age** (contract §3.1).
 
-**Phase 7 — Later.** Resumable bundles; IWXXM advisories; G-AIRMET and PIREP; FIR boundaries; SIGMET cross-check against the gateway; Vapor 5 when stable.
+**Phase 7 — Later.** Resumable bundles; IWXXM advisories; G-AIRMET and PIREP; FIR boundaries; SIGMET cross-check against the gateway; Vapor 5 when stable. Scoped and ordered in §21 (2026-12-03): bundles built and on the test instance; SIGMET gap filler next; PIREP/AIREP, G-AIRMET, IWXXM and Vapor 5 skipped with measured reasons; FIR boundaries deferred.
 
 ---
 
@@ -2204,3 +2204,97 @@ features `stream` and `push`, changelog, README, the systemd drop-in for keys in
 
 **14. Test deployment.** Deploy to test; over `wss://hub.blink.aero/test/v1/stream` with an administrator-issued
 device: catch-up, live event, reconnect and resume, frame sizes. APNs stays off until a key is installed.
+
+## 21. Phase 7 task list
+
+The candidates of §14 ("Later"), ordered by their value to a crew on a satellite link and scoped on measurements
+made on 2026-12-03 (test instance, NWWW–RJAA subscription of §19, one-off requests to the NOAA servers with the
+project's user agent). Every task built ends with `swift build` clean, `swift test` green on macOS and Linux (CI),
+a test deployment and measured numbers in LEARNING.md.
+
+| # | Candidate | Measured | Decision |
+|---|---|---|---|
+| 1 | Resumable snapshot bundles | Snapshot 724 KB plain: Brotli 5 (Apache) 80.3 KB, Brotli 9 78.7 KB, **Brotli 11 66.2 KB (−18 %)**, gzip 9 91.9 KB; Brotli 11 takes ~0.7 s of CPU per snapshot on the Mac | **Build.** The first load is the largest transfer of a flight and the one most often cut by a dropped link; resuming instead of restarting saves more than the 14 KB. |
+| 2 | SIGMET cross-check against the gateway (`/data/raw/ws`, `wv`, `wc`) | 78 bulletins changed in 8 h; 40 SIGMETs in force: 37 from FIRs that the AWC feed also has, **3 (8 %) from FIRs absent from it** (Beirut, Mexico, Ho Chi Minh; in force for 2–3 h). Five more were issued ahead of their validity and are not a gap. The gateway keeps only the latest bulletin per header, so it complements the AWC feed and cannot replace it. No Pacific FIR was missing in the sample. | **Build, as a gap filler** (task 7–9), after the bundles: a missing SIGMET is a safety gap, and the parser reuses the advisory coordinate code. |
+| 3 | PIREP/AIREP (`aircraftreports.cache.csv.gz`, 71 KB) | 1,227 reports over 1.5 h: 1,005 routine North Atlantic AIREPs (position, wind, temperature), 149 PIREPs over the contiguous US, 18 Alaska, **27 in the Pacific/Asia/Australia, none with turbulence or icing** | **Skip.** Outside the US the file is routine position reports, not hazard reports. Revisit if the AWC adds other regions. |
+| 4 | G-AIRMET | US domestic product only (contiguous US) | **Skip.** No value for the Pacific operation; a further XML parser and per-forecast-hour geometry for it. |
+| 5 | IWXXM advisories (`/data/raw/lu`, `lk`) | Issuers present: VAA from Montréal, Washington, Anchorage, Buenos Aires; TCA from Miami, Washington (WPC), Honolulu. **No Darwin, Tokyo, Wellington or Nadi**, and no TCA in the last 24 h | **Skip.** The Pacific centres send text only, and the text parser already gives their polygons; IWXXM would add structure for the Americas only. |
+| 6 | FIR boundaries | The only good file is licence-restricted | **Defer, nothing built.** The app sends the FIRs of its route, which is all the server needs today; boundaries would only draw "ENTIRE FIR" SIGMETs and derive FIRs from a route. If wanted later: an operator-provided path (`FIR_BOUNDARIES_FILE`, off by default), loaded at start, never committed, never served to clients, used only for server-side tests. |
+| 7 | Vapor 5 | GitHub releases: `5.0.0-beta.5` (2026-12-01); latest stable 4.122.4 | **Skip.** Still beta. Stay on Vapor 4.122.x. |
+
+### A. Resumable bundles (contract §4, plan §6.8)
+
+Design points:
+
+- **Flow, two requests.** `POST /v1/subscriptions/{id}/bundle` builds (or reuses) the bundle of the current snapshot
+  and answers a small JSON `{ bundleID, path, size, plainSize, digest, lastSeq, asOf, expiresAt }`; the app then
+  downloads `GET /v1/bundles/{bundleID}` with a `URLSessionDownloadTask`, which resumes by itself after a drop
+  (`Range`, `If-Range`). The snapshot endpoint is unchanged; a bundle is optional.
+- **Body**: the snapshot JSON, byte for byte the same answer as `GET …/snapshot` in that minute, compressed with
+  Brotli at quality 11 (window 22). **`Content-Type: application/octet-stream`, no `Content-Encoding`**, so the range
+  arithmetic is on the bytes URLSession stores and nothing in between decodes them; Apache passes `/v1/bundles/`
+  untouched (`deploy/apache-hub.conf`). The app decodes with the Compression framework (`COMPRESSION_BROTLI`, iOS 15
+  and later) and checks `digest` (SHA-256 of the decoded JSON, also in `Blinkhub-Digest`).
+- **Validators**: strong `ETag: "<SHA-256 hex of the compressed bytes>"`, `Accept-Ranges: bytes`,
+  `Cache-Control: private, max-age=<seconds left>, immutable`; `206` with `Content-Range` for one range (`a-b`, `a-`,
+  `-n`), `416` when unsatisfiable, the whole body for several ranges or a stale `If-Range`, `304` for a matching
+  `If-None-Match`. HEAD answers the headers.
+- **Lifetime**: 1 h from creation (enough to finish a resume on the ground or after take-off; short because the data
+  ages). Expired: `410` `bundle_expired` (load a new one). Bundles are deleted with their subscription and by the
+  hourly housekeeping after expiry.
+- **Ownership**: a bundle belongs to the device that built it (another device's id answers `404`). The id is random
+  (32 hex characters), not the content hash: two devices can produce identical bytes.
+- **Storage**: table `bundle` (migration `M012_Bundle`), body as `MEDIUMBLOB`, so a resume survives a restart or a
+  deploy. A repeated `POST` within the same minute for the same subscription reuses the row (same JSON digest), so a
+  retry costs no recompression.
+- **Cost**: Brotli 11 runs on the thread pool, one bundle at a time per process; ~1 s of CPU per first load.
+- **Build**: the system `libbrotlienc` through a module map (`CBrotli`, like `CZlib`); `libbrotli-dev` on Linux
+  (installed on rbx; added to the CI job), Homebrew `brotli` on macOS.
+
+**1. Encoder.** `Sources/CBrotli`, `BlinkHubCore`-free wrapper `Brotli.compress(_:quality:window:)`.
+Accept: round trip through the `brotli` decoder in tests (Linux and macOS); quality 11 smaller than quality 5 on the
+snapshot example.
+
+**2. Ranges.** Pure parser of `Range` / `If-Range` (single range, suffix, open end, invalid, unsatisfiable,
+several ranges).
+Accept: table tests.
+
+**3. Migration M012 and store.** `bundle (id, device_id, subscription_id, plain_sha256, last_seq, as_of, plain_size,
+body, created_at, expires_at)`, foreign key to `subscription` with `ON DELETE CASCADE`; purge in housekeeping.
+
+**4. Endpoints.** `POST /v1/subscriptions/{id}/bundle`, `GET`/`HEAD /v1/bundles/{bundleID}`.
+Accept: DB tests: the decoded bundle equals the snapshot of the same minute; reuse within the minute; `206` resume
+reassembles the body; `If-Range` with another tag gives `200`; `416`; another device `404`; expired `410`; deleted
+subscription deletes its bundles.
+
+**5. Documents.** Contract §4 and OpenAPI (`/subscriptions/{id}/bundle`, `/bundles/{bundleID}`), examples, `/meta`
+feature `bundles`, changelog.
+
+**6. Test deployment.** Through Apache: bundle size against the snapshot with Brotli 5, a download cut half-way and
+resumed with `Range`, build time on rbx.
+
+**Done 2026-12-03** (tasks 1–6, on the test instance). Measured through Apache on the NWWW–RJAA subscription:
+snapshot 723,680 B plain, 80,926 B with Apache's Brotli 5, **bundle 66,187 B (−18.2 %)**; `POST …/bundle` 3.1 s the
+first time (1.7 s of it is the snapshot itself, ~1.3 s Brotli 11 on rbx), 1.7 s when reused; a download cut at
+30,000 B and resumed with `Range: bytes=30000-` and `If-Range` reassembled byte-identical; the decoded bundle was
+byte-identical to `GET …/snapshot` of the same minute and matched `digest`; `Range` beyond the end `416`.
+
+### B. SIGMET gap filler from the gateway (plan §3.2)
+
+Design points:
+
+- **Feed `sigmet-tg`** (source `noaa-tg`, every 5 min): the `ws`, `wv` (volcanic ash SIGMET) and `wc` (tropical
+  cyclone SIGMET) listings, files whose listed time changed (kept in `feed_state.detail`, as the advisory feed), at
+  most 48 h old.
+- **Parse** the bulletin (`<FIR> SIGMET <id> VALID ddhhmm/ddhhmm <MWO>-`, FIR name line, phenomenon, `OBS`/`FCST`,
+  `WI` polygon with the advisory coordinate parser, `FL…`/`TOP FL…`/`SFC/FL…`, `MOV`/`STNR`, `CNL SIGMET`); anything
+  unparsed is served as `undrawn` text with the raw bulletin. US domestic convective SIGMETs (`WST`) are skipped.
+- **Only gaps are stored.** A gateway SIGMET is written only when the AWC feed holds no SIGMET of the same FIR,
+  series and start of validity; when the AWC feed later has it, the gateway copy ends (`superseded`). Same wire id
+  scheme as the AWC feed, so the client sees one identity. `source.provider` is `noaa-tg`, and `/sigmets` and
+  subscriptions name the `noaa-tg` notice too.
+
+**7. Parser** (`BlinkHubCore/Parsing/SigmetText.swift`), on recorded and scrubbed gateway bulletins.
+**8. Feed and gap rule**, DB tests with AWC and gateway fixtures (gap stored, duplicate skipped, superseded when the
+AWC feed catches up, `CNL`).
+**9. Documents and test deployment**: contract note on `noaa-tg` SIGMETs, measured gaps per day.

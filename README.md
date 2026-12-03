@@ -110,6 +110,7 @@ On the server, run them against one instance with its environment: `deploy/cli.s
 | `GET /v1/advisories[?types=vaa,tca&corridor=…&cursor=…]` | bearer | volcanic ash and tropical cyclone advisories in effect, or the changes since a cursor |
 | `PUT`, `DELETE /v1/subscriptions/{flightKey}` | bearer | a flight's watch list (airports, FIRs, corridor) |
 | `GET /v1/subscriptions/{id}/snapshot` | bearer | everything a subscription holds, and its `lastSeq` |
+| `POST /v1/subscriptions/{id}/bundle`, `GET /v1/bundles/{bundleID}` | bearer | the snapshot as a Brotli-11 bundle, resumable download, kept 1 h |
 | `GET /v1/changes?subscription=…&after=…[&inline=1]` | bearer | the subscription's events since a sequence number |
 | `GET /v1/stream?subscription=…&after=…` (WebSocket) | bearer | the same events, live, with resume |
 | `PUT /v1/devices/{deviceID}` | bearer | the device's APNs token and environment |

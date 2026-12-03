@@ -136,7 +136,21 @@ The app must show where data comes from and the conditions of each source. The t
 | `GET /changes` | `subscription=<id>&after=<seq>`, `inline=1`, `inventory=1` optional | `{ events: [Event], lastSeq: Int, more: Bool, asOf?, inventory? }`, oldest first. `410` (`sequence_expired`) means the sequence is too old and `409` (`sequence_ahead`) that it is beyond the last event: load the snapshot. Details in §6 (2026-12-03). |
 | `GET /subscriptions/{id}/snapshot` | | `{ subscriptionID, lastSeq, asOf, validUntil, metars, tafs, notams, sigmets, advisories, weatherCoverage, notamCoverage, sigmetsComplete, advisoriesComplete, inventory }`: everything the subscription holds and the `lastSeq` it reflects, read together (added 2026-12-03). It replaces the three pulls as the first load. Evaluated at the start of the current minute (`asOf`): a retry within the minute with `If-None-Match` gets `304`. |
 
+| `POST /subscriptions/{id}/bundle`, then `GET /bundles/{bundleID}` | | The snapshot as an immutable, Brotli-11 bundle with resumable download (added 2026-12-03, Phase 7; details below). |
 `Coverage` is one of `"complete" | "partial" | "failed" | "none"`.
+
+Snapshot bundles (as built 2026-12-03, Phase 7). For the first load on a slow or unstable link:
+- `POST /v1/subscriptions/{id}/bundle` → `{ bundleID, path: "bundles/<bundleID>", size, plainSize, digest, lastSeq,
+  asOf, expiresAt }`. It compresses the snapshot of the current minute once with Brotli at quality 11 (measured on
+  NWWW–RJAA: 66 KB, against 81 KB for `GET …/snapshot` with the proxy's Brotli and 724 KB plain). A repeat within the
+  minute returns the same bundle.
+- `GET /v1/bundles/{bundleID}` with a `URLSessionDownloadTask`: `application/octet-stream`, **no**
+  `Content-Encoding`. Decompress with the Compression framework (`COMPRESSION_BROTLI`, iOS 15+), check `digest`
+  (SHA-256 of the JSON, also in `Blinkhub-Digest`), then use it exactly like the snapshot answer (`lastSeq`, then
+  `/changes`). Strong `ETag`, `Accept-Ranges: bytes`, one range per request (`206`), `If-Range`: the download task's
+  resume data does all of this by itself.
+- Kept 1 h; after that `410` `bundle_expired` (request a new bundle or load the snapshot). Only the device that built
+  it can read it (`404` otherwise). The plain snapshot endpoint stays and needs no change on the client.
 
 ## 5. Devices and subscriptions
 

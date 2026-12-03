@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 7 (resumable snapshot bundles)
+
+- `POST /v1/subscriptions/{id}/bundle` → `{ bundleID, path, size, plainSize, digest, lastSeq, asOf, expiresAt }`:
+  the snapshot of the minute compressed once with Brotli 11 (−18 % against the proxy's Brotli 5), stored in
+  `bundle` (migration `M012_Bundle`), reused within the minute, deleted with its subscription, kept 1 h.
+- `GET /v1/bundles/{bundleID}`: `application/octet-stream` without `Content-Encoding`, strong `ETag`, single-range
+  `206`, `If-Range`, `If-None-Match`, `410 bundle_expired`, `416`. `/v1/meta` feature `bundles`.
+- Builds against the system Brotli (`libbrotli-dev` on Linux, Homebrew `brotli` on macOS); CI installs it.
+
 ## Unreleased — Phase 6 (data-source notices)
 
 - `GET /v1/meta` gains `notices` (`version`, items `supplementary`, `noaa`, `noaa-tg`, `faa-nms` with title and text,

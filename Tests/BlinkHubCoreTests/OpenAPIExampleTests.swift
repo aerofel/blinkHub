@@ -28,6 +28,7 @@ struct OpenAPIExampleTests {
         case "device-request.json": return d(DeviceUpdateRequest.self)
         case "device.json": return d(DeviceResponse.self)
         case "push-test.json": return d(PushTestResponse.self)
+        case "bundle.json": return d(BundleResponse.self)
         default: return file.hasPrefix("error-") ? d(ErrorBody.self) : nil
         }
     }

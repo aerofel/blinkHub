@@ -439,6 +439,103 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /subscriptions/{id}/bundle:
+    post:
+      tags: [Subscriptions]
+      operationId: createSnapshotBundle
+      summary: The current snapshot as an immutable, Brotli-compressed, resumable bundle
+      description: |
+        Builds the bundle of the snapshot of the current minute (the same JSON as `GET /subscriptions/{id}/snapshot`
+        in that minute, compressed once with Brotli at quality 11, about 18 % smaller than the proxy's on-the-fly
+        Brotli), or returns the one already built in this minute. Download it from `path` with a download task, which
+        resumes after a dropped connection. It is kept 1 h (`expiresAt`).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Where the bundle is and how to check it.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BundleResponse" }
+              examples:
+                bundle: { externalValue: examples/bundle.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /bundles/{bundleID}:
+    get:
+      tags: [Subscriptions]
+      operationId: getSnapshotBundle
+      summary: Download a snapshot bundle, resumably
+      description: |
+        The bytes are the snapshot JSON compressed with Brotli, sent as `application/octet-stream` **without**
+        `Content-Encoding`: the client decompresses them itself (Compression framework, `COMPRESSION_BROTLI`, iOS 15
+        and later) and checks `Blinkhub-Digest` (SHA-256 of the decompressed JSON). The bundle never changes: strong
+        `ETag`, `Accept-Ranges: bytes`. One range per request (`bytes=a-b`, `bytes=a-`, `bytes=-n`) answers `206`;
+        several ranges, or an `If-Range` that is not the current `ETag`, get the whole body. Only the device that
+        built the bundle can read it. `HEAD` answers the headers.
+      parameters:
+        - name: bundleID
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{32}$" }
+        - name: Range
+          in: header
+          schema: { type: string, example: "bytes=30000-" }
+        - name: If-Range
+          in: header
+          schema: { type: string }
+      responses:
+        "200":
+          description: The whole bundle.
+          headers:
+            ETag: { $ref: "#/components/headers/StrongETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/BundleDigest" }
+            Accept-Ranges: { schema: { type: string, const: bytes } }
+            Cache-Control: { description: "`private, max-age=<seconds left>, immutable`", schema: { type: string } }
+          content:
+            application/octet-stream:
+              schema: { type: string, contentMediaType: application/octet-stream }
+        "206":
+          description: The requested range.
+          headers:
+            ETag: { $ref: "#/components/headers/StrongETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/BundleDigest" }
+            Content-Range: { description: "`bytes <first>-<last>/<size>`", schema: { type: string } }
+          content:
+            application/octet-stream:
+              schema: { type: string, contentMediaType: application/octet-stream }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: No such bundle for this device.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                notFound: { externalValue: examples/error-bundle-not-found.json }
+        "410":
+          description: The bundle has expired (`bundle_expired`); request a new one or load the snapshot.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                expired: { externalValue: examples/error-bundle-expired.json }
+        "416":
+          description: The range starts beyond the end; `Content-Range` is `bytes */<size>`.
+          headers:
+            Content-Range: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                range: { externalValue: examples/error-range-not-satisfiable.json }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
   /changes:
     get:
       tags: [Subscriptions]
@@ -679,6 +776,12 @@ components:
       schema: { type: string }
     Digest:
       description: "`sha-256=:<base64>:` over the uncompressed body."
+      schema: { type: string }
+    StrongETag:
+      description: Strong validator of a bundle, `"<SHA-256 hex of the bytes>"`; use it in `If-Range`.
+      schema: { type: string }
+    BundleDigest:
+      description: "`sha-256=:<base64>:` over the decompressed snapshot JSON (the bundle's `digest`)."
       schema: { type: string }
     RetryAfter:
       description: Seconds to wait.
@@ -1089,6 +1192,19 @@ components:
         inventory: { $ref: "#/components/schemas/Inventory" }
         notices: { $ref: "#/components/schemas/NoticeIDs" }
         feeds: { $ref: "#/components/schemas/FeedTimes" }
+    BundleResponse:
+      type: object
+      required: [schemaVersion, bundleID, path, size, plainSize, digest, lastSeq, asOf, expiresAt]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        bundleID: { type: string, pattern: "^[0-9a-f]{32}$" }
+        path: { type: string, description: "Relative to the API base: `bundles/<bundleID>`." }
+        size: { type: integer, description: Bytes to download. }
+        plainSize: { type: integer, description: Bytes of the snapshot JSON after decompression. }
+        digest: { type: string, description: "`sha-256=:<base64>:` of the snapshot JSON." }
+        lastSeq: { type: integer, description: The snapshot's `lastSeq`. }
+        asOf: { $ref: "#/components/schemas/Time" }
+        expiresAt: { $ref: "#/components/schemas/Time" }
     DeviceUpdateRequest:
       type: object
       properties:
