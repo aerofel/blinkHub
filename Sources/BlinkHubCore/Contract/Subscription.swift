@@ -96,9 +96,13 @@ public struct Event: Codable, Sendable, Equatable {
     public var significance: Significance
     public var lastMinute: Bool
     public var item: EventItem?
+    /// Stream frames only (plan §20): the `seq` of the previous frame on this socket, or the `after` of the
+    /// connection for the first. Coalescing skips sequence numbers, so on the stream a gap is `prevSeq > lastSeq`.
+    public var prevSeq: UInt64?
 
     public init(seq: UInt64, eventID: String, kind: String, icao: String?, ref: String?, action: String,
-                issuedAt: Date?, sentAt: Date, significance: Significance, lastMinute: Bool, item: EventItem? = nil) {
+                issuedAt: Date?, sentAt: Date, significance: Significance, lastMinute: Bool, item: EventItem? = nil,
+                prevSeq: UInt64? = nil) {
         self.seq = seq
         self.eventID = eventID
         self.kind = kind
@@ -110,10 +114,11 @@ public struct Event: Codable, Sendable, Equatable {
         self.significance = significance
         self.lastMinute = lastMinute
         self.item = item
+        self.prevSeq = prevSeq
     }
 
     enum CodingKeys: String, CodingKey {
-        case seq, eventID, kind, icao, ref, action, issuedAt, sentAt, significance, lastMinute, item
+        case seq, eventID, kind, icao, ref, action, issuedAt, sentAt, significance, lastMinute, item, prevSeq
     }
 
     public init(from decoder: any Decoder) throws {
@@ -128,6 +133,7 @@ public struct Event: Codable, Sendable, Equatable {
         sentAt = try c.decode(Date.self, forKey: .sentAt)
         significance = try c.decode(Significance.self, forKey: .significance)
         lastMinute = try c.decodeIfPresent(Bool.self, forKey: .lastMinute) ?? false
+        prevSeq = try c.decodeIfPresent(UInt64.self, forKey: .prevSeq)
         guard c.contains(.item), try !c.decodeNil(forKey: .item) else {
             item = nil
             return
@@ -155,6 +161,7 @@ public struct Event: Codable, Sendable, Equatable {
         try c.encode(significance, forKey: .significance)
         try c.encode(lastMinute, forKey: .lastMinute)
         try c.encodeIfPresent(item, forKey: .item)
+        try c.encodeIfPresent(prevSeq, forKey: .prevSeq)
     }
 }
 
