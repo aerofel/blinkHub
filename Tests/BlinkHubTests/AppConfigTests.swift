@@ -22,7 +22,17 @@ struct AppConfigTests {
         #expect(config.logLevel == .info)
         #expect(config.version == "dev")
         #expect(!config.nms.enabled)
+        #expect(!config.apns.enabled && config.apns.credentialsDirectory == nil)
         #expect(!config.description.contains(Self.password))
+    }
+
+    @Test func `APNs is switched on explicitly and finds keys in the systemd credentials directory`() throws {
+        var env = Self.complete
+        env["APNS_ENABLED"] = "true"
+        env["CREDENTIALS_DIRECTORY"] = "/run/credentials/blinkhub@test.service"
+        let config = try AppConfig.load(from: env)
+        #expect(config.apns.enabled)
+        #expect(config.apns.credentialsDirectory == "/run/credentials/blinkhub@test.service")
     }
 
     @Test(arguments: ["DATABASE_HOST", "DATABASE_PORT", "DATABASE_NAME", "DATABASE_USERNAME", "DATABASE_PASSWORD",
@@ -38,7 +48,8 @@ struct AppConfigTests {
     @Test(arguments: [("DATABASE_PORT", "abc"), ("DATABASE_PORT", "70000"), ("BLINKHUB_PORT", "0"),
                       ("BLINKHUB_PUBLIC_BASE_URL", "not a url"), ("LOG_LEVEL", "loud"), ("INGEST_ENABLED", "maybe"),
                       ("ATTEST_ALLOW_DEVELOPMENT", "2"), ("AWC_BASE_URL", "ftp://x"),
-                      ("TELEGRAM_ALLOWED_CHAT_IDS", "1,two"), ("TELEGRAM_OPS_CHAT_ID", "x")])
+                      ("TELEGRAM_ALLOWED_CHAT_IDS", "1,two"), ("TELEGRAM_OPS_CHAT_ID", "x"),
+                      ("APNS_ENABLED", "perhaps")])
     func `A malformed variable is named, never its value`(_ name: String, _ value: String) {
         var env = Self.complete
         env[name] = value

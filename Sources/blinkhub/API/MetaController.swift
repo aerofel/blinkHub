@@ -16,7 +16,8 @@ struct MetaController: RouteCollection {
         let apps = (try? await AppModel.query(on: req.db).filter(\.$enabled == true).sort(\.$bundleID).all()) ?? []
         return MetaResponse(
             version: s.config.version,
-            features: ["etag", "digest", "corridor", "advisories", "subscriptions"] + (s.nms != nil ? ["notams"] : []),
+            features: ["etag", "digest", "corridor", "advisories", "subscriptions", "stream"]
+                + (s.nms != nil ? ["notams"] : []) + (s.push != nil ? ["push"] : []),
             limits: .init(maxIDs: Self.maxIDs, requestsPerMinute: s.deviceLimiter.limit),
             apps: apps.map(\.bundleID))
     }

@@ -104,6 +104,9 @@ enum DeviceRevocation {
             }
             device.revokedAt = now
             device.updatedAt = now
+            device.apnsToken = nil  // no pushes to a revoked install
+            device.apnsEnvironment = nil
+            device.apnsTokenAt = nil
             try await device.save(on: tx)
             try await DeviceTokenModel.query(on: tx).filter(\.$deviceID == id).filter(\.$revokedAt == nil)
                 .set(\.$revokedAt, to: now).update()

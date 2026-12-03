@@ -15,4 +15,5 @@ func routes(_ app: Application) throws {
     try authenticated.register(collection: AdvisoryController())
     try authenticated.register(collection: SubscriptionController())
     try authenticated.register(collection: StreamController())
+    try authenticated.register(collection: DeviceController())
 }

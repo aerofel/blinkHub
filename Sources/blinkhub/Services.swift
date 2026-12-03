@@ -18,6 +18,10 @@ struct Dependencies: Sendable {
     var addressRequestsPerMinute = 30
     /// Stream timing and limits (plan §20).
     var stream = StreamSettings()
+    /// The APNs HTTP/2 transport; nil means the live client (used only when `APNS_ENABLED`).
+    var apnsTransport: (any HTTPTransport)? = nil
+    /// Reads an APNs key file by credential name; nil means `$CREDENTIALS_DIRECTORY/<name>`.
+    var apnsCredential: (@Sendable (String) -> String?)? = nil
     /// Starts the feeds when the command is `serve` and `INGEST_ENABLED` is true.
     var startIngestion = true
 }
@@ -39,6 +43,10 @@ struct HubServices: Sendable {
     var addressLimiter: RateLimiter
     /// The open stream sockets; poked after every commit of the subscription lock.
     var streams: StreamHub
+    /// APNs, when `APNS_ENABLED`; nil means push is off.
+    var push: PushService?
+    /// One push test per device and minute.
+    var pushTestLimiter: RateLimiter
 }
 
 extension Application {

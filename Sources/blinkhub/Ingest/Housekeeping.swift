@@ -54,7 +54,7 @@ struct Housekeeping: Sendable {
 
     struct PurgeCounts: Sendable, Equatable {
         var metar = 0, taf = 0, sigmet = 0, notam = 0, advisory = 0, challenges = 0, tokens = 0, runs = 0
-        var subscriptions = 0, events = 0
+        var subscriptions = 0, events = 0, pushTokens = 0
     }
 
     /// Deletes rows past retention, in batches. The latest and previous TAF of a station are always kept.
@@ -90,6 +90,7 @@ struct Housekeeping: Sendable {
             SELECT id FROM ingestion_run WHERE started_at < \(bind: now - 90 * 24 * h)
             """)
         (counts.subscriptions, counts.events) = try await purgeSubscriptions(now: now)
+        counts.pushTokens = try await clearInvalidPushTokens(sql, before: now - 30 * 24 * h)
         return counts
     }
 
@@ -116,6 +117,19 @@ struct Housekeeping: Sendable {
             try await sql.raw("DELETE FROM subscription_event WHERE created_at < \(bind: cutoff)").run()
             return (gone, old)
         }
+    }
+
+    /// APNs tokens marked invalid more than 30 days ago are cleared (plan §20); the mark stays for diagnosis.
+    private func clearInvalidPushTokens(_ sql: any SQLDatabase, before: Date) async throws -> Int {
+        let n = try await sql.raw("""
+            SELECT COUNT(*) AS n FROM device WHERE apns_token IS NOT NULL AND apns_invalid_at < \(bind: before)
+            """).all().first?.decode(column: "n", as: Int.self) ?? 0
+        guard n > 0 else { return 0 }
+        try await sql.raw("""
+            UPDATE device SET apns_token = NULL, apns_environment = NULL, apns_token_at = NULL
+            WHERE apns_token IS NOT NULL AND apns_invalid_at < \(bind: before)
+            """).run()
+        return n
     }
 
     /// Name of the `worker_state` row holding the highest change number of a purged NOTAM: a NOTAM cursor below it

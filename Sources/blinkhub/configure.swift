@@ -47,6 +47,18 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
                        logger: Logger(label: "blinkhub.ops"))
         }
     }
+    // APNs is off unless switched on (plan §20); keys load from the credentials directory on first use.
+    let push: PushService? = config.apns.enabled ? PushService(
+        database: app.db,
+        client: APNsClient(transport: dependencies.apnsTransport ?? HTTPUpstream(userAgent: config.userAgent),
+                           tokens: APNsTokens(), now: dependencies.now),
+        keys: APNsKeyStore(database: app.db,
+                           credential: dependencies.apnsCredential
+                               ?? APNsKeyStore.reader(directory: config.apns.credentialsDirectory),
+                           logger: Logger(label: "blinkhub.push")),
+        now: dependencies.now, logger: Logger(label: "blinkhub.push")) : nil
+    let streams = StreamHub(database: app.db, settings: dependencies.stream)
+    if let push { await streams.setRunner(PushDispatcher(service: push, ackGrace: dependencies.stream.ackGrace)) }
     app.hub = HubServices(
         config: config,
         now: dependencies.now,
@@ -58,7 +70,9 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
         sigmetCache: SigmetCache(),
         deviceLimiter: RateLimiter(limit: dependencies.deviceRequestsPerMinute, now: dependencies.now),
         addressLimiter: RateLimiter(limit: dependencies.addressRequestsPerMinute, now: dependencies.now),
-        streams: StreamHub(database: app.db, settings: dependencies.stream))
+        streams: streams,
+        push: push,
+        pushTestLimiter: RateLimiter(limit: 1, now: dependencies.now))
     app.lifecycle.use(StreamLifecycle())
 
     Migrations.register(on: app)
@@ -66,6 +80,7 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
     app.asyncCommands.use(DeviceCommand(), as: "device")
     app.asyncCommands.use(WatchCommand(), as: "watch")
     app.asyncCommands.use(NotamCommand(), as: "notam")
+    app.asyncCommands.use(APNsCommand(), as: "apns")
 
     try routes(app)
 

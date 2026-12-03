@@ -21,6 +21,13 @@ struct AppConfig: Sendable, CustomStringConvertible {
         var classifications: [String]
     }
 
+    /// APNs (plan §20). Off unless `APNS_ENABLED=true`. Keys are rows of `apns_key`; their `.p8` files are read from
+    /// `CREDENTIALS_DIRECTORY`, which systemd sets for `LoadCredential=`. No key material is ever in the environment.
+    struct APNs: Sendable {
+        var enabled: Bool
+        var credentialsDirectory: String?
+    }
+
     struct Telegram: Sendable {
         var botToken: String?
         var allowedChatIDs: [Int64]
@@ -38,6 +45,7 @@ struct AppConfig: Sendable, CustomStringConvertible {
     var attestAllowDevelopment: Bool
     var nms: NMS
     var telegram: Telegram
+    var apns: APNs
     /// `BLINKHUB_VERSION` from the release's `version.env`, or `dev`.
     var version: String
 
@@ -162,6 +170,8 @@ struct AppConfig: Sendable, CustomStringConvertible {
                 botToken: optional("TELEGRAM_BOT_TOKEN"),
                 allowedChatIDs: try int64List("TELEGRAM_ALLOWED_CHAT_IDS"),
                 opsChatID: ops),
+            apns: APNs(enabled: try bool("APNS_ENABLED", default: false),
+                       credentialsDirectory: optional("CREDENTIALS_DIRECTORY")),
             version: optional("BLINKHUB_VERSION") ?? "dev")
     }
 
