@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "2026.12.1-test",
-  "features": ["etag", "digest", "corridor", "advisories"],
+  "features": ["etag", "digest", "corridor", "advisories", "subscriptions"],
   "limits": { "maxIDs": 300, "requestsPerMinute": 60 },
   "apps": ["aero.blink.example"]
 }

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "subscriptionID": "4f3c2a7e-5d1b-4c8e-9a0f-2b6d7e8f9a01",
+  "lastSeq": 0,
+  "asOf": "2026-12-01T07:15:00Z",
+  "validUntil": "2026-12-01T20:10:00Z",
+  "metars": [
+    {
+      "station": "NWWW",
+      "raw": "METAR NWWW 010700Z 12010KT 9999 FEW020 27/20 Q1012",
+      "observedAt": "2026-12-01T07:00:00Z",
+      "isCorrected": false,
+      "source": {
+        "provider": "noaa",
+        "fetchedAt": "2026-12-01T07:02:10Z"
+      }
+    }
+  ],
+  "tafs": [
+    {
+      "station": "NWWW",
+      "raw": "TAF AMD NWWW 010900Z 0109/0209 12012KT 9999 FEW020",
+      "issuedAt": "2026-12-01T09:00:00Z",
+      "validFrom": "2026-12-01T09:00:00Z",
+      "validTo": "2026-12-02T09:00:00Z",
+      "isAmended": true,
+      "isCorrected": false,
+      "isCancelled": false,
+      "source": {
+        "provider": "noaa",
+        "fetchedAt": "2026-12-01T09:05:00Z"
+      }
+    },
+    {
+      "station": "NWWW",
+      "raw": "TAF NWWW 010500Z 0106/0206 11010KT 9999 FEW020",
+      "issuedAt": "2026-12-01T05:00:00Z",
+      "validFrom": "2026-12-01T06:00:00Z",
+      "validTo": "2026-12-02T06:00:00Z",
+      "isAmended": false,
+      "isCorrected": false,
+      "isCancelled": false,
+      "source": {
+        "provider": "noaa",
+        "fetchedAt": "2026-12-01T05:05:00Z"
+      }
+    }
+  ],
+  "notams": [
+    {
+      "id": {
+        "series": "A",
+        "number": 1380,
+        "year": 2026
+      },
+      "location": "NFFN",
+      "action": "new",
+      "references": null,
+      "qCode": "QFAXX",
+      "validFrom": "2026-11-11T03:02:00Z",
+      "validTo": "2026-12-31T05:00:00Z",
+      "isPermanent": false,
+      "isEstimatedEnd": false,
+      "schedule": null,
+      "publishedAt": "2026-11-11T03:02:00Z",
+      "raw": "A1380/26 NOTAMN\r\nQ) NFFF/QFAXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2611110302 C) 2612310500\r\nE) AD OPERATIONAL BUT CTN ADZ TWY GOLF NOT AVBL FOR USE BY B777 ACFT TYPE.",
+      "source": {
+        "provider": "faa-nms",
+        "fetchedAt": "2026-12-01T08:37:04Z"
+      },
+      "designator": "A1380/26",
+      "fir": "NFFF",
+      "q": {
+        "traffic": "IV",
+        "purpose": "NBO",
+        "scope": "A",
+        "lowerFL": 0,
+        "upperFL": 999,
+        "lat": -17.75,
+        "lon": 177.45,
+        "radiusNM": 5
+      }
+    }
+  ],
+  "sigmets": [
+    {
+      "id": "NZZO-21-1796104800-a",
+      "fir": "NZZO",
+      "sequence": "21",
+      "phenomenon": "SEV TURB",
+      "area": {
+        "polygon": [
+          [
+            -20,
+            178
+          ],
+          [
+            -20,
+            -178
+          ],
+          [
+            -24,
+            -178
+          ],
+          [
+            -24,
+            178
+          ]
+        ]
+      },
+      "baseFL": 300,
+      "topFL": 400,
+      "validFrom": "2026-12-01T06:00:00Z",
+      "validTo": "2026-12-01T10:00:00Z",
+      "movement": "MOV E 20KT NC",
+      "isCancelled": false,
+      "raw": "WSNZ21 NZKL 010600\nNZZO SIGMET 21 VALID 010600/011000 NZKL-\nNZZO AUCKLAND OCEANIC FIR SEV TURB FCST WI S2000 E17800 - S2000 W17800 - S2400 W17800 - S2400 E17800 - S2000 E17800 FL300/400 MOV E 20KT NC=",
+      "source": {
+        "provider": "noaa",
+        "fetchedAt": "2026-12-01T06:02:30Z"
+      }
+    }
+  ],
+  "advisories": [],
+  "weatherCoverage": {
+    "NWWW": "complete",
+    "NVVV": "complete",
+    "PGUM": "complete",
+    "RJAA": "complete",
+    "RJBB": "complete"
+  },
+  "notamCoverage": {
+    "NWWW": "complete",
+    "NVVV": "complete",
+    "PGUM": "complete",
+    "RJAA": "complete",
+    "RJBB": "complete",
+    "AYPM": "complete",
+    "KZAK": "complete",
+    "RJJJ": "complete"
+  },
+  "sigmetsComplete": true,
+  "advisoriesComplete": true,
+  "inventory": {
+    "count": 2,
+    "digest": "3f9a1c0b7d2e4a56"
+  }
+}

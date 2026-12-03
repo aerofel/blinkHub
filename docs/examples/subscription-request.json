@@ -1,0 +1,33 @@
+{
+  "airports": [
+    "NWWW",
+    "NVVV",
+    "PGUM",
+    "RJAA",
+    "RJBB"
+  ],
+  "firs": [
+    "NWWW",
+    "AYPM",
+    "KZAK",
+    "RJJJ"
+  ],
+  "corridor": {
+    "encoded": "fvjeCsmnu^g~b|@rcy^_wfhA~zrc@_ygqA~dg}@__ieA~zaPknu`A~czH",
+    "halfWidthNM": 150
+  },
+  "packageCreatedAt": "2026-12-01T05:10:00Z",
+  "limits": {
+    "minCeilingFt": 400,
+    "minVisibilityM": 1500
+  },
+  "validUntil": "2026-12-01T20:10:00Z",
+  "products": [
+    "metar",
+    "taf",
+    "notam",
+    "sigmet",
+    "vaa",
+    "tca"
+  ]
+}

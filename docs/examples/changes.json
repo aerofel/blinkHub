@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "lastSeq": 4,
+  "more": false,
+  "events": [
+    {
+      "seq": 1,
+      "eventID": "0b5e2c1a-9f3d-4e7a-8c21-5a6b7c8d9e01",
+      "kind": "metar",
+      "icao": "NWWW",
+      "ref": "NWWW",
+      "action": "new",
+      "issuedAt": "2026-12-01T07:30:00Z",
+      "sentAt": "2026-12-01T07:32:20Z",
+      "significance": "caution",
+      "lastMinute": false,
+      "item": {
+        "station": "NWWW",
+        "raw": "METAR NWWW 010730Z 14012KT 1200 SHRA BKN003 OVC015 24/22 Q1011",
+        "observedAt": "2026-12-01T07:30:00Z",
+        "isCorrected": false,
+        "source": {
+          "provider": "noaa",
+          "fetchedAt": "2026-12-01T07:32:05Z"
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "eventID": "0b5e2c1a-9f3d-4e7a-8c21-5a6b7c8d9e03",
+      "kind": "notam",
+      "icao": "NFFN",
+      "ref": "A1380/26",
+      "action": "replace",
+      "issuedAt": "2026-12-01T07:40:00Z",
+      "sentAt": "2026-12-01T07:43:40Z",
+      "significance": "caution",
+      "lastMinute": true,
+      "item": {
+        "id": {
+          "series": "A",
+          "number": 1402,
+          "year": 2026
+        },
+        "location": "NFFN",
+        "action": "replace",
+        "references": {
+          "series": "A",
+          "number": 1380,
+          "year": 2026
+        },
+        "qCode": "QFAXX",
+        "validFrom": "2026-12-01T07:40:00Z",
+        "validTo": "2026-12-31T05:00:00Z",
+        "isPermanent": false,
+        "isEstimatedEnd": false,
+        "schedule": null,
+        "publishedAt": "2026-12-01T07:40:00Z",
+        "raw": "A1402/26 NOTAMR A1380/26\r\nQ) NFFF/QFAXX/IV/NBO/A/000/999/1745S17727E005\r\nA) NFFN\r\nB) 2612010740 C) 2612310500\r\nE) AD OPERATIONAL BUT CTN ADZ TWY GOLF AND HOTEL NOT AVBL FOR USE BY B777 ACFT TYPE.",
+        "source": {
+          "provider": "faa-nms",
+          "fetchedAt": "2026-12-01T07:43:30Z"
+        },
+        "designator": "A1402/26",
+        "fir": "NFFF",
+        "q": {
+          "traffic": "IV",
+          "purpose": "NBO",
+          "scope": "A",
+          "lowerFL": 0,
+          "upperFL": 999,
+          "lat": -17.75,
+          "lon": 177.45,
+          "radiusNM": 5
+        }
+      }
+    },
+    {
+      "seq": 4,
+      "eventID": "0b5e2c1a-9f3d-4e7a-8c21-5a6b7c8d9e04",
+      "kind": "sigmet",
+      "ref": "NZZO-21-1796104800-a",
+      "action": "cancel",
+      "sentAt": "2026-12-01T07:44:10Z",
+      "significance": "info",
+      "lastMinute": false
+    }
+  ],
+  "asOf": "2026-12-01T07:45:00Z",
+  "inventory": {
+    "count": 2,
+    "digest": "8d41e07c2b9f6a35"
+  }
+}

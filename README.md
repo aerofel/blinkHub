@@ -101,8 +101,11 @@ On the server, run them against one instance with its environment: `deploy/cli.s
 | `POST /v1/auth/token` | none | token renewal with an assertion |
 | `GET /v1/weather?ids=…` | bearer | latest METAR, latest and previous TAF, coverage |
 | `GET /v1/sigmets[?corridor=…&halfWidthNM=…]` | bearer | active SIGMETs, worldwide or along a route |
-| `GET /v1/notams?locations=…&firs=…[&cursor=…]` | bearer | NOTAMs in effect for aerodromes and FIRs, or the changes since a cursor |
+| `GET /v1/notams?locations=…&firs=…[&corridor=…&cursor=…]` | bearer | NOTAMs in effect for aerodromes and FIRs, or the changes since a cursor |
 | `GET /v1/advisories[?types=vaa,tca&corridor=…&cursor=…]` | bearer | volcanic ash and tropical cyclone advisories in effect, or the changes since a cursor |
+| `PUT`, `DELETE /v1/subscriptions/{flightKey}` | bearer | a flight's watch list (airports, FIRs, corridor) |
+| `GET /v1/subscriptions/{id}/snapshot` | bearer | everything a subscription holds, and its `lastSeq` |
+| `GET /v1/changes?subscription=…&after=…[&inline=1]` | bearer | the subscription's events since a sequence number |
 | `GET /health` | loopback only | process and database up |
 
 Every JSON answer carries a weak `ETag` (a matching `If-None-Match` gets `304`), `Cache-Control: private, no-cache`

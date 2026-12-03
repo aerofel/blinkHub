@@ -1959,7 +1959,7 @@ Design points settled here:
 - **Subscription row** (new table, additive migration M009; the reviewed §5.5 DDL plus): `firs` and `airports` as JSON
   (the matcher reads all live subscriptions into memory; `subscription_location` is not needed at this scale),
   `corridor` stored as an encoded polyline, `purged_seq` (highest purged event, for `410`), `expired_at` (the
-  `subscription.expired` event was written), `snapshot_seq` is not needed. `subscription_event` as in §5.5.
+  `subscription.expired` event was written). `subscription_event` as in §5.5.
 - **Later use by operator tools** (the MCP plan): a watch list is a subscription owned by an administrator-created
   device, and "what changed since" is `/changes` with a stored `lastSeq`; the scope matcher and the item loaders are
   plain functions, so nothing here needs to change for them.

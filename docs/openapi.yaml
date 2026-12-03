@@ -4,7 +4,7 @@ info:
   version: "1"
   summary: Aviation weather, SIGMET, advisory and NOTAM feed for the starLOG app.
   description: |
-    Phases 1 to 3 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
+    Phases 1 to 4 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
     `schemaVersion: 1`. Within v1 only additive changes are made; clients ignore fields they do not know.
 
     JSON answers carry a weak `ETag` (answer `304` to a matching `If-None-Match`; a trailing `-gzip` or `-br` added by
@@ -33,6 +33,8 @@ tags:
     description: ICAO-format NOTAMs for aerodromes and FIRs.
   - name: Advisories
     description: Volcanic ash and tropical cyclone advisories of every VAAC and TCAC.
+  - name: Subscriptions
+    description: Flight subscriptions, their snapshot and their events (delta sync).
 paths:
   /meta:
     get:
@@ -231,6 +233,12 @@ paths:
         The source relays the NOTAMs it receives from other states; it is not the authoritative source for non-US
         NOTAMs. `coverage` is `complete` once a full load of the source has been applied and the feed is healthy,
         `partial` before that, `failed` when the feed keeps failing.
+
+        With a `corridor`, a NOTAM selected only through `firs` is included when its footprint comes within
+        `halfWidthNM` of the route: the provider's polygons when the NOTAM has them, otherwise the Q-line circle
+        (centre and radius). A NOTAM without a footprint is included. NOTAMs selected through `locations` are never
+        filtered. The cursor carries the corridor: another corridor or half-width gives `fullReload`; in a delta, a
+        changed NOTAM that no longer passes the filter is in `removed`. (Added 2026-12-03.)
       parameters:
         - name: locations
           in: query
@@ -242,6 +250,15 @@ paths:
           required: false
           description: FIR indicators, comma separated.
           schema: { type: string, examples: ["NFFF,NZZO"] }
+        - name: corridor
+          in: query
+          required: false
+          description: The route as an encoded polyline (precision 5), at least two points.
+          schema: { type: string }
+        - name: halfWidthNM
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 300 }
         - name: cursor
           in: query
           required: false
@@ -336,6 +353,161 @@ paths:
               examples:
                 cursorExpired: { externalValue: examples/error-cursor-expired.json }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /subscriptions/{flightKey}:
+    parameters:
+      - name: flightKey
+        in: path
+        required: true
+        description: Opaque to the server; the app sends a SHA-256 in hex of flight id, revision and a device salt.
+        schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,64}$" }
+    put:
+      tags: [Subscriptions]
+      operationId: putSubscription
+      summary: Create or update a flight subscription
+      description: |
+        Idempotent. The device is the one of the bearer token (`deviceID` in the body is ignored). At most 20 live
+        subscriptions per device; at most 300 airports and FIRs together; `validUntil` at most 72 h ahead.
+
+        A new subscription, or one that had expired, answers `snapshotRequired: true`: load
+        `/subscriptions/{id}/snapshot`, then read `/changes` from its `lastSeq`. When an existing subscription's scope
+        changes (airports, FIRs, corridor, half-width, products), the events that follow say what entered (`new`, with
+        the item) and what left (`remove`); no snapshot is needed. The same body again changes nothing.
+
+        Scope: METAR and TAF of `airports`; NOTAMs of `airports` (item A) and `firs` (item A, or Q-line FIR with scope
+        `E`/`W`), the FIR ones filtered by the corridor as on `/notams`; SIGMETs within the half-width of the corridor,
+        and those of `firs` without a drawable area (all those of `firs` without a corridor); advisories as on
+        `/advisories` (all without a corridor).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionRequest" }
+            examples:
+              longHaul: { externalValue: examples/subscription-request.json }
+      responses:
+        "200":
+          description: The subscription.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscriptionResponse" }
+              examples:
+                created: { externalValue: examples/subscription.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+    delete:
+      tags: [Subscriptions]
+      operationId: deleteSubscription
+      summary: Delete a flight subscription
+      description: Idempotent; `204` also when there is none.
+      responses:
+        "204":
+          description: Deleted, or there was none.
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /subscriptions/{id}/snapshot:
+    get:
+      tags: [Subscriptions]
+      operationId: getSubscriptionSnapshot
+      summary: Everything a subscription holds, and the lastSeq it reflects
+      description: |
+        Read in one database snapshot with the event sequence: apply it, then read `/changes` from `lastSeq`. Weather as
+        `/weather` (latest METAR, latest and previous TAF), NOTAMs as `/notams` (NOTAMN and NOTAMR in effect or to
+        come), SIGMETs and advisories in the scope. The same state gives the same bytes, so a retry with
+        `If-None-Match` gets `304`. `inventory` covers the NOTAMs, SIGMETs and advisories (see `Inventory`).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The snapshot.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/Digest" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SnapshotResponse" }
+              examples:
+                snapshot: { externalValue: examples/snapshot.json }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /changes:
+    get:
+      tags: [Subscriptions]
+      operationId: getChanges
+      summary: The events of a subscription since a sequence number
+      description: |
+        Events after `after`, oldest first; take `lastSeq` from the answer. With `inline=1` every event that holds an
+        item carries it (its current state); without, events are hints and the client fetches the pull endpoint.
+
+        Coalescing: of several events about the same item only the last is sent, and only the last METAR and the last
+        two TAFs per station; `seq` values may therefore skip. At most 300 events are read per answer: `more: true`
+        means call again with `after=lastSeq`. Nothing changed is about 60 bytes.
+
+        Applying an event: `new` holds the item (replacing a held copy of the same identity); `replace` drops `icao` +
+        `ref` and holds the item (NOTAMR); `cancel` drops `ref` (NOTAMC, with the NOTAMC as item; a withdrawn NOTAM; a
+        cancelled SIGMET; a superseded advisory); `remove` drops `ref`, which left the subscription's scope after a
+        `PUT` (for METAR/TAF: every report of station `ref`). Expiry is not an event: items carry their validity.
+        `subscription.expired` (action `cancel`) is the last event of a subscription past `validUntil`.
+
+        `409` (`sequence_ahead`): `after` is beyond the last event (server state lost); `410` (`sequence_expired`):
+        events after `after` were purged (kept 48 h). Both: load a snapshot.
+      parameters:
+        - name: subscription
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: after
+          in: query
+          required: true
+          description: The client's `lastSeq`.
+          schema: { type: integer, minimum: 0 }
+        - name: inline
+          in: query
+          required: false
+          schema: { type: integer, enum: [0, 1], default: 0 }
+        - name: inventory
+          in: query
+          required: false
+          description: "`1` adds `asOf` and `inventory` (a full scope evaluation: ask now and then, not every call)."
+          schema: { type: integer, enum: [0, 1], default: 0 }
+      responses:
+        "200":
+          description: Events.
+          headers:
+            ETag: { $ref: "#/components/headers/ETag" }
+            Blinkhub-Digest: { $ref: "#/components/headers/Digest" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChangesResponse" }
+              examples:
+                changes: { externalValue: examples/changes.json }
+                empty: { externalValue: examples/changes-empty.json }
+        "304": { $ref: "#/components/responses/NotModified" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "`after` is beyond the subscription's last event (code `sequence_ahead`); load a snapshot."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                sequenceAhead: { externalValue: examples/error-sequence-ahead.json }
+        "410":
+          description: Events after `after` were purged (code `sequence_expired`); load a snapshot.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                sequenceExpired: { externalValue: examples/error-sequence-expired.json }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
 components:
   securitySchemes:
     deviceToken:
@@ -369,6 +541,13 @@ components:
           schema: { $ref: "#/components/schemas/ErrorBody" }
           examples:
             unauthorized: { externalValue: examples/error-unauthorized.json }
+    NotFound:
+      description: No such subscription for this device.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorBody" }
+          examples:
+            notFound: { externalValue: examples/error-not-found.json }
     TooManyRequests:
       description: Rate limit reached (60 requests per minute per device).
       headers:
@@ -626,6 +805,121 @@ components:
         cursor: { type: string }
         fullReload: { type: boolean }
         complete: { type: boolean }
+    Significance:
+      type: string
+      enum: [info, caution, critical]
+    WeatherLimits:
+      type: object
+      description: Used for event significance only.
+      properties:
+        minCeilingFt: { type: integer }
+        minVisibilityM: { type: integer }
+    SubscriptionRequest:
+      type: object
+      required: [airports, validUntil]
+      properties:
+        deviceID: { type: string, description: "Accepted and ignored (the device is the token's)." }
+        airports: { type: array, items: { $ref: "#/components/schemas/ICAO" } }
+        firs: { type: array, items: { $ref: "#/components/schemas/ICAO" } }
+        corridor:
+          type: object
+          description: The remaining route; exactly one of `polyline` and `encoded`, 2 to 2,000 points.
+          properties:
+            polyline:
+              type: array
+              items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+              description: "`[lat, lon]` pairs."
+            encoded: { type: string, description: "Encoded polyline (precision 5), shorter on the wire." }
+            halfWidthNM: { type: integer, minimum: 1, maximum: 1000, default: 300 }
+        packageCreatedAt:
+          $ref: "#/components/schemas/Time"
+          description: NOTAMs published after this are `lastMinute`.
+        limits: { $ref: "#/components/schemas/WeatherLimits" }
+        validUntil:
+          $ref: "#/components/schemas/Time"
+          description: Block-in + 1 h; at most 72 h ahead.
+        products:
+          type: array
+          items: { type: string, enum: [metar, taf, notam, sigmet, vaa, tca] }
+          description: Default all.
+    SubscriptionResponse:
+      type: object
+      required: [schemaVersion, subscriptionID, lastSeq, snapshotRequired, validUntil]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        subscriptionID: { type: string, format: uuid }
+        lastSeq: { type: integer }
+        snapshotRequired: { type: boolean }
+        validUntil: { $ref: "#/components/schemas/Time" }
+    Event:
+      type: object
+      required: [seq, eventID, kind, action, sentAt, significance, lastMinute]
+      description: "`icao`, `ref`, `issuedAt` and `item` are absent when null."
+      properties:
+        seq: { type: integer, description: "Per subscription, +1 per event, from 1." }
+        eventID: { type: string, format: uuid }
+        kind: { type: string, enum: [metar, taf, notam, sigmet, advisory, subscription.expired] }
+        icao: { $ref: "#/components/schemas/ICAO" }
+        ref:
+          type: string
+          description: The item the action applies to; for `replace` and `cancel` of a NOTAM the replaced or cancelled NOTAM.
+        action: { type: string, enum: [new, update, replace, cancel, remove] }
+        issuedAt: { $ref: "#/components/schemas/Time" }
+        sentAt: { $ref: "#/components/schemas/Time" }
+        significance: { $ref: "#/components/schemas/Significance" }
+        lastMinute: { type: boolean }
+        item:
+          description: The item's current state, with `inline=1`; the object of its kind.
+          oneOf:
+            - { $ref: "#/components/schemas/Metar" }
+            - { $ref: "#/components/schemas/Taf" }
+            - { $ref: "#/components/schemas/Notam" }
+            - { $ref: "#/components/schemas/Sigmet" }
+            - { $ref: "#/components/schemas/Advisory" }
+    Inventory:
+      type: object
+      required: [count, digest]
+      description: |
+        The NOTAMs, SIGMETs and advisories held at `asOf`, as keys `notam|<location>|<designator>`, `sigmet|<id>`,
+        `vaa|<id>`, `tca|<id>`; `digest` is the first 16 hex characters of the SHA-256 of the keys sorted by their
+        UTF-8 bytes and joined by a line feed. A client whose own digest differs loads a snapshot.
+      properties:
+        count: { type: integer }
+        digest: { type: string, pattern: "^[0-9a-f]{16}$" }
+    ChangesResponse:
+      type: object
+      required: [schemaVersion, events, lastSeq, more]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        events: { type: array, items: { $ref: "#/components/schemas/Event" } }
+        lastSeq: { type: integer }
+        more: { type: boolean }
+        asOf: { $ref: "#/components/schemas/Time" }
+        inventory: { $ref: "#/components/schemas/Inventory" }
+    SnapshotResponse:
+      type: object
+      required: [schemaVersion, subscriptionID, lastSeq, asOf, validUntil, metars, tafs, notams, sigmets, advisories,
+                 weatherCoverage, notamCoverage, sigmetsComplete, advisoriesComplete, inventory]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        subscriptionID: { type: string, format: uuid }
+        lastSeq: { type: integer }
+        asOf: { $ref: "#/components/schemas/Time" }
+        validUntil: { $ref: "#/components/schemas/Time" }
+        metars: { type: array, items: { $ref: "#/components/schemas/Metar" } }
+        tafs: { type: array, items: { $ref: "#/components/schemas/Taf" } }
+        notams: { type: array, items: { $ref: "#/components/schemas/Notam" } }
+        sigmets: { type: array, items: { $ref: "#/components/schemas/Sigmet" } }
+        advisories: { type: array, items: { $ref: "#/components/schemas/Advisory" } }
+        weatherCoverage:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/Coverage" }
+        notamCoverage:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/Coverage" }
+        sigmetsComplete: { type: boolean }
+        advisoriesComplete: { type: boolean }
+        inventory: { $ref: "#/components/schemas/Inventory" }
     MetaResponse:
       type: object
       required: [schemaVersion, version, features, limits, apps]

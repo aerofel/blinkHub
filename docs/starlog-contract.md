@@ -1,6 +1,6 @@
 # starLOG ↔ blinkHub contract (v1, draft)
 
-Status: draft, 2026-12-01. Owner of the server side: blinkHub (`~/Sites/blinkHub`, Vapor 4, deployed on rbx). Owner of the client side: starLOG `BriefingKit/Live/` (Part 7 of the FLT cruise alternates plan).
+Status: draft, 2026-12-01; subscriptions and events as built 2026-12-03. Owner of the server side: blinkHub (`~/Sites/blinkHub`, Vapor 4, deployed on rbx). Owner of the client side: starLOG `BriefingKit/Live/` (Part 7 of the FLT cruise alternates plan).
 
 blinkHub collects weather and NOTAMs on the server (NOAA Aviation Weather Center, FAA NMS-API with the server's credentials, other sources later). It serves them to starLOG apps and pushes changes. This document fixes the messages between the two. Anything not written here is free on either side.
 
@@ -95,10 +95,11 @@ Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted)
 | Method and path | Query or body | Answer |
 |---|---|---|
 | `GET /weather` | `ids=WAAA,YBCS,…` (≤ 300) | `{ metars: [METAR], tafs: [TAF], coverage: { ICAO: Coverage } }`. It returns the latest METAR, plus the latest and previous TAF, per station. |
-| `GET /notams` | `locations=…`, `firs=…` (≤ 300 together), `cursor=<opaque>` optional | `{ notams: [NOTAM], removed: [{ id, location }], cursor: "…", fullReload: Bool, coverage: { ICAO: Coverage } }`. `locations` match item A; `firs` match item A or the Q-line FIR with scope `E`/`W`. Without a cursor, or when a list has grown since the cursor (`fullReload: true`), the answer holds all NOTAMN and NOTAMR in effect or to come for those locations. With a cursor and the same or shorter lists it holds only changes since then, including NOTAMR and NOTAMC, and `removed` lists the NOTAMs no longer in effect. `410` means the cursor is too old. |
+| `GET /notams` | `locations=…`, `firs=…` (≤ 300 together), `cursor=<opaque>` optional | `{ notams: [NOTAM], removed: [{ id, location }], cursor: "…", fullReload: Bool, coverage: { ICAO: Coverage } }`. `locations` match item A; `firs` match item A or the Q-line FIR with scope `E`/`W`. Optional `corridor=<encoded polyline>&halfWidthNM=…` (2026-12-03): NOTAMs selected only through `firs` are kept when their footprint (provider polygon, else Q-line circle) comes within the half-width of the route; NOTAMs without a footprint are kept; a changed corridor gives `fullReload`. Without a cursor, or when a list has grown since the cursor (`fullReload: true`), the answer holds all NOTAMN and NOTAMR in effect or to come for those locations. With a cursor and the same or shorter lists it holds only changes since then, including NOTAMR and NOTAMC, and `removed` lists the NOTAMs no longer in effect. `410` means the cursor is too old. |
 | `GET /sigmets` | `corridor=<encoded polyline>&halfWidthNM=300` optional | `{ sigmets: [SIGMET], complete: Bool }`. With `complete: true` the list is authoritative and replaces the client's live list. Without a corridor, the answer is the whole world. |
 | `GET /advisories` | `types=vaa,tca`, `corridor=<encoded polyline>&halfWidthNM=300`, `includeTest=true`, `cursor=<opaque>`, all optional | `{ advisories: [ADVISORY], removed: [id], cursor: "…", fullReload: Bool, complete: Bool }` (added 2026-12-02). Without a cursor, or with other filters than the cursor's (`fullReload: true`), every advisory in effect; otherwise the new or changed ones since the cursor and the ids that ended or left the filter. `410` means the cursor is too old. |
-| `GET /changes` | `subscription=<id>&after=<seq>` | `{ events: [Event], lastSeq: Int }`, oldest first. `410` means the sequence is too old, so the client does a full pull of the three endpoints above. |
+| `GET /changes` | `subscription=<id>&after=<seq>`, `inline=1`, `inventory=1` optional | `{ events: [Event], lastSeq: Int, more: Bool, asOf?, inventory? }`, oldest first. `410` (`sequence_expired`) means the sequence is too old and `409` (`sequence_ahead`) that it is beyond the last event: load the snapshot. Details in §6 (2026-12-03). |
+| `GET /subscriptions/{id}/snapshot` | | `{ subscriptionID, lastSeq, asOf, validUntil, metars, tafs, notams, sigmets, advisories, weatherCoverage, notamCoverage, sigmetsComplete, advisoriesComplete, inventory }`: everything the subscription holds and the `lastSeq` it reflects, read together (added 2026-12-03). It replaces the three pulls as the first load. |
 
 `Coverage` is one of `"complete" | "partial" | "failed" | "none"`.
 
@@ -126,6 +127,13 @@ Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted)
 - The app sends `PUT` again whenever the watch list changes, at most once every 5 minutes. As the flight moves on, the list shrinks.
 - A subscription expires at `validUntil`; the server then sends `subscription.expired` and stops.
 
+As built (2026-12-03):
+- The device is the bearer token's; `deviceID` in the body is accepted and ignored (contract change of §6.12 row 3).
+- Additions: `firs: [ICAO]` (en-route NOTAMs, undrawn SIGMETs of those FIRs); `corridor.encoded` (an encoded polyline, precision 5) instead of `corridor.polyline`; `products` may add `vaa`, `tca` (default: all six).
+- Answer: `{ subscriptionID, lastSeq, snapshotRequired, validUntil }`. `snapshotRequired: true` (new subscription, or one that had expired): load `GET /subscriptions/{id}/snapshot`, then read `/changes` from its `lastSeq`. A `PUT` that changes the scope of a live subscription needs no snapshot: the next events say what entered (`new`) and what left (`remove`). The same body again changes nothing.
+- Scope: METAR/TAF of `airports`; NOTAMs of `airports` (never filtered) and of `firs` filtered by the corridor as on `/notams`; SIGMETs within the corridor's half-width, plus those of `firs` without a drawable area (all of `firs` without a corridor); advisories as `/advisories` (all without a corridor).
+- Limits: 20 live subscriptions per device, 300 airports and FIRs together, 2–2,000 corridor points, half-width 1–1,000 NM (default 300), `validUntil` at most 72 h ahead. `DELETE` answers `204`, also when there is none.
+
 ## 6. Events
 
 ```jsonc
@@ -146,6 +154,16 @@ What the server should emit:
 - `notam`: any new, replaced or cancelled NOTAM at a watched airport. `lastMinute: true` when `publishedAt > packageCreatedAt`. `significance: critical` for aerodrome or runway closures, otherwise `caution`.
 - `metar` and `taf`: every new issue at a watched airport. `significance: caution` when, using the subscription's `limits`, the new report crosses a limit either way; otherwise `info`.
 - `sigmet`: new, cancelled or amended SIGMETs intersecting the corridor.
+
+As built (2026-12-03):
+- Event kinds also include `advisory` (item: the ADVISORY object). `icao` is null for `sigmet`, `advisory` and `subscription.expired`. Null fields (`icao`, `ref`, `issuedAt`, `item`) are left out.
+- `ref` names the item the action applies to: the NOTAM designator (with `icao` = item A), the SIGMET or advisory id, the METAR/TAF station. For `replace` and `cancel` of a NOTAM it is the **replaced or cancelled** NOTAM; the NOTAMR/NOTAMC itself is the `item`.
+- Actions: `new` (hold the item, replacing a held copy of the same identity), `replace` (NOTAMR: drop `icao` + `ref`, hold the item), `cancel` (drop `ref`: NOTAMC with the NOTAMC as item, a NOTAM withdrawn by the source with no item, a cancelled SIGMET, a superseded advisory), `remove` (**addition**: `ref` left the subscription's scope after a `PUT`; for METAR/TAF it drops every report of station `ref`). `update` is not sent by this version. `subscription.expired` has action `cancel`. Expiry is not an event: items carry their validity.
+- A METAR or TAF is never dropped by `cancel`: the client keeps the latest METAR and the latest two TAFs per station.
+- Significance: NOTAM `critical` for an aerodrome or runway closure (Q-code `QFALC`, `QMRLC`, or `QFAXX`/`QMRXX` with `CLSD`/`CLOSED` in item E), otherwise `caution`; a NOTAMC `caution`. METAR/TAF `caution` when, with `limits`, the report is on the other side of a limit than the station's previous one (ceiling, visibility; a TAF by its worst values). SIGMET and advisory `new`: `caution`. Other `cancel` and `remove`: `info`.
+- `/changes` with `inline=1`: every event that holds an item carries the item's **current** state. Of several events about one item only the last is sent, and only the last METAR and last two TAFs per station, so `seq` may skip inside an answer; take `lastSeq` from the answer. At most 300 events per answer (`more: true`: call again).
+- `inventory` (snapshot always, `/changes` with `inventory=1`): `{ count, digest }` over the NOTAMs, SIGMETs and advisories held at `asOf`, keys `notam|<location>|<designator>`, `sigmet|<id>`, `vaa|<id>`, `tca|<id>`, digest = first 16 hex characters of SHA-256 of the keys sorted by UTF-8 bytes and joined by `\n`. Validity is judged at `asOf`. A different digest on the client: load the snapshot.
+- Events are kept 48 h (§8). The server matches products within 15 s, and every `/changes`, snapshot and `PUT` first catches up, so an answer reflects everything stored before it.
 
 The client handles each event the same way:
 1. **Duplicate:** if `seq ≤ lastSeq`, ignore it.

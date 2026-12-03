@@ -20,6 +20,10 @@ struct OpenAPIExampleTests {
         case "register-request.json": return d(RegisterRequest.self)
         case "token-request.json": return d(TokenRequest.self)
         case "token.json": return d(TokenResponse.self)
+        case "subscription-request.json": return d(SubscriptionRequest.self)
+        case "subscription.json": return d(SubscriptionResponse.self)
+        case "snapshot.json": return d(SnapshotResponse.self)
+        case "changes.json", "changes-empty.json": return d(ChangesResponse.self)
         default: return file.hasPrefix("error-") ? d(ErrorBody.self) : nil
         }
     }

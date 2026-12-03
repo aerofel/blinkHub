@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "error": { "code": "sequence_ahead", "message": "after is beyond the last event: load a snapshot" } }

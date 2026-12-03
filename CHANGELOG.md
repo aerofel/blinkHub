@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — Phase 4 (subscriptions and delta sync)
+
+- Flight subscriptions: `PUT`/`DELETE /v1/subscriptions/{flightKey}` (airports, FIRs, corridor as polyline or
+  encoded polyline, limits, package time, products, validity); a changed scope sends `new`/`remove` events for the
+  difference; migration M009 (`subscription`, `subscription_event`).
+- Event matcher under a subscription writer lock, every 15 s and before every subscription answer: METAR/TAF with
+  limit significance, NOTAMs with closure significance and `lastMinute`, NOTAMR `replace`, NOTAMC and withdrawals
+  `cancel`, SIGMETs and advisories in the corridor; `subscription.expired`; events kept 48 h, subscriptions 6 h after
+  `validUntil`.
+- `GET /v1/subscriptions/{id}/snapshot` and `GET /v1/changes` (`inline`, coalescing, 300 events per answer, `409`,
+  `410`, optional inventory digest).
+- NOTAM corridor filter for FIR-selected NOTAMs, in subscriptions and on `GET /v1/notams` (`corridor`,
+  `halfWidthNM`; the cursor carries the corridor).
+- `/v1/meta` lists `subscriptions`; OpenAPI, examples and contract updated.
+
 ## Unreleased — Phase 2 (advisories, decoders, Telegram)
 
 - Volcanic ash and tropical cyclone advisories of all VAACs and TCACs from the NOAA/NWS gateway: `advisory` feed
