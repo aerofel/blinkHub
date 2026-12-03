@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "watches": [
+    {
+      "name": "pacific",
+      "airports": ["NWWW", "NFFN"],
+      "firs": ["NFFF"],
+      "products": ["notam", "sigmet", "vaa", "tca"],
+      "validUntil": "2026-12-10T00:00:00Z",
+      "lastSeq": 42,
+      "createdAt": "2026-12-03T05:41:00Z",
+      "updatedAt": "2026-12-03T06:02:00Z"
+    }
+  ]
+}

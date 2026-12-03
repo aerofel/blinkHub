@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: blinkHub operator API
+  version: "1"
+  summary: Read-only views and named watches for trusted tools on the same machine.
+  description: |
+    Not part of the app contract (`docs/openapi.yaml`). Off unless `OPS_API_ENABLED=true`; served on the instance's
+    loopback port only and never proxied: a request from a peer that is not a loopback address, or carrying a
+    forwarding header (`X-Forwarded-For`, `Forwarded`, …), is refused with `403`.
+
+    Authentication: a service token (`blinkhub ops-token create --name <consumer> --scopes read[,watch]`), shown once,
+    stored as its SHA-256. Device tokens are not accepted here, and service tokens are not accepted on `/v1`. Scope
+    `read` opens the views, `watch` the named watches. Limits per token: `OPS_REQUESTS_PER_MINUTE` (default 120) and 4
+    requests in flight (`429` with `Retry-After`).
+
+    No endpoint makes blinkHub call a data provider, and no answer holds device, app, chat or account data. Times are
+    ISO 8601 UTC with `Z`; bodies carry `schemaVersion: 1`; errors use the contract's error body. Examples are in
+    `docs/examples-ops/`; the test suite decodes each one with the server's types.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: http://127.0.0.1:{port}/ops/v1
+    description: The instance's loopback port (BLINKHUB_PORT).
+    variables:
+      port:
+        default: "8280"
+security:
+  - serviceToken: []
+tags:
+  - name: Status
+    description: Feed health and counts.
+  - name: Read
+    description: The app's read handlers, unchanged, and NOTAM search.
+  - name: Watches
+    description: Named watches of the consumer (scope `watch`), matched like flight subscriptions.
+paths:
+  /status:
+    get:
+      tags: [Status]
+      operationId: opsStatus
+      summary: Feeds, active products per kind, change number, purge horizons
+      responses:
+        "200":
+          description: Status.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpsStatusResponse" }
+              examples:
+                status: { externalValue: examples-ops/status.json }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /weather:
+    get:
+      tags: [Read]
+      operationId: opsWeather
+      summary: As GET /v1/weather (latest METAR, latest and previous TAF, coverage)
+      parameters:
+        - { name: ids, in: query, required: true, schema: { type: string }, description: "Comma-separated ICAO ids, at most 300." }
+      responses:
+        "200":
+          description: As /v1/weather.
+          content:
+            application/json:
+              schema: { $ref: "openapi.yaml#/components/schemas/WeatherResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /notams:
+    get:
+      tags: [Read]
+      operationId: opsNotams
+      summary: As GET /v1/notams (NOTAMs in effect for locations and FIRs, cursor deltas)
+      parameters:
+        - { name: locations, in: query, schema: { type: string }, description: Comma-separated item A indicators. }
+        - { name: firs, in: query, schema: { type: string }, description: "Comma-separated FIRs (item A, or Q-line FIR with scope E/W)." }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: corridor, in: query, schema: { type: string }, description: Encoded polyline (precision 5). }
+        - { name: halfWidthNM, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 300 } }
+      responses:
+        "200":
+          description: As /v1/notams.
+          content:
+            application/json:
+              schema: { $ref: "openapi.yaml#/components/schemas/NotamsResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /notams/search:
+    get:
+      tags: [Read]
+      operationId: opsNotamSearch
+      summary: NOTAMs in force matching filters, newest stored first, in pages
+      description: |
+        At least one of `locations`, `firs`, `text`, `qCode`, `series`, `publishedSince`. Duplicates (one NOTAM held
+        under two provider ids) are served once. Each query runs with a 3 s statement timeout (`503` when exceeded).
+      parameters:
+        - { name: locations, in: query, schema: { type: string }, description: Comma-separated item A indicators. }
+        - { name: firs, in: query, schema: { type: string }, description: "Comma-separated FIRs, as /notams." }
+        - { name: text, in: query, schema: { type: string }, description: "1 to 5 words, at least 3 characters in all; every word must appear in the ICAO text (case-insensitive, `%` and `_` literal)." }
+        - { name: qCode, in: query, schema: { type: string }, description: "A Q-code or its start: `QMRLC`, `QMR` or `MR`." }
+        - { name: series, in: query, schema: { type: string, minLength: 1, maxLength: 1 } }
+        - { name: publishedSince, in: query, schema: { type: string, format: date-time } }
+        - { name: validAt, in: query, schema: { type: string, format: date-time }, description: "In force at that time (default: now or later, as /notams)." }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: cursor, in: query, schema: { type: string }, description: "`nextCursor` of the previous page." }
+        - { name: fields, in: query, schema: { type: string, enum: [summary, full], default: summary }, description: "summary: each `raw` cut at 600 characters, ending with `…`." }
+      responses:
+        "200":
+          description: One page.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpsNotamSearchResponse" }
+              examples:
+                search: { externalValue: examples-ops/notam-search.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "503":
+          description: The query took longer than 3 s; narrow it.
+          content:
+            application/json:
+              schema: { $ref: "openapi.yaml#/components/schemas/ErrorBody" }
+  /sigmets:
+    get:
+      tags: [Read]
+      operationId: opsSigmets
+      summary: As GET /v1/sigmets (worldwide, or along a corridor)
+      parameters:
+        - { name: corridor, in: query, schema: { type: string }, description: Encoded polyline (precision 5). }
+        - { name: halfWidthNM, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 300 } }
+      responses:
+        "200":
+          description: As /v1/sigmets.
+          content:
+            application/json:
+              schema: { $ref: "openapi.yaml#/components/schemas/SigmetsResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /advisories:
+    get:
+      tags: [Read]
+      operationId: opsAdvisories
+      summary: As GET /v1/advisories (VAA and TCA in effect)
+      parameters:
+        - { name: types, in: query, schema: { type: string }, description: "vaa, tca or both (default)." }
+        - { name: corridor, in: query, schema: { type: string } }
+        - { name: halfWidthNM, in: query, schema: { type: integer, minimum: 1, maximum: 1000 } }
+        - { name: includeTest, in: query, schema: { type: boolean, default: false } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: As /v1/advisories.
+          content:
+            application/json:
+              schema: { $ref: "openapi.yaml#/components/schemas/AdvisoriesResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /watches:
+    get:
+      tags: [Watches]
+      operationId: opsListWatches
+      summary: The consumer's named watches
+      responses:
+        "200":
+          description: The watches, by name.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpsWatchesResponse" }
+              examples:
+                watches: { externalValue: examples-ops/watches.json }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /watches/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,64}$" }
+    get:
+      tags: [Watches]
+      operationId: opsGetWatch
+      summary: One named watch
+      responses:
+        "200":
+          description: The watch.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpsWatchResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
+          description: No watch of that name for this consumer.
+          content:
+            application/json:
+              schema: { $ref: "openapi.yaml#/components/schemas/ErrorBody" }
+    put:
+      tags: [Watches]
+      operationId: opsPutWatch
+      summary: Create or replace a named watch
+      description: |
+        The whole watch is replaced. A changed scope appends `new`/`remove` events for the difference, as a flight
+        subscription's `PUT`. At most 20 watches per consumer (`too_many_watches`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OpsWatchRequest" }
+            examples:
+              request: { externalValue: examples-ops/watch-request.json }
+      responses:
+        "200":
+          description: Replaced.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpsWatchResponse" }
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpsWatchResponse" }
+              examples:
+                created: { externalValue: examples-ops/watch.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    delete:
+      tags: [Watches]
+      operationId: opsDeleteWatch
+      summary: Delete a named watch
+      responses:
+        "204":
+          description: Deleted, or there was none.
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+components:
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
+      description: A service token from `blinkhub ops-token create` (43 characters, base64url).
+  headers:
+    RetryAfter:
+      description: Seconds to wait.
+      schema: { type: integer }
+  responses:
+    BadRequest:
+      description: Malformed request.
+      content:
+        application/json:
+          schema: { $ref: "openapi.yaml#/components/schemas/ErrorBody" }
+    Unauthorized:
+      description: Missing, unknown, expired or revoked service token.
+      content:
+        application/json:
+          schema: { $ref: "openapi.yaml#/components/schemas/ErrorBody" }
+          examples:
+            unauthorized: { externalValue: examples-ops/error-unauthorized.json }
+    Forbidden:
+      description: Not a loopback peer, a forwarded request, or a token without the needed scope.
+      content:
+        application/json:
+          schema: { $ref: "openapi.yaml#/components/schemas/ErrorBody" }
+          examples:
+            forbidden: { externalValue: examples-ops/error-forbidden.json }
+    TooManyRequests:
+      description: Per-token rate or concurrency limit reached.
+      headers:
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content:
+        application/json:
+          schema: { $ref: "openapi.yaml#/components/schemas/ErrorBody" }
+  schemas:
+    OpsFeedStatus:
+      type: object
+      required: [name, source, intervalSeconds, consecutiveFailures]
+      properties:
+        name: { type: string, description: "metar, taf, sigmet, stations, advisory, notam." }
+        source: { type: string, description: "The source's provider name (noaa, noaa-tg, faa-nms)." }
+        intervalSeconds: { type: integer }
+        lastSuccessAt: { $ref: "openapi.yaml#/components/schemas/Time" }
+        consecutiveFailures: { type: integer }
+        lastFullLoadAt:
+          $ref: "openapi.yaml#/components/schemas/Time"
+          description: NOTAM feed only. When the last full load was pulled.
+    OpsStatusResponse:
+      type: object
+      required: [schemaVersion, version, publicBaseURL, now, feeds, counts, changeSeq, horizons, features]
+      properties:
+        schemaVersion: { $ref: "openapi.yaml#/components/schemas/SchemaVersion" }
+        version: { type: string }
+        publicBaseURL: { type: string }
+        now: { $ref: "openapi.yaml#/components/schemas/Time" }
+        feeds: { type: array, items: { $ref: "#/components/schemas/OpsFeedStatus" } }
+        counts:
+          type: object
+          additionalProperties: { type: integer }
+          description: Products with status `active`, per kind.
+        changeSeq: { type: integer, description: The current product change number. }
+        horizons:
+          type: object
+          additionalProperties: { type: integer }
+          description: Change numbers below which a NOTAM or advisory cursor has expired.
+        features: { type: array, items: { type: string } }
+    OpsNotamSearchResponse:
+      type: object
+      required: [schemaVersion, notams, more, fields, coverage]
+      properties:
+        schemaVersion: { $ref: "openapi.yaml#/components/schemas/SchemaVersion" }
+        notams: { type: array, items: { $ref: "openapi.yaml#/components/schemas/Notam" } }
+        more: { type: boolean }
+        nextCursor: { type: string }
+        fields: { type: string, enum: [summary, full] }
+        coverage: { $ref: "openapi.yaml#/components/schemas/Coverage" }
+    Corridor:
+      type: object
+      description: Exactly one of `polyline` and `encoded`, 2 to 2,000 points. Answers carry `encoded`.
+      properties:
+        polyline:
+          type: array
+          items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+          description: "`[lat, lon]` pairs."
+        encoded: { type: string, description: Encoded polyline (precision 5). }
+        halfWidthNM: { type: integer, minimum: 1, maximum: 1000, default: 300 }
+    OpsWatchRequest:
+      type: object
+      description: At least one of `airports`, `firs`, `corridor`.
+      properties:
+        airports: { type: array, items: { $ref: "openapi.yaml#/components/schemas/ICAO" } }
+        firs: { type: array, items: { $ref: "openapi.yaml#/components/schemas/ICAO" } }
+        corridor: { $ref: "#/components/schemas/Corridor" }
+        limits: { $ref: "openapi.yaml#/components/schemas/WeatherLimits" }
+        validUntil:
+          $ref: "openapi.yaml#/components/schemas/Time"
+          description: In the future, before 2100. Absent means no expiry.
+        products:
+          type: array
+          items: { type: string, enum: [metar, taf, notam, sigmet, vaa, tca] }
+          description: Default all.
+    OpsWatch:
+      type: object
+      required: [name, airports, firs, products, lastSeq, createdAt, updatedAt]
+      properties:
+        name: { type: string }
+        airports: { type: array, items: { $ref: "openapi.yaml#/components/schemas/ICAO" } }
+        firs: { type: array, items: { $ref: "openapi.yaml#/components/schemas/ICAO" } }
+        corridor: { $ref: "#/components/schemas/Corridor" }
+        limits: { $ref: "openapi.yaml#/components/schemas/WeatherLimits" }
+        products: { type: array, items: { type: string } }
+        validUntil:
+          $ref: "openapi.yaml#/components/schemas/Time"
+          description: Absent when the watch does not expire.
+        lastSeq: { type: integer, description: The watch's last event number. }
+        createdAt: { $ref: "openapi.yaml#/components/schemas/Time" }
+        updatedAt: { $ref: "openapi.yaml#/components/schemas/Time" }
+    OpsWatchResponse:
+      type: object
+      required: [schemaVersion, watch]
+      properties:
+        schemaVersion: { $ref: "openapi.yaml#/components/schemas/SchemaVersion" }
+        watch: { $ref: "#/components/schemas/OpsWatch" }
+        created: { type: boolean, description: "PUT only: true when the watch is new." }
+    OpsWatchesResponse:
+      type: object
+      required: [schemaVersion, watches]
+      properties:
+        schemaVersion: { $ref: "openapi.yaml#/components/schemas/SchemaVersion" }
+        watches: { type: array, items: { $ref: "#/components/schemas/OpsWatch" } }

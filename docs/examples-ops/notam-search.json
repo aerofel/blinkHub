@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "notams": [
+    {
+      "id": { "series": "A", "number": 1380, "year": 2026 },
+      "location": "NFFN",
+      "action": "new",
+      "qCode": "QMRLC",
+      "validFrom": "2026-11-11T03:02:00Z",
+      "validTo": "2026-12-31T05:00:00Z",
+      "isPermanent": false,
+      "isEstimatedEnd": false,
+      "publishedAt": "2026-11-11T03:02:00Z",
+      "raw": "A1380/26 NOTAMN\nQ) NFFF/QMRLC/IV/NBO/A/000/999/1745S17727E005\nA) NFFN B) 2611110302 C) 2612310500\nE) RWY 02/20 CLSD DUE WIP",
+      "source": { "provider": "faa-nms", "fetchedAt": "2026-12-01T08:37:04Z" },
+      "designator": "A1380/26",
+      "fir": "NFFF",
+      "q": { "traffic": "IV", "purpose": "NBO", "scope": "A", "lowerFL": 0, "upperFL": 999, "lat": -17.75, "lon": 177.45, "radiusNM": 5 }
+    }
+  ],
+  "more": true,
+  "nextCursor": "c1.4815162",
+  "fields": "summary",
+  "coverage": "complete"
+}

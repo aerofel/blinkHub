@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "watch": {
+    "name": "pacific",
+    "airports": ["NWWW", "NFFN"],
+    "firs": ["NFFF"],
+    "corridor": { "encoded": "fvjeCsmnu^g~b|@rcy^", "halfWidthNM": 150 },
+    "limits": { "minCeilingFt": 400, "minVisibilityM": 1500 },
+    "products": ["notam", "sigmet", "vaa", "tca"],
+    "lastSeq": 0,
+    "createdAt": "2026-12-03T05:41:00Z",
+    "updatedAt": "2026-12-03T05:41:00Z"
+  },
+  "created": true
+}

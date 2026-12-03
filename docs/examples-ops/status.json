@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "version": "2026.12.4",
+  "publicBaseURL": "https://hub.blink.aero/v1",
+  "now": "2026-12-03T05:40:12Z",
+  "feeds": [
+    { "name": "metar", "source": "noaa", "intervalSeconds": 120, "lastSuccessAt": "2026-12-03T05:39:02Z", "consecutiveFailures": 0 },
+    { "name": "taf", "source": "noaa", "intervalSeconds": 300, "lastSuccessAt": "2026-12-03T05:36:10Z", "consecutiveFailures": 0 },
+    { "name": "sigmet", "source": "noaa", "intervalSeconds": 120, "lastSuccessAt": "2026-12-03T05:39:30Z", "consecutiveFailures": 0 },
+    { "name": "stations", "source": "noaa", "intervalSeconds": 86400, "lastSuccessAt": "2026-12-02T23:10:00Z", "consecutiveFailures": 0 },
+    { "name": "advisory", "source": "noaa-tg", "intervalSeconds": 300, "lastSuccessAt": "2026-12-03T05:35:40Z", "consecutiveFailures": 0 },
+    { "name": "notam", "source": "faa-nms", "intervalSeconds": 210, "lastSuccessAt": "2026-12-03T05:38:20Z", "consecutiveFailures": 0, "lastFullLoadAt": "2026-12-02T23:00:05Z" }
+  ],
+  "counts": { "metar": 5612, "taf": 2904, "notam": 41022, "sigmet": 135, "advisory": 11 },
+  "changeSeq": 811402,
+  "horizons": { "notam": 702118, "advisory": 690001 },
+  "features": ["status", "weather", "notams", "notam-search", "sigmets", "advisories", "watches"]
+}

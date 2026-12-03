@@ -1,0 +1,7 @@
+{
+  "airports": ["NWWW", "NFFN"],
+  "firs": ["NFFF"],
+  "corridor": { "encoded": "fvjeCsmnu^g~b|@rcy^", "halfWidthNM": 150 },
+  "limits": { "minCeilingFt": 400, "minVisibilityM": 1500 },
+  "products": ["notam", "sigmet", "vaa", "tca"]
+}

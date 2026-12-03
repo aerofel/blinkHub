@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "error": { "code": "forbidden", "message": "the operator API is local only" } }

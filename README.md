@@ -89,6 +89,8 @@ blinkhub notam import <file>                             # import a downloaded f
 blinkhub apns add-key --team-id <TEAMID> --key-id <KEYID> # an APNs key (the .p8 comes from systemd credentials)
 blinkhub apns app <slug> --key <KEYID> [--topic <topic>]  # the key and topic an app pushes with
 blinkhub apns list | blinkhub apns disable <KEYID>
+blinkhub ops-token create --name <consumer> [--scopes read,watch] [--expires-days N] [--note <text>]  # printed once
+blinkhub ops-token list | blinkhub ops-token revoke <tokenID>
 blinkhub routes
 ```
 
@@ -117,13 +119,38 @@ On the server, run them against one instance with its environment: `deploy/cli.s
 Every JSON answer carries a weak `ETag` (a matching `If-None-Match` gets `304`), `Cache-Control: private, no-cache`
 and `Blinkhub-Digest: sha-256=:<base64>:`.
 
+## Operator API (`/ops/v1`)
+
+Read-only views and named watches for trusted tools on the same machine: [`docs/ops-openapi.yaml`](docs/ops-openapi.yaml)
+(examples in `docs/examples-ops/`). Not part of the app contract.
+
+- Off unless `OPS_API_ENABLED=true`. Served on the instance's loopback port only and never proxied; a peer that is
+  not a loopback address, or a request with a forwarding header, gets `403`.
+- Service tokens (`blinkhub ops-token create`), separate from device tokens: shown once, stored as a SHA-256, scopes
+  `read` and `watch`. Device tokens are refused here and service tokens on `/v1`. Per token: `OPS_REQUESTS_PER_MINUTE`
+  (default 120) and 4 requests in flight. A rotation keeps the consumer name: create the new token, switch, revoke the
+  old one; the watches belong to the name.
+- No endpoint makes blinkHub call a data provider; no answer holds device, app, chat or account data.
+
+| Method and path | Scope | Purpose |
+|---|---|---|
+| `GET /ops/v1/status` | read | feeds (last success, failures, last full NOTAM load), active products per kind, change number |
+| `GET /ops/v1/weather`, `/notams`, `/sigmets`, `/advisories` | read | the `/v1` read handlers, unchanged |
+| `GET /ops/v1/notams/search` | read | NOTAMs in force by text, Q-code, location, FIR, series, publication time; pages; 3 s statement timeout |
+| `GET /ops/v1/watches`, `GET /ops/v1/watches/{name}` | watch | the consumer's named watches |
+| `PUT`, `DELETE /ops/v1/watches/{name}` | watch | create or replace (scope changes give events), delete |
+
+A watch is a subscription owned by the operator (`owner_kind = 'operator'`), matched by the same engine as the app's
+flight subscriptions; its `lastSeq` is the stored "what changed since" position. Push and the device API ignore it.
+
 ## Configuration
 
 Environment variables, listed in `.env.example`. Required: `DATABASE_HOST` (loopback only: the database connection
 runs without TLS), `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `BLINKHUB_PORT`,
 `BLINKHUB_PUBLIC_BASE_URL`, `HTTP_USER_AGENT`. Optional groups: `NMS_*` (NOTAM provider, off unless
 `NMS_ENABLED=true`), `TELEGRAM_*` (off while the token is empty), `ATTEST_ALLOW_DEVELOPMENT`, `APNS_ENABLED` (push;
-off by default; keys come from `$CREDENTIALS_DIRECTORY`, see `deploy/README.md`). A missing or malformed
+off by default; keys come from `$CREDENTIALS_DIRECTORY`, see `deploy/README.md`), `OPS_API_ENABLED` and
+`OPS_REQUESTS_PER_MINUTE` (operator API; off by default). A missing or malformed
 value stops the process with a message that names the variable, never its value. On the server the values live in
 root-only environment files outside the repository.
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — Operator API
+
+- `/ops/v1` for trusted tools on the same machine, off unless `OPS_API_ENABLED=true`: loopback peers only, any
+  forwarding header refused (`403`), never proxied. Service tokens (migration `M020_ServiceToken`, table
+  `service_token`: SHA-256 only, scopes `read`/`watch`, optional expiry, revocation), separate from device tokens in
+  both directions; per-token rate (`OPS_REQUESTS_PER_MINUTE`, default 120) and 4 requests in flight.
+- `GET /ops/v1/status` (feeds, last full NOTAM load, active products per kind, change number, purge horizons);
+  `/weather`, `/notams`, `/sigmets`, `/advisories` (the `/v1` handlers); `GET /ops/v1/notams/search` (text, Q-code,
+  locations, FIRs, series, publication time, `validAt`; keyset pages; summary texts; 3 s statement timeout).
+- Named watches: `GET`, `PUT`, `DELETE /ops/v1/watches[/{name}]` on operator-owned subscriptions (`owner_kind =
+  'operator'`, `owner_ref` = the consumer), matched by the subscription engine; a scope change appends `new`/`remove`
+  events; no expiry unless `validUntil`; at most 20 per consumer.
+- `blinkhub ops-token create | list | revoke`. `docs/ops-openapi.yaml` with examples in `docs/examples-ops/` (decoded by
+  the tests). `SubscriptionController.validate` takes an optional maximum validity (unchanged for devices).
+
 ## Unreleased — Phase 5 (stream and push)
 
 - `GET /v1/stream` (WebSocket, Bearer on the upgrade): catch-up after `after` coalesced as on `/changes` with items

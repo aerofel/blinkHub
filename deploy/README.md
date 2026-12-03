@@ -113,6 +113,19 @@ journalctl -u blinkhub@test | grep 'APNs keys loaded'                       # na
 A device then registers its token with `PUT /v1/devices/{deviceID}`; `POST /v1/devices/{deviceID}/push-test` sends
 one test alert. Rotation: replace the file (or add a key and point the app at it) and restart.
 
+## Operator API (local tools)
+
+Off unless switched on per instance. Apache proxies only `/v1/` and `/test/v1/`, so `/ops/v1` stays on the loopback
+port; the application also refuses forwarded requests.
+
+1. Add `OPS_API_ENABLED=true` to `/etc/blinkhub/<instance>.env` (keep a dated copy first), then
+   `sudo systemctl restart blinkhub@<instance>`.
+2. `deploy/cli.sh <instance> ops-token create --name <consumer> --scopes read,watch --note "<what uses it>"`: the
+   token is printed once; hand it to the consumer's own credential store, never to a file in this repository.
+3. Check: `curl -s -H @<file holding the Authorization line> http://127.0.0.1:<port>/ops/v1/status` answers `200`
+   (never put the token on a command line); the same path through the public host name is not proxied.
+4. Rotation: create a new token with the same `--name`, switch the consumer, then `ops-token revoke <old id>`.
+
 ## Rolling back by hand
 
 ```bash
