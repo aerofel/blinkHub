@@ -21,7 +21,7 @@ struct MetaController: RouteCollection {
         }
         return MetaResponse(
             version: s.config.version,
-            features: ["etag", "digest", "corridor", "advisories", "subscriptions", "stream"]
+            features: ["etag", "digest", "corridor", "advisories", "subscriptions", "stream", "bundles"]
                 + (s.nms != nil ? ["notams"] : []) + (s.push != nil ? ["push"] : []),
             limits: .init(maxIDs: Self.maxIDs, requestsPerMinute: s.deviceLimiter.limit),
             apps: apps.map(\.bundleID), feeds: feeds)

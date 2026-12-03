@@ -54,7 +54,7 @@ struct Housekeeping: Sendable {
 
     struct PurgeCounts: Sendable, Equatable {
         var metar = 0, taf = 0, sigmet = 0, notam = 0, advisory = 0, challenges = 0, tokens = 0, runs = 0
-        var subscriptions = 0, events = 0, pushTokens = 0
+        var subscriptions = 0, events = 0, pushTokens = 0, bundles = 0
     }
 
     /// Deletes rows past retention, in batches. The latest and previous TAF of a station are always kept.
@@ -91,6 +91,7 @@ struct Housekeeping: Sendable {
             """)
         (counts.subscriptions, counts.events) = try await purgeSubscriptions(now: now)
         counts.pushTokens = try await clearInvalidPushTokens(sql, before: now - 30 * 24 * h)
+        counts.bundles = try await purgeBundles(sql, now: now)
         return counts
     }
 
@@ -117,6 +118,14 @@ struct Housekeeping: Sendable {
             try await sql.raw("DELETE FROM subscription_event WHERE created_at < \(bind: cutoff)").run()
             return (gone, old)
         }
+    }
+
+    /// Snapshot bundles past their lifetime (plan §21): a download after that answers 410 anyway.
+    private func purgeBundles(_ sql: any SQLDatabase, now: Date) async throws -> Int {
+        let n = try await sql.raw("SELECT COUNT(*) AS n FROM bundle WHERE expires_at < \(bind: now)").all().first?
+            .decode(column: "n", as: Int.self) ?? 0
+        if n > 0 { try await sql.raw("DELETE FROM bundle WHERE expires_at < \(bind: now)").run() }
+        return n
     }
 
     /// APNs tokens marked invalid more than 30 days ago are cleared (plan §20); the mark stays for diagnosis.

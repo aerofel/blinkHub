@@ -94,9 +94,14 @@ struct SubscriptionController: RouteCollection {
     func snapshot(req: Request) async throws -> SnapshotResponse {
         let session = try req.auth.require(DeviceSession.self)
         let id = try Self.subscriptionID(req.parameters.get("id"))
+        return try await Self.snapshot(id, device: session.deviceID, req: req)
+    }
+
+    /// The snapshot of a device's subscription at the start of the current minute; also the body of its bundle.
+    static func snapshot(_ id: UUID, device: UUID, req: Request) async throws -> SnapshotResponse {
         let now = Self.minute(req.hub.now())
         let (record, held) = try await SubscriptionStore.withLock(req.db, now: req.hub.now, hub: req.hub.streams) { sql in
-            let record = try await Self.owned(id, by: session.deviceID, sql)
+            let record = try await Self.owned(id, by: device, sql)
             return (record, try await HeldItems.load(record.scope, on: sql, now: now))
         }
         let metars = held.metars.compactMap { if case .metar(let m) = $0.item { m } else { nil } }
