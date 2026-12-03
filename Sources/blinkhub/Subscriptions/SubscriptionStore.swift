@@ -7,7 +7,11 @@ import SQLKit
 /// One `subscription` row.
 struct SubscriptionRecord: Sendable {
     var id: UUID
-    var deviceID: UUID
+    /// `device` (an app install, `deviceID` set) or `operator` (operator tools, named by `ownerRef`). The matcher does
+    /// not look at the owner: every live subscription gets events.
+    var ownerKind: String
+    var ownerRef: String?
+    var deviceID: UUID?
     var flightKey: String
     var scope: SubscriptionScope
     var packageCreatedAt: Date?
@@ -63,8 +67,8 @@ enum SubscriptionStore {
     }
 
     static let columns: SQLQueryString = """
-        id, device_id, flight_key, airports, firs, corridor, half_width_nm, package_created_at, limits, products,
-        valid_until, last_seq, purged_seq, expired_at
+        id, owner_kind, owner_ref, device_id, flight_key, airports, firs, corridor, half_width_nm, package_created_at,
+        limits, products, valid_until, last_seq, purged_seq, expired_at
         """
 
     static func record(_ r: any SQLRow) throws -> SubscriptionRecord {
@@ -77,7 +81,9 @@ enum SubscriptionStore {
             .flatMap { try? JSONDecoder().decode(WeatherLimits.self, from: Data($0.utf8)) }
         return SubscriptionRecord(
             id: try r.decode(column: "id", as: UUID.self),
-            deviceID: try r.decode(column: "device_id", as: UUID.self),
+            ownerKind: try r.decode(column: "owner_kind", as: String.self),
+            ownerRef: try r.decode(column: "owner_ref", as: String?.self),
+            deviceID: try r.decode(column: "device_id", as: UUID?.self),
             flightKey: try r.decode(column: "flight_key", as: String.self),
             scope: SubscriptionScope(airports: try list("airports"), firs: try list("firs"), corridor: corridor,
                                      halfWidthNM: try r.decode(column: "half_width_nm", as: Int.self),

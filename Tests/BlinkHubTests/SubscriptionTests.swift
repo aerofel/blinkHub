@@ -325,6 +325,36 @@ extension DatabaseTests {
             }
         }
 
+        @Test func `An operator subscription gets events from the same matcher and is invisible to devices`() async throws {
+            try await withTestApp(dependencies: dependencies) { app in
+                let (token, _) = try await prepare(app)
+                let sql = app.db as! any SQLDatabase
+                let id = UUID()
+                try await sql.raw("""
+                    INSERT INTO subscription (id, owner_kind, owner_ref, flight_key, airports, firs, products, valid_until,
+                      created_at, updated_at)
+                    VALUES (\(bind: id), 'operator', 'watch-nwww', 'watch', '["NWWW"]', '[]', '["notam"]',
+                      \(bind: clock.now + 3600), \(bind: clock.now), \(bind: clock.now))
+                    """).run()
+                // A non-device owner must name itself.
+                await #expect(throws: (any Error).self) {
+                    try await sql.raw("""
+                        INSERT INTO subscription (id, owner_kind, flight_key, airports, firs, products, valid_until,
+                          created_at, updated_at)
+                        VALUES (\(bind: UUID()), 'operator', 'x', '[]', '[]', '[]', \(bind: clock.now), \(bind: clock.now),
+                          \(bind: clock.now))
+                        """).run()
+                }
+                try await SubscriptionStore.withLock(app.db, now: clock.function) { _ in }  // matcher starts here
+                try await SubData.write(app, [SubData.notam(8, at: "NWWW", published: clock.now)], now: clock.function)
+                try await SubscriptionStore.withLock(app.db, now: clock.function) { _ in }
+                let record = try #require(try await SubscriptionStore.find(id: id, sql))
+                #expect(record.ownerKind == "operator" && record.ownerRef == "watch-nwww" && record.lastSeq == 1)
+                let res = try await Self.send(app, .GET, "v1/changes?subscription=\(id.uuidString)&after=0", token: token)
+                #expect(res.status == .notFound)
+            }
+        }
+
         @Test func `Long gaps page at 300 events`() async throws {
             try await withTestApp(dependencies: dependencies) { app in
                 let (token, _) = try await prepare(app)

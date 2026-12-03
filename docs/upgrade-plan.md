@@ -1960,9 +1960,16 @@ Design points settled here:
   (the matcher reads all live subscriptions into memory; `subscription_location` is not needed at this scale),
   `corridor` stored as an encoded polyline, `purged_seq` (highest purged event, for `410`), `expired_at` (the
   `subscription.expired` event was written). `subscription_event` as in §5.5.
-- **Later use by operator tools** (the MCP plan): a watch list is a subscription owned by an administrator-created
-  device, and "what changed since" is `/changes` with a stored `lastSeq`; the scope matcher and the item loaders are
-  plain functions, so nothing here needs to change for them.
+- **Owners** (M010): a subscription has `owner_kind` (`device`, or `operator` for the operator tools' watches and alert
+  rules) and `owner_ref` (the owner's name for it; required unless `device`). The matcher ignores the owner, so
+  operator watches reuse the same engine; the device API only ever sees `device` subscriptions.
+- **Later use by operator tools** (the MCP plan): a named watch is an `operator` subscription; its event `seq` is the
+  stored server-side cursor ("what changed since" = the events after it, coalesced as in `/changes`). A raw cursor over
+  products is also available without a subscription: `product.change_seq` (current value in `writer_state`), read with
+  the same loader as the matcher (`StoredItems.changed(after:upTo:…)`), with the purge horizons in `worker_state`
+  deciding when such a cursor is too old.
+- **Daily NOTAM full load**: unchanged NOTAMs keep their change number (the writer compares `raw_sha256`), so a full
+  load gives subscribers no events; only NOTAMs it ends or changes do. Tested end to end through the feed.
 
 ### A. Core (no Vapor)
 

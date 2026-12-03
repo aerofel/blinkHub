@@ -53,9 +53,9 @@ struct SubscriptionController: RouteCollection {
                 }
                 let id = UUID()
                 try await sql.raw("""
-                    INSERT INTO subscription (id, device_id, flight_key, airports, firs, products, valid_until,
+                    INSERT INTO subscription (id, owner_kind, device_id, flight_key, airports, firs, products, valid_until,
                       created_at, updated_at)
-                    VALUES (\(bind: id), \(bind: device), \(bind: flightKey), '[]', '[]', '[]', \(bind: now),
+                    VALUES (\(bind: id), 'device', \(bind: device), \(bind: flightKey), '[]', '[]', '[]', \(bind: now),
                       \(bind: now), \(bind: now))
                     """).run()
                 try await sql.raw("UPDATE subscription SET \(fields) WHERE id = \(bind: id)").run()
@@ -291,7 +291,8 @@ struct SubscriptionController: RouteCollection {
 
     /// The subscription when it belongs to the device; 404 otherwise (another device's id is not revealed).
     static func owned(_ id: UUID, by device: UUID, _ sql: any SQLDatabase) async throws -> SubscriptionRecord {
-        guard let record = try await SubscriptionStore.find(id: id, sql), record.deviceID == device else {
+        guard let record = try await SubscriptionStore.find(id: id, sql), record.ownerKind == "device",
+              record.deviceID == device else {
             throw APIError(status: .notFound, code: "not_found", message: "no such subscription")
         }
         return record
