@@ -1946,8 +1946,8 @@ Design points settled here:
   as crossing when below), otherwise `info`; TAFs use their worst ceiling and visibility. SIGMET and advisory `new`
   are `caution`. `cancel` and `remove` are `info`, except a NOTAMC (`caution`).
 - **Snapshot**: `{ subscriptionID, lastSeq, asOf, metars, tafs, notams, sigmets, advisories, weatherCoverage,
-  notamCoverage, sigmetsComplete, advisoriesComplete, inventory }`, ordered deterministically, so the same state gives
-  the same bytes (weak ETag, `304` on a retry). It depends only on the subscription's scope and the data, which is what
+  notamCoverage, sigmetsComplete, advisoriesComplete, inventory }`, ordered deterministically and evaluated at
+  the start of the current minute (`asOf`), so a retry within the minute gets the same bytes (weak ETag, `304`). It depends only on the subscription's scope and the data, which is what
   a later immutable, pre-compressed, resumable bundle (§6.8, Phase 7) needs; Range support is not built now.
 - **Inventory**: `{ count, digest }` over the NOTAMs, SIGMETs and advisories the subscription holds at `asOf` (those
   are the sets that only events change; METAR/TAF heal themselves with the next issue). Keys `notam|<location>|<series>

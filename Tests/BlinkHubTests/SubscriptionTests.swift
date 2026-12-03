@@ -246,6 +246,14 @@ extension DatabaseTests {
                 #expect(client.inventory == second.inventory)
                 #expect(delta.inventory == second.inventory)
                 #expect(Set(second.notams.map(\.id.number)) == [3, 10])
+                // A retry within the minute gets the same bytes: 304 on the ETag.
+                clock.advance(20)
+                let again = try await Self.send(app, .GET, "v1/subscriptions/\(sub.subscriptionID)/snapshot", token: token)
+                let etag = try #require(again.headers.first(name: .eTag))
+                var revalidated: TestingHTTPResponse?
+                try await app.testing().test(.GET, "v1/subscriptions/\(sub.subscriptionID)/snapshot",
+                                             headers: ["Authorization": "Bearer \(token)", "If-None-Match": etag]) { revalidated = $0 }
+                #expect(revalidated?.status == .notModified)
                 _ = n3
 
                 // Without inline the events are hints; an empty delta is tiny.

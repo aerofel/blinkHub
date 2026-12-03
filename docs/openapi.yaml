@@ -414,8 +414,8 @@ paths:
       description: |
         Read in one database snapshot with the event sequence: apply it, then read `/changes` from `lastSeq`. Weather as
         `/weather` (latest METAR, latest and previous TAF), NOTAMs as `/notams` (NOTAMN and NOTAMR in effect or to
-        come), SIGMETs and advisories in the scope. The same state gives the same bytes, so a retry with
-        `If-None-Match` gets `304`. `inventory` covers the NOTAMs, SIGMETs and advisories (see `Inventory`).
+        come), SIGMETs and advisories in the scope. It is evaluated at the start of the current minute (`asOf`), so a
+        retry within the minute with `If-None-Match` gets `304`. `inventory` covers the NOTAMs, SIGMETs and advisories (see `Inventory`).
       parameters:
         - name: id
           in: path

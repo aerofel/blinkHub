@@ -94,7 +94,7 @@ struct SubscriptionController: RouteCollection {
     func snapshot(req: Request) async throws -> SnapshotResponse {
         let session = try req.auth.require(DeviceSession.self)
         let id = try Self.subscriptionID(req.parameters.get("id"))
-        let now = req.hub.now()
+        let now = Self.minute(req.hub.now())
         let (record, held) = try await SubscriptionStore.withLock(req.db, now: req.hub.now) { sql in
             let record = try await Self.owned(id, by: session.deviceID, sql)
             return (record, try await HeldItems.load(record.scope, on: sql, now: now))
@@ -134,7 +134,7 @@ struct SubscriptionController: RouteCollection {
         }
         let inline = try Self.flag(req, "inline")
         let wantsInventory = try Self.flag(req, "inventory")
-        let now = req.hub.now()
+        let now = Self.minute(req.hub.now())
         let limit = Self.maxEventsPerAnswer
 
         return try await SubscriptionStore.withLock(req.db, now: req.hub.now) { sql -> ChangesResponse in
@@ -194,6 +194,12 @@ struct SubscriptionController: RouteCollection {
             return ChangesResponse(events: events, lastSeq: lastSeq, more: more,
                                    asOf: inventory == nil ? nil : now, inventory: inventory)
         }
+    }
+
+    /// The start of the minute: the snapshot and the inventory are evaluated (and dated `asOf`) there, so a retry
+    /// within the minute gets the same bytes, hence the same ETag and a `304`.
+    static func minute(_ date: Date) -> Date {
+        Date(timeIntervalSince1970: (date.timeIntervalSince1970 / 60).rounded(.down) * 60)
     }
 
     // MARK: - Validation
