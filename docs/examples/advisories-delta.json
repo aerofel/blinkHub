@@ -6,5 +6,6 @@
   ],
   "cursor": "MS40MjMwLjNmOWMxYzA0ZTFkNWE3Yjg",
   "fullReload": false,
-  "complete": true
+  "complete": true,
+  "notices": ["supplementary", "noaa-tg"]
 }

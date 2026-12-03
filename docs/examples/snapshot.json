@@ -144,5 +144,8 @@
   "inventory": {
     "count": 2,
     "digest": "3f9a1c0b7d2e4a56"
-  }
+  },
+  "notices": ["supplementary", "noaa", "noaa-tg", "faa-nms"],
+  "feeds": { "advisory": "2026-12-01T07:10:00Z", "metar": "2026-12-01T07:14:00Z", "notam": "2026-12-01T07:13:00Z",
+             "sigmet": "2026-12-01T07:14:00Z", "taf": "2026-12-01T07:10:00Z" }
 }

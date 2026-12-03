@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Phase 6 (data-source notices)
+
+- `GET /v1/meta` gains `notices` (`version`, items `supplementary`, `noaa`, `noaa-tg`, `faa-nms` with title and text,
+  plan §12.5) and `feeds` (each served feed's provider and last successful check, to the minute, from
+  `feed_state.last_ok_at`).
+- `/weather`, `/sigmets`, `/notams`, `/advisories` and the snapshot name the notices that apply (`notices`, ids); the
+  snapshot and `/changes` carry `feeds` (last check per feed of the subscription's products) for the data age.
+  Pull answers carry no times so that their `ETag` stays valid. Additive; no migration.
+
 ## Unreleased — Operator API
 
 - `/ops/v1` for trusted tools on the same machine, off unless `OPS_API_ENABLED=true`: loopback peers only, any

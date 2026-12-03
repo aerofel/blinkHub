@@ -15,5 +15,6 @@
       "isAmended": false, "isCorrected": false, "isCancelled": false,
       "source": { "provider": "noaa", "fetchedAt": "2026-12-01T05:05:00Z" } }
   ],
-  "coverage": { "NWWW": "complete", "ZZZZ": "none" }
+  "coverage": { "NWWW": "complete", "ZZZZ": "none" },
+  "notices": ["supplementary", "noaa"]
 }

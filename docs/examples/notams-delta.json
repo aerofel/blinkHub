@@ -25,5 +25,6 @@
   ],
   "cursor": "MS4xMjM0NjAuTkZGTk5aQUEu",
   "fullReload": false,
-  "coverage": { "NFFN": "complete", "NZAA": "complete" }
+  "coverage": { "NFFN": "complete", "NZAA": "complete" },
+  "notices": ["supplementary", "faa-nms"]
 }

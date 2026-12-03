@@ -14,5 +14,6 @@
       "raw": "WSPF21 NTAA 010600\nNTTT SIGMET 05 VALID 010600/011000 NTAA-\nNTTT TAHITI FIR EMBD TS OBS N OF S10 TOP FL450 STNR NC=",
       "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:02:30Z" } }
   ],
-  "complete": true
+  "complete": true,
+  "notices": ["supplementary", "noaa"]
 }

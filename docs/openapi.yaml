@@ -4,7 +4,7 @@ info:
   version: "1"
   summary: Aviation weather, SIGMET, advisory and NOTAM feed for the starLOG app.
   description: |
-    Phases 1 to 5 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
+    Phases 1 to 6 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
     `schemaVersion: 1`. Within v1 only additive changes are made; clients ignore fields they do not know.
 
     JSON answers carry a weak `ETag` (answer `304` to a matching `If-None-Match`; a trailing `-gzip` or `-br` added by
@@ -42,7 +42,7 @@ paths:
     get:
       tags: [Service]
       operationId: getMeta
-      summary: Server version, optional features, limits and accepted apps
+      summary: Server version, optional features, limits, accepted apps, data-source notices and feed times
       security: []
       responses:
         "200":
@@ -807,7 +807,7 @@ components:
         source: { $ref: "#/components/schemas/SourceInfo" }
     WeatherResponse:
       type: object
-      required: [schemaVersion, metars, tafs, coverage]
+      required: [schemaVersion, metars, tafs, coverage, notices]
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         metars: { type: array, items: { $ref: "#/components/schemas/Metar" } }
@@ -815,13 +815,15 @@ components:
         coverage:
           type: object
           additionalProperties: { $ref: "#/components/schemas/Coverage" }
+        notices: { $ref: "#/components/schemas/NoticeIDs" }
     SigmetsResponse:
       type: object
-      required: [schemaVersion, sigmets, complete]
+      required: [schemaVersion, sigmets, complete, notices]
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         sigmets: { type: array, items: { $ref: "#/components/schemas/Sigmet" } }
         complete: { type: boolean }
+        notices: { $ref: "#/components/schemas/NoticeIDs" }
     NotamID:
       type: object
       required: [series, number, year]
@@ -878,7 +880,7 @@ components:
         location: { $ref: "#/components/schemas/ICAO" }
     NotamsResponse:
       type: object
-      required: [schemaVersion, notams, removed, cursor, fullReload, coverage]
+      required: [schemaVersion, notams, removed, cursor, fullReload, coverage, notices]
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         notams: { type: array, items: { $ref: "#/components/schemas/Notam" } }
@@ -888,6 +890,7 @@ components:
         coverage:
           type: object
           additionalProperties: { $ref: "#/components/schemas/Coverage" }
+        notices: { $ref: "#/components/schemas/NoticeIDs" }
     AdvisoryArea:
       type: object
       required: [step, text]
@@ -956,7 +959,7 @@ components:
         source: { $ref: "#/components/schemas/SourceInfo" }
     AdvisoriesResponse:
       type: object
-      required: [schemaVersion, advisories, removed, cursor, fullReload, complete]
+      required: [schemaVersion, advisories, removed, cursor, fullReload, complete, notices]
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         advisories: { type: array, items: { $ref: "#/components/schemas/Advisory" } }
@@ -964,6 +967,7 @@ components:
         cursor: { type: string }
         fullReload: { type: boolean }
         complete: { type: boolean }
+        notices: { $ref: "#/components/schemas/NoticeIDs" }
     Significance:
       type: string
       enum: [info, caution, critical]
@@ -1050,7 +1054,7 @@ components:
         digest: { type: string, pattern: "^[0-9a-f]{16}$" }
     ChangesResponse:
       type: object
-      required: [schemaVersion, events, lastSeq, more]
+      required: [schemaVersion, events, lastSeq, more, feeds]
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         events: { type: array, items: { $ref: "#/components/schemas/Event" } }
@@ -1058,10 +1062,11 @@ components:
         more: { type: boolean }
         asOf: { $ref: "#/components/schemas/Time" }
         inventory: { $ref: "#/components/schemas/Inventory" }
+        feeds: { $ref: "#/components/schemas/FeedTimes" }
     SnapshotResponse:
       type: object
       required: [schemaVersion, subscriptionID, lastSeq, asOf, validUntil, metars, tafs, notams, sigmets, advisories,
-                 weatherCoverage, notamCoverage, sigmetsComplete, advisoriesComplete, inventory]
+                 weatherCoverage, notamCoverage, sigmetsComplete, advisoriesComplete, inventory, notices, feeds]
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         subscriptionID: { type: string, format: uuid }
@@ -1082,6 +1087,8 @@ components:
         sigmetsComplete: { type: boolean }
         advisoriesComplete: { type: boolean }
         inventory: { $ref: "#/components/schemas/Inventory" }
+        notices: { $ref: "#/components/schemas/NoticeIDs" }
+        feeds: { $ref: "#/components/schemas/FeedTimes" }
     DeviceUpdateRequest:
       type: object
       properties:
@@ -1112,7 +1119,7 @@ components:
         reason: { type: string, description: "APNs' reason, for `failed` and `invalid-token`." }
     MetaResponse:
       type: object
-      required: [schemaVersion, version, features, limits, apps]
+      required: [schemaVersion, version, features, limits, apps, notices, feeds]
       properties:
         schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
         version: { type: string }
@@ -1127,6 +1134,54 @@ components:
           description: Bundle ids of the apps whose installs may register.
           type: array
           items: { type: string }
+        notices:
+          type: object
+          required: [version, items]
+          description: |
+            The data-source notices. Answers that carry data name the ones that apply by id (`notices`); fetch the
+            texts once and cache them by `version`, which changes whenever a text changes. An unknown id in an
+            answer means the cached texts are old.
+          properties:
+            version: { type: string }
+            items: { type: array, items: { $ref: "#/components/schemas/Notice" } }
+        feeds:
+          type: array
+          description: Every served feed and when it last checked its source.
+          items: { $ref: "#/components/schemas/FeedStatus" }
+    Notice:
+      type: object
+      required: [id, providers, title, text]
+      properties:
+        id: { type: string, description: "`supplementary`, or a `source.provider` value (`noaa`, `noaa-tg`, `faa-nms`)." }
+        providers:
+          type: array
+          items: { type: string }
+          description: The `source.provider` values the notice covers; empty for the notice about all data.
+        title: { type: string }
+        text: { type: string, description: Show as written. }
+    NoticeIDs:
+      type: array
+      items: { type: string }
+      description: |
+        Ids of the notices of `GET /meta` that apply to this answer: `supplementary` first, then one per provider of
+        the data the answer can hold, even when its lists are empty.
+    FeedStatus:
+      type: object
+      required: [feed, provider]
+      properties:
+        feed: { type: string, enum: [metar, taf, sigmet, advisory, notam] }
+        provider: { type: string, enum: [noaa, noaa-tg, faa-nms] }
+        updatedAt:
+          $ref: "#/components/schemas/Time"
+          description: |
+            When the feed last checked its source successfully (also when nothing had changed), to the minute.
+            Absent until the first success. The data age the app shows.
+    FeedTimes:
+      type: object
+      description: |
+        When each feed behind the subscription's products last checked its source successfully, to the minute
+        (`metar`, `taf`, `sigmet`, `advisory` for `vaa`/`tca`, `notam`). A feed without a success yet is absent.
+      additionalProperties: { $ref: "#/components/schemas/Time" }
     ChallengeRequest:
       type: object
       properties:

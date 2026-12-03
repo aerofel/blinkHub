@@ -126,5 +126,6 @@
   "cursor": "MS40MjE3LjNmOWMxYzA0ZTFkNWE3Yjg",
   "fullReload": true,
   "removed": [],
-  "schemaVersion": 1
+  "schemaVersion": 1,
+  "notices": ["supplementary", "noaa-tg"]
 }

@@ -41,5 +41,6 @@
   "removed": [],
   "cursor": "MS4xMjM0NTYuTkZGTk5aQUEu",
   "fullReload": true,
-  "coverage": { "NFFN": "complete", "NZAA": "complete" }
+  "coverage": { "NFFN": "complete", "NZAA": "complete" },
+  "notices": ["supplementary", "faa-nms"]
 }

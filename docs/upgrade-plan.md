@@ -907,6 +907,7 @@ Nothing here breaks the contract's wire objects. Items marked **change** alter s
 | 16 | "Latest and previous TAF" | "previous" exists once two issues have been seen | clarification |
 | 17 | `source.provider`: `noaa`, `faa-nms`, `blinkhub` | plus `noaa-tg` for advisories. NOTAMs must not be labelled as official FAA output in the app. | addition and clarification |
 | 18 | `401` → "sign-in needed" | `401` → the app refreshes its token with an assertion, or re-attests, silently; a message appears only if that fails | **change** in client behaviour |
+| 19 | No data-source statement | `notices` in `/meta` (texts) and on data answers (ids); `feeds` (data age) in `/meta`, snapshot and `/changes` (contract §3.1, Phase 6) | addition |
 
 ---
 
@@ -1508,7 +1509,7 @@ would affect every site on the server.
 
 **Phase 5 — Push.** WebSocket stream with resume; APNs alert and background pushes for several apps; invalid-token handling.
 
-**Phase 6 — Production.** Provider production access; production instance and certificate; backups; data-source notices in starLOG; first push to GitHub with CI.
+**Phase 6 — Production.** Provider production access; production instance and certificate; backups; data-source notices in starLOG; first push to GitHub with CI. **Done on the server (2026-12-03)**: backups by the server's nightly dump, CI (Linux tests with MariaDB, Redocly lint, gitleaks), and the notices: `GET /v1/meta` carries `notices` (texts of §12.5 by id, with a `version`) and `feeds` (each feed's last successful check from `feed_state.last_ok_at`, to the minute); `/weather`, `/sigmets`, `/notams`, `/advisories` and the snapshot name their notices by id; the snapshot and `/changes` carry the feed times of the subscription's products. Pull answers carry no times, because a time that moves every minute would defeat their `ETag`. **Still open: starLOG must display the notices and the data age** (contract §3.1).
 
 **Phase 7 — Later.** Resumable bundles; IWXXM advisories; G-AIRMET and PIREP; FIR boundaries; SIGMET cross-check against the gateway; Vapor 5 when stable.
 

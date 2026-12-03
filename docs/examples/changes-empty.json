@@ -2,5 +2,7 @@
   "schemaVersion": 1,
   "events": [],
   "lastSeq": 4,
-  "more": false
+  "more": false,
+  "feeds": { "advisory": "2026-12-01T07:40:00Z", "metar": "2026-12-01T07:44:00Z", "notam": "2026-12-01T07:43:00Z",
+             "sigmet": "2026-12-01T07:44:00Z", "taf": "2026-12-01T07:40:00Z" }
 }

@@ -21,7 +21,7 @@ API to app devices registered with Apple App Attest. It is built for aircraft on
 | 2 | VAA and TCA advisories; METAR and TAF decoders; Telegram (Bot API 10.4) | done, in production (Telegram off until a bot token is set) |
 | 4 | Flight subscriptions, `/changes`, snapshot, NOTAM corridor filter | done, in production |
 | 5 | WebSocket stream, APNs for several apps | done, on the test instance (APNs off until a key is installed) |
-| 6 | Production hardening: backups, CI, data-source notices in the app | partly done (provider production access, public repository) |
+| 6 | Production hardening: backups, CI, data-source notices | done on the server (notices and data age in `/meta` and the answers, on the test instance); the app still has to show them |
 
 ## Data sources
 
@@ -100,7 +100,7 @@ On the server, run them against one instance with its environment: `deploy/cli.s
 
 | Method and path | Auth | Purpose |
 |---|---|---|
-| `GET /v1/meta` | none | version, features, limits, accepted apps |
+| `GET /v1/meta` | none | version, features, limits, accepted apps, data-source notices, each feed's last update |
 | `POST /v1/attest/challenge` | none | one-time challenge |
 | `POST /v1/attest/register` | none | App Attest registration, returns a device token (30 days) |
 | `POST /v1/auth/token` | none | token renewal with an assertion |

@@ -1,6 +1,6 @@
 # starLOG ↔ blinkHub contract (v1, draft)
 
-Status: draft, 2026-12-01; subscriptions and events as built 2026-12-03; stream and push as built 2026-12-03 (Phase 5). Owner of the server side: blinkHub (`~/Sites/blinkHub`, Vapor 4, deployed on rbx). Owner of the client side: starLOG `BriefingKit/Live/` (Part 7 of the FLT cruise alternates plan).
+Status: draft, 2026-12-01; subscriptions and events as built 2026-12-03; stream and push as built 2026-12-03 (Phase 5); data-source notices and data age as built 2026-12-03 (Phase 6, §3.1). Owner of the server side: blinkHub (`~/Sites/blinkHub`, Vapor 4, deployed on rbx). Owner of the client side: starLOG `BriefingKit/Live/` (Part 7 of the FLT cruise alternates plan).
 
 blinkHub collects weather and NOTAMs on the server (NOAA Aviation Weather Center, FAA NMS-API with the server's credentials, other sources later). It serves them to starLOG apps and pushes changes. This document fixes the messages between the two. Anything not written here is free on either side.
 
@@ -89,6 +89,41 @@ NOTAM notes (settled on the provider's data, 2026-12-01):
 - `isEstimatedEnd: true` (item C ends with `EST`): `validTo` is an estimate, not an expiry. The server keeps serving the NOTAM after `validTo` until a NOTAMR or NOTAMC ends it (it then appears in `removed`); the client must not drop it at `validTo`. "Overdue" = `isEstimatedEnd` and `validTo` past.
 
 Polygons are `[lat, lon]` in decimal degrees, open rings (closing point omitted), longitudes in [-180, 180]. A ring may cross the antimeridian; the client splits it.
+
+### 3.1 Data-source notices and data age (as built 2026-12-03, Phase 6)
+
+The app must show where data comes from and the conditions of each source. The texts are served once, in
+`GET /v1/meta`; data answers name the ones that apply by id.
+
+```jsonc
+// GET /v1/meta (additions)
+"notices": { "version": "2026-12-03",
+             "items": [ { "id": "supplementary", "providers": [], "title": "Supplementary information", "text": "…" },
+                        { "id": "noaa", "providers": ["noaa"], "title": "METAR, TAF and SIGMET", "text": "…" },
+                        { "id": "noaa-tg", "providers": ["noaa-tg"], "title": "Volcanic ash and tropical cyclone advisories", "text": "…" },
+                        { "id": "faa-nms", "providers": ["faa-nms"], "title": "NOTAMs", "text": "…" } ] },
+"feeds": [ { "feed": "metar", "provider": "noaa", "updatedAt": "2026-12-03T05:14:00Z" }, … ]
+
+// /weather, /sigmets, /notams, /advisories, snapshot
+"notices": ["supplementary", "noaa"]
+// snapshot and /changes
+"feeds": { "metar": "2026-12-03T05:14:00Z", "notam": "2026-12-03T05:13:00Z", … }
+```
+
+- Notice ids are `supplementary` (all data) and the `source.provider` values `noaa`, `noaa-tg`, `faa-nms`. An answer
+  lists `supplementary` first, then the providers of the data it can hold, also when its lists are empty (snapshot:
+  by the subscription's `products`). Cache the texts by `notices.version`; an id the cache does not know means the
+  texts changed: fetch `/meta` again. Show the texts as written.
+- What the app shows: the `supplementary` notice wherever blinkHub data appears (for example in Settings › LIVE DATA
+  and at the foot of a briefing page); the `faa-nms` notice with every NOTAM list; the `noaa` notice with weather and
+  SIGMETs; for advisories the issuing centre (`centre`) on each advisory, plus the `noaa-tg` notice. NOTAMs must
+  never be labelled "FAA NOTAMs" or "official".
+- `feeds` gives, per feed, when blinkHub last checked the source successfully (also when nothing had changed), to the
+  minute: the age of the data. Feeds: `metar`, `taf`, `sigmet` (provider `noaa`), `advisory` (`noaa-tg`, for `vaa`
+  and `tca`), `notam` (`faa-nms`). A feed that has not succeeded yet is absent. Snapshot and `/changes` hold the
+  feeds of the subscription's products; `/meta` holds all of them. The pull endpoints carry no times, so that their
+  `ETag` stays valid; a pull-only client reads `/meta`. An old time (for example more than 15 min for `metar`) means
+  the source or blinkHub is not updating: show the age.
 
 ## 4. Pull endpoints
 
