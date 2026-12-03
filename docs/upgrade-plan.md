@@ -2026,3 +2026,178 @@ delta a NOTAM that changed and no longer passes the filter is in `removed`.
 
 **13. Test deployment.** Deploy to test, subscribe a realistic long-haul flight (NWWW–RJAA with alternates and FIRs),
 measure snapshot and `/changes` sizes with `Accept-Encoding: gzip, deflate, br`, record them in LEARNING.md.
+
+## 20. Phase 5 task list
+
+Push: the WebSocket stream with resume, APNs alert and background pushes for several apps, invalid-token handling
+(contract §5, §7; plan §6.10, §7.7). Written on 2026-12-03 on top of Phase 4: the stream and the pushes read the
+events the matcher writes (§19); there is no second event engine. Every task ends with `swift build` clean and
+`swift test` green on macOS and Linux.
+
+The client's cycle, which every task serves:
+
+1. At every launch and whenever iOS hands out a new APNs token: `PUT /v1/devices/{deviceID}` with the token and its
+   environment → `{ deviceID, apnsEnvironment, pushAvailable }`.
+2. In the foreground with a usable link: `wss://hub.blink.aero/v1/stream?subscription={id}&after={lastSeq}` (Bearer
+   header). The socket first sends what happened since `lastSeq`, then each event as it is matched. On a close the
+   client reconnects with backoff (2, 5, 15, 30, 60 s) and resumes from its `lastSeq`.
+3. In the background: an alert for a last-minute or critical NOTAM; a background push (best effort) for other
+   significant events; the next foreground `/changes` (or the socket's catch-up) is the truth.
+
+Design points settled here:
+
+- **Stream authentication: the Bearer header of the upgrade request**, checked by the same authenticator as every
+  other route before the upgrade (`401` as plain HTTP, with the contract's error body). Never a token in the URL:
+  URLs end up in logs. `URLSessionWebSocketTask` takes a `URLRequest`, so the header is free. On an open socket the
+  token, its device and its app are checked again every 5 minutes; a revoked or expired token closes the socket with
+  `4401`. Opening a socket counts as one request against the 60 per minute device limit.
+- **One socket per subscription**, as the contract's URL says: resume, `lastSeq` and gaps are per subscription, and a
+  device normally follows one flight. At most 4 open sockets per device (`429` before the upgrade). A new socket for a
+  subscription that already has one **replaces** it (the old one is closed with `4001`): after a satellite drop the
+  client reconnects long before the server notices that the old TCP connection is dead. At most 1,000 sockets per
+  instance (`503`).
+- **Catch-up is `/changes` on the socket.** After the upgrade the server sends the events after `after`, coalesced
+  exactly like `/changes` (only the last event per item, last METAR, last two TAFs per station) and with their items
+  inline (`inline=0` asks for hints only), at most 300 per batch; then every new event as it is matched. Coalescing
+  skips `seq` values, so every stream frame carries **`prevSeq`** (addition): the `seq` of the previous frame on this
+  socket, or `after` for the first. On the stream the gap rule is "`prevSeq` > `lastSeq` → `/changes` first"; a
+  client that ignores `prevSeq` only makes a redundant `/changes` call.
+- **Backpressure: pull, not queue.** Each socket keeps only its own `sentSeq`. When woken it reads its events after
+  `sentSeq` from the database, sends one batch, waits until the writes are flushed, and only then reads again. Memory
+  per socket is one batch whatever the client's speed. A batch not flushed within 30 s closes the socket (`4408`).
+  The client sends nothing but pongs: inbound frames are limited to 1 KB and ignored.
+- **Ping and idle timeout.** A ping every `ping` seconds (default 30; `ping=` 30–300 for constrained links, §6.10).
+  A socket that has not answered the previous ping when the next one is due is closed (`4408`). `URLSession` answers
+  pings by itself.
+- **Delivery is confirmed by a pong.** Right after each batch the server sends a ping; TCP keeps order, so the pong
+  proves the client received the batch (`ackedSeq`). Events acknowledged that way are never pushed. Events with no
+  socket, or sent but not acknowledged within 20 s, follow the push rules. A socket that died silently when the app
+  went to the background therefore cannot swallow an alert, and a live foreground socket keeps the phone quiet.
+- **Close codes** (the client's reaction in brackets): `1001` server restart [reconnect]; `4001` replaced by a newer
+  socket [stop this one]; `4401` token invalid [renew the token, reconnect]; `4404` subscription deleted, expired
+  (after its `subscription.expired` event) or purged [stop; `PUT` again if the flight goes on]; `4408` ping or write
+  timeout [reconnect]; `4409`, `4410` as the HTTP codes [snapshot]. Errors before the upgrade are HTTP with the error
+  body: `400`, `401`, `404`, `409` (`sequence_ahead`), `410` (`sequence_expired`), `429`, `503`.
+- **What is pushed** (per event not delivered by the stream; the device must have a valid token, its app a key, and
+  push must be on):
+  - **alert** (`apns-push-type: alert`, priority 10, `interruption-level: time-sensitive`): a NOTAM event (`new`,
+    `replace`, `cancel`) with `lastMinute` or `significance: critical` (contract §7);
+  - **background** (`content-available: 1`, priority 5): every other event of significance `caution` or `critical`
+    (a METAR/TAF crossing a limit, a new SIGMET or advisory, a NOTAM change before the package);
+  - **nothing**: `info` events (routine METAR/TAF, `remove`, ended SIGMETs and advisories): the next pull has them;
+  - **nothing stale**: an event older than 10 minutes when the dispatcher sees it (after a restart or an APNs outage)
+    is left to the next pull. A push about the state of an hour ago is worse than none.
+- **Rate limits and coalescing for satellite links.** Per subscription and dispatch pass (one pass per matcher run,
+  every 15 s): at most one alert and one background push. Several alert-worthy NOTAMs fold into one alert
+  (`"WAAA · 3 NOTAMs"`, critical first). A background push at most every 15 minutes per subscription (the app's own
+  refresh period; iOS throttles more anyway). At most 12 alerts per device per hour; beyond that they fold into the
+  next background push. APNs itself keeps only the last undelivered push per app on an offline device. Every push is
+  under 1 KB, and its `starlog` key names the newest event (its `seq` is the subscription's `lastSeq` at the time),
+  so one `/changes` brings the app up to date.
+- **Token storage.** `device.apns_token` (hex, lower case, 64–200 characters: Apple says not to assume 32 bytes),
+  `device.apns_environment` (`production` for TestFlight and App Store builds, `sandbox` for builds run from Xcode),
+  `device.apns_token_at` (new: when the token was registered, compared with the timestamp of a `410`),
+  `device.apns_invalid_at`. Registered with `PUT /v1/devices/{deviceID}` (only the bearer's own device; another id is
+  `404`). The same token held by another device of the same app (a reinstall) is cleared there. `apnsToken: null`
+  unregisters. `liveActivityPushToken` is stored and not used (reserved).
+- **Invalid tokens and APNs errors.** `410 Unregistered` (unless the token was registered after Apple's timestamp),
+  `400 BadDeviceToken` (also a sandbox token sent to production) and `400 DeviceTokenNotForTopic`: `apns_invalid_at`
+  is set and the device gets no pushes until the app registers a token again. `429 TooManyRequests`: that device
+  backs off 1 minute, doubling up to 1 hour. `5xx` or a transport error: that key and environment back off 1 s,
+  doubling up to 5 minutes, and the subscription's push position is not advanced, so the push is retried until it is
+  stale. `403 ExpiredProviderToken` / `InvalidProviderToken`: one retry with a new JWT, then the key is disabled for
+  an hour and logged by key id. Other `4xx` (a payload or topic error): logged and dropped.
+- **Several apps and keys.** `app.apns_key_id` → `apns_key` (team id, key id, credential name); `app.apns_topic`
+  (default: the bundle id). One JWT per key (ES256; header `kid`, claims `iss`, `iat`), renewed after 45 minutes
+  (Apple: not more often than every 20, not less often than every 60). One HTTP/2 client (AsyncHTTPClient) with a
+  connection per host; `api.push.apple.com` or `api.sandbox.push.apple.com` by the device's environment. One key per
+  team serves every app of the team; a second team is one more `apns_key` row and one more credential.
+- **Key material.** The `.p8` file reaches the process through systemd `LoadCredential=` (§10.3): the unit reads
+  `/etc/blinkhub/apns/<TEAMID>-<KEYID>.p8` as root and the process finds it at
+  `$CREDENTIALS_DIRECTORY/apns-<TEAMID>-<KEYID>`, readable by the service only. The key is never in the repository,
+  the database or an environment file, and never logged: errors name the key id and credential name only.
+- **Config.** `APNS_ENABLED` (default `false`): the explicit switch, so a test instance never pushes by accident.
+  Switched on with no usable key, the process logs it once and pushes nothing; the stream works without APNs.
+- **Push position.** `subscription.push_seq` (new; set to `last_seq` for existing rows so the first start pushes
+  nothing old) and `subscription.push_background_at`. One dispatcher per process, poked after every commit of the
+  subscription lock (`SubscriptionStore.withLock`) and run outside it: no network call ever holds the lock.
+- **Cleanup.** A device's APNs token is cleared 30 days after it was marked invalid and when the device is revoked.
+  Sockets close when their subscription is deleted, expires or is purged, when the token stops being valid, and on
+  shutdown (`1001`). In-memory backoff and rate counters are pruned every hour.
+- **Test push** (addition): `POST /v1/devices/{deviceID}/push-test` sends one alert to the device's own token
+  (at most one per minute) and answers what APNs said. For the app's settings screen and to check a new key.
+- **No WebSocket compression.** websocket-kit has no `permessage-deflate`, and Apache tunnels the socket untouched:
+  frames are plain JSON. On a constrained link the app keeps polling `/changes` (Brotli) as §6.10 says; `inline=0`
+  makes frames small hints. Frame sizes are measured in task 14.
+
+### A. Core (no Vapor)
+
+**1. Push policy.** `Sources/BlinkHubCore/Push/PushPolicy.swift`: the class of an event (`alert`, `background`,
+`none`), staleness, and the plan of one dispatch pass for one subscription (alerts folded, background at most every
+15 minutes, the device's alert budget).
+Accept: table tests for each kind, action, significance and `lastMinute`; folding order (critical first); stale
+events; background interval; alert budget overflow into background.
+
+**2. Payloads.** `Push/PushPayload.swift`: alert and background JSON with the `starlog` key, title and body rules,
+collapse id, and a hard limit of 4,096 bytes (the body is shortened, never the `starlog` key).
+Accept: exact JSON for each shape; a 5,000-character NOTAM gives a payload ≤ 4,096 bytes; non-ASCII text cut on a
+character boundary.
+
+**3. Wire types.** `Contract/Device.swift`: `DeviceUpdateRequest`, `DeviceResponse`, `PushTestResponse`; `Event`
+gains `prevSeq` (absent when null).
+Accept: round trips; an `Event` without `prevSeq` decodes.
+
+### B. Storage
+
+**4. Migration M011.** `device.apns_token_at`, an index on `(app_id, apns_token)`, `subscription.push_seq`
+(initialised to `last_seq`), `subscription.push_background_at`. Additive; the previous release ignores the columns.
+
+### C. Stream
+
+**5. Event reader.** The `/changes` read (events after a sequence, coalesced, items inline, `409`/`410`) moves into
+one function used by `/changes` and the stream.
+
+**6. Stream hub.** `Sources/blinkhub/Push/StreamHub.swift`: an actor holding the open sockets per subscription and
+device, poked after every subscription-lock commit; it wakes the sockets whose subscription has new events and then
+runs the push dispatcher.
+
+**7. `GET /v1/stream`.** Validation before the upgrade (`subscription`, `after`, `ping`, `inline`; owner, `409`,
+`410`, limits); the session: catch-up, live batches, `prevSeq`, ping with idle timeout, pong acknowledgement, token
+re-check, replacement, close codes; shutdown closes every socket with `1001`.
+Accept: unit tests of the session with a fake socket and clock (ping, pong, idle close, ack, write timeout); live
+tests over a real socket (resume after a gap with coalescing and `prevSeq`, `409`/`410`/`401`/`404` before the
+upgrade, replacement, `4404` on delete, a matched event reaching an open socket).
+
+### D. APNs
+
+**8. Client.** `Push/APNsClient.swift`: JWT (ES256 with swift-crypto, cached per key, renewed after 45 min), request
+headers (`authorization`, `apns-topic`, `apns-push-type`, `apns-priority`, `apns-expiration`, `apns-collapse-id`),
+host by environment, response classification (sent, invalid token with timestamp, retry later, provider token, drop),
+over `HTTPTransport` so tests use a fake.
+Accept: the JWT verifies with the public key and carries `kid`, `iss`, `iat`; headers per push type; each Apple error
+maps to its outcome; one renewal on `ExpiredProviderToken`.
+
+**9. Keys and administration.** `blinkhub apns add-key --team-id --key-id [--credential]`, `apns list`,
+`apns disable <KEYID>`, `blinkhub app push <slug> --key <KEYID> [--topic <topic>]`. Keys load from
+`$CREDENTIALS_DIRECTORY` at start when `APNS_ENABLED=true`.
+
+**10. Dispatcher.** `Push/PushDispatcher.swift`: for each device subscription with events beyond `push_seq` and not
+acknowledged by a socket, the plan of task 1, one push per class, per-app topic and key, per-device environment;
+invalid tokens marked; backoffs; `push_seq` advanced only when done.
+Accept: DB tests with a fake transport: per-app topic and key, sandbox and production hosts, quiet while a socket has
+acknowledged, push when the socket did not, invalid token marked and skipped afterwards, `5xx` retried, stale events
+dropped.
+
+**11. Device endpoints.** `PUT /v1/devices/{deviceID}` (validation, de-duplication across devices of the app,
+`pushAvailable`), `POST /v1/devices/{deviceID}/push-test` (one per minute).
+
+**12. Housekeeping.** Clear tokens 30 days after `apns_invalid_at` and on device revocation.
+
+### E. Documents and deployment
+
+**13. Documents.** Contract §5 and §7 marked 2026-12-03 (device registration, stream, close codes, `prevSeq`,
+pushes as built), OpenAPI (`/devices/{deviceID}`, `/devices/{deviceID}/push-test`, `/stream`), examples, `/v1/meta`
+features `stream` and `push`, changelog, README, the systemd drop-in for keys in `deploy/`.
+
+**14. Test deployment.** Deploy to test; over `wss://hub.blink.aero/test/v1/stream` with an administrator-issued
+device: catch-up, live event, reconnect and resume, frame sizes. APNs stays off until a key is installed.
