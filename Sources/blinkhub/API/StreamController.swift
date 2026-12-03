@@ -60,6 +60,25 @@ struct StreamController: RouteCollection {
     }
 }
 
+/// Every answer of the stream route other than `101` carries `Connection: close`. Vapor 4 leaves a connection
+/// unusable after an upgrade request answered without upgrading (its HTTP decoder has switched to the upgraded
+/// protocol), and Apache reuses backend connections: without this, every request after a refusal on that connection
+/// hangs until the proxy timeout. Errors are rendered here so the header reaches refusals from authentication too.
+struct StreamRefusalMiddleware: AsyncMiddleware {
+    func respond(to request: Request, chainingTo next: any AsyncResponder) async throws -> Response {
+        let response: Response
+        do {
+            response = try await next.respond(to: request)
+        } catch {
+            response = ContractErrorMiddleware.response(for: error, request: request)
+        }
+        if response.status != .switchingProtocols {
+            response.headers.replaceOrAdd(name: .connection, value: "close")
+        }
+        return response
+    }
+}
+
 /// A Vapor WebSocket as a stream socket.
 struct LiveSocket: StreamSocket {
     let ws: WebSocket

@@ -184,6 +184,19 @@ extension DatabaseTests {
                     #expect(res.status == .badRequest)
                     #expect(res.body.string.contains("upgrade_required"))
                 }
+                // A refused upgrade closes its connection (Vapor cannot reuse it), refusals from authentication too.
+                let nonce = Data((0 ..< 16).map { UInt8($0) }).base64EncodedString()
+                for (query, bearer, status) in [("after=0", "not-a-token", HTTPStatus.unauthorized),
+                                                 ("after=99", token, .conflict)] {
+                    try await app.testing().test(.GET, "v1/stream?subscription=\(id)&\(query)", headers: [
+                        "Authorization": "Bearer \(bearer)", "Connection": "Upgrade", "Upgrade": "websocket",
+                        "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": nonce,
+                    ]) { res in
+                        #expect(res.status == status)
+                        #expect(res.headers[.connection] == ["close"])
+                        #expect(res.headers.contentType == .json)
+                    }
+                }
             }
         }
 

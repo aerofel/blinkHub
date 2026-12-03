@@ -14,6 +14,9 @@ func routes(_ app: Application) throws {
     try authenticated.register(collection: NotamController())
     try authenticated.register(collection: AdvisoryController())
     try authenticated.register(collection: SubscriptionController())
-    try authenticated.register(collection: StreamController())
     try authenticated.register(collection: DeviceController())
+    // The stream: the same authentication, inside a middleware that closes the connection after a refused upgrade.
+    try v1.grouped(StreamRefusalMiddleware(), BearerAuthenticator(), DeviceSession.guardMiddleware(),
+                   DeviceRateLimitMiddleware())
+        .register(collection: StreamController())
 }
