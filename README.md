@@ -22,13 +22,14 @@ API to app devices registered with Apple App Attest. It is built for aircraft on
 | 4 | Flight subscriptions, `/changes`, snapshot, NOTAM corridor filter | done, in production |
 | 5 | WebSocket stream, APNs for several apps | done, on the test instance (APNs off until a key is installed) |
 | 6 | Production hardening: backups, CI, data-source notices | done on the server (notices and data age in `/meta` and the answers, on the test instance); the app still has to show them |
+| 7 | Resumable snapshot bundles, SIGMET gap filler from the gateway (§21; the other candidates skipped with reasons) | on the test instance |
 
 ## Data sources
 
 | Data | Source | Refresh |
 |---|---|---|
 | METAR, TAF, SIGMET, stations | NOAA Aviation Weather Center cache files (public) | every 1–5 min, ETag-conditional |
-| VAA, TCA | NOAA/NWS telecommunication gateway (public) | every 5 min |
+| VAA, TCA; SIGMETs missing from the AWC feed | NOAA/NWS telecommunication gateway (public) | every 5 min |
 | NOTAMs | FAA NOTAM Management Service API (account required) | full load once per 24 h, delta every 3.5 min |
 
 **NOTAM notice.** NOTAMs are obtained through the FAA NOTAM Management Service (NMS). They are not FAA data and not an

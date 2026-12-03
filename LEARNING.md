@@ -91,3 +91,41 @@
 - A non-NULL `valid_until` with an optional expiry: store a far sentinel (2100-01-01) and answer it as absent.
 - Two agents running `swift test` against one database empty each other's tables: point a second worktree at its own
   `test_*` database with `DATABASE_NAME=… swift test` (the process environment overrides `.env.testing`).
+
+## 2026-12-03 — Phase 6 (data-source notices)
+- Times in a pull answer's body defeat its `ETag`/`304` (a feed's last check moves every 1–5 min), so feed times go
+  only where the body changes anyway (snapshot, `/changes`, `/meta`), floored to the minute so retries within a
+  minute stay byte-identical. Notice texts live once in `/meta`; answers carry ids only.
+- Cost on the in-flight path: an empty `/changes` grew from 56 B to 118 B with Brotli (+62 B per poll, ~3.5 KB per
+  14 h flight at 15 min). `/meta` with the four texts: 1.8 KB plain, 761 B Brotli.
+- macOS `/usr/bin/curl` (SecureTransport build) has no Brotli: with `--compressed` and a `br` answer it writes an
+  empty file and reports 0 bytes. Measure with Homebrew curl (`/opt/homebrew/opt/curl/bin/curl`).
+- `deploy.sh` runs the test suite on rbx before switching: an OpenAPI example left uncommitted (the example test
+  compares it with the served notices) stopped a deploy, which is the intended guard.
+- The login user on rbx cannot read the instance's journal; a feed's health is visible from outside in `/v1/meta`
+  (`feeds[].updatedAt`).
+
+## 2026-12-03 — Phase 7 (bundles, SIGMET gap filler, scope)
+- Brotli 11 against Apache's Brotli 5 on the 724 KB NWWW–RJAA snapshot: 66.2 KB against 80.9 KB (−18 %); gzip 9
+  91.9 KB. Brotli 11 costs ~1.3 s on rbx (0.7 s on the Mac), so it is done once per bundle, one at a time, on the
+  thread pool. Building the snapshot itself takes ~1.7 s on test.
+- Resumable downloads: serve the compressed bytes as `application/octet-stream` with no `Content-Encoding`, so ranges
+  count stored bytes and URLSession's resume data stays valid; Apache's `mod_proxy` passes `Range`/`206` through and
+  its compression is off for `/v1/bundles/`. iOS decodes Brotli with the Compression framework
+  (`COMPRESSION_BROTLI`, iOS 15+). Vapor answers `HEAD` on a `GET` route by itself.
+- `libbrotli-dev` is already on rbx (headers, `.so`, `pkg-config libbrotlienc`); CI installs it. On the Mac,
+  Homebrew's dylibs are built for macOS 26 and the package targets 14: a harmless linker warning.
+- Adding a defaulted parameter to `AWCSigmetJSON.areas(of:)` broke every `flatMap(AWCSigmetJSON.areas(of:))`
+  reference: add an overload instead.
+- `sigmet.wire_id` is UNIQUE across sources: a second source for the same SIGMET needs its own ids (`…-ga`), which
+  also gives the client a clean `cancel` + `new` when the AWC feed catches up.
+- Gateway SIGMET listings: `ws` ~98 KB, `wv` ~52 KB, `wc` ~25 KB, no validators; the first run of the gap filler
+  fetches ~80 files sequentially (~40 s). The gateway keeps one bulletin per header, so it complements the AWC feed.
+- Scope measurements: AWC aircraft reports are North Atlantic AIREPs and US PIREPs (27 of 1,227 in the
+  Pacific/Asia/Australia over 1.5 h, none with turbulence or icing); IWXXM advisories on the gateway come only from
+  the Americas centres; Vapor 5 is still `5.0.0-beta.5` (2026-12-01).
+- Gap filler live on test: 10 of 134 served SIGMETs (7.5 %) came from the gateway after 15 min (Beirut, Mexico,
+  Ho Chi Minh, Warsaw, St Petersburg, Shanghai, Melbourne, Khabarovsk). SIGMETs issued ahead of their start are
+  missing from the AWC feed for a while: Nadi `NFFF 07` (issued 02:33 Z) reached the AWC feed between 03:14 and
+  03:26 Z and its gateway copy ended.
+- `probe.sh raw <name> <path>`: argument order matters; a reversed pair silently fetched 404s for 15 minutes.

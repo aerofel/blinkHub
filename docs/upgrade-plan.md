@@ -2298,3 +2298,9 @@ Design points:
 **8. Feed and gap rule**, DB tests with AWC and gateway fixtures (gap stored, duplicate skipped, superseded when the
 AWC feed catches up, `CNL`).
 **9. Documents and test deployment**: contract note on `noaa-tg` SIGMETs, measured gaps per day.
+
+**Done 2026-12-03** (tasks 7–9, on the test instance). First 15 minutes on test: 7 gateway copies at 03:14 Z, 10 at
+03:26 Z out of 134 SIGMETs served (7.5 %): Beirut, Mexico (MMID), Ho Chi Minh, Warsaw (2), St Petersburg, Shanghai,
+Melbourne (YMMM P12) and Khabarovsk (2). One, Nadi `NFFF 07` (issued 02:33 Z ahead of its 03:25 Z start), was
+taken over by the AWC copy within 25 minutes and its gateway copy ended, as designed. `/sigmets` grew from 92 KB to
+98 KB plain (18.7 to 19.4 KB with Brotli). A count over a full day is still to be taken.
