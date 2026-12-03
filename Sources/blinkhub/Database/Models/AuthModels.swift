@@ -50,6 +50,7 @@ final class DeviceModel: Model, @unchecked Sendable {
     @OptionalField(key: "app_version") var appVersion: String?
     @OptionalField(key: "apns_token") var apnsToken: String?
     @OptionalField(key: "apns_environment") var apnsEnvironment: String?
+    @OptionalField(key: "apns_token_at") var apnsTokenAt: Date?
     @OptionalField(key: "live_activity_token") var liveActivityToken: String?
     @OptionalField(key: "label") var label: String?
     @Field(key: "created_at") var createdAt: Date
