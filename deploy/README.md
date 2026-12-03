@@ -95,3 +95,11 @@ the previous release.
 ln -sfn /opt/blinkHub/releases/<older> /opt/blinkHub/.prod.new && mv -T /opt/blinkHub/.prod.new /opt/blinkHub/prod
 sudo systemctl restart blinkhub@prod
 ```
+
+## Backups
+
+The server's nightly offsite job dumps every MariaDB database, so both instances are covered without a job of
+their own. Only the app, device, token, watch-list, subscription and Telegram tables are irreplaceable; weather,
+SIGMETs, advisories and NOTAMs are fetched again after a restore. Releases are rebuilt from git. To restore one
+instance: stop it, load the chosen dump of its database into an empty database of the same name, then start the
+release whose migrations match the dump (`deploy.sh status` names the running one).

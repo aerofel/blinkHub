@@ -1316,6 +1316,7 @@ Enable once: `sudo a2enmod brotli` (and `proxy_wstunnel` only if `configtest` re
 - `GET /v1/status` (authenticated): per feed, time of the last success and count of consecutive failures.
 - Telegram operations alerts (§9.2) for a feed that has not succeeded for three intervals, for provider authentication or rate-limit errors, and for every deploy.
 - Backup: a nightly `mariadb-dump --single-transaction` of `blinkhub`, stored with the server's other backups. Only `app`, `apns_key`, `attested_key`, `device`, `device_token`, `watch_location` and the Telegram tables are irreplaceable; everything else can be fetched again.
+  *In place (checked 2026-12-03):* the server's existing nightly job dumps all MariaDB databases (`--single-transaction`, both instances included) offsite, with one copy per weekday; its log reports each run. Subscriptions are irreplaceable too, but the app can recreate them with one `PUT`. Restore: load the dump of the wanted day into an empty database, then start the release that matches its migrations.
 
 ### 10.7 Deploy script
 
