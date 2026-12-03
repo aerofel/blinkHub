@@ -1285,7 +1285,7 @@ components:
       type: object
       required: [feed, provider]
       properties:
-        feed: { type: string, enum: [metar, taf, sigmet, advisory, notam] }
+        feed: { type: string, enum: [metar, taf, sigmet, sigmet-gateway, advisory, notam] }
         provider: { type: string, enum: [noaa, noaa-tg, faa-nms] }
         updatedAt:
           $ref: "#/components/schemas/Time"
@@ -1296,7 +1296,7 @@ components:
       type: object
       description: |
         When each feed behind the subscription's products last checked its source successfully, to the minute
-        (`metar`, `taf`, `sigmet`, `advisory` for `vaa`/`tca`, `notam`). A feed without a success yet is absent.
+        (`metar`, `taf`, `sigmet` and `sigmet-gateway` for SIGMETs, `advisory` for `vaa`/`tca`, `notam`). A feed without a success yet is absent.
       additionalProperties: { $ref: "#/components/schemas/Time" }
     ChallengeRequest:
       type: object

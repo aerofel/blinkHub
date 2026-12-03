@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Phase 7 (SIGMET gap filler)
+
+- Feed `sigmet-gateway` (source `noaa-tg`, every 5 min): SIGMET bulletins from the gateway (`ws`, `wv`, `wc`) parsed
+  from their text; stored only when the AWC feed has no SIGMET of the same FIR, series and start of validity; ids end
+  in `-ga`…; ended (`superseded`) when the AWC feed catches up. `/sigmets` and SIGMET subscriptions name the
+  `noaa-tg` notice; notices version `2026-12-03.2`; feed times include `sigmet-gateway`.
+
 ## Unreleased — Phase 7 (resumable snapshot bundles)
 
 - `POST /v1/subscriptions/{id}/bundle` → `{ bundleID, path, size, plainSize, digest, lastSeq, asOf, expiresAt }`:

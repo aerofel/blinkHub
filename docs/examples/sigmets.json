@@ -15,5 +15,5 @@
       "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:02:30Z" } }
   ],
   "complete": true,
-  "notices": ["supplementary", "noaa"]
+  "notices": ["supplementary", "noaa", "noaa-tg"]
 }

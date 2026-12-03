@@ -71,6 +71,13 @@ These mirror starLOG's `BriefingKit` models. Names match so the client maps one 
   "isTest": false, "isFinal": false, "raw": "FVAU02 ADRM 020435\nVA ADVISORY\n…", "source": {…} }
 ```
 
+SIGMET notes (2026-12-03, Phase 7): SIGMETs come from the NOAA AWC feed (`source.provider` `"noaa"`). When the AWC
+feed lacks a SIGMET that the NOAA/NWS gateway carries (measured: about 8 % of the gateway's SIGMETs in force, from FIRs
+absent from the AWC feed), blinkHub serves the gateway copy with `source.provider` `"noaa-tg"` and an id ending in
+`-ga`, `-gb`, … (the AWC copy of the same SIGMET would end in `-a`, `-b`, …). When the AWC feed catches up, the
+gateway copy is cancelled (event `cancel`) and the AWC copy arrives as `new`. Gateway copies without a `WI` polygon
+are `undrawn`. The `noaa-tg` notice applies to them.
+
 Advisory notes (2026-12-02):
 - Source: the NOAA/NWS gateway, which relays the bulletins of all nine VAACs and seven TCACs (`source.provider`
   `"noaa-tg"`). The app shows the issuing centre, not NOAA, as the originator.
@@ -119,8 +126,8 @@ The app must show where data comes from and the conditions of each source. The t
   SIGMETs; for advisories the issuing centre (`centre`) on each advisory, plus the `noaa-tg` notice. NOTAMs must
   never be labelled "FAA NOTAMs" or "official".
 - `feeds` gives, per feed, when blinkHub last checked the source successfully (also when nothing had changed), to the
-  minute: the age of the data. Feeds: `metar`, `taf`, `sigmet` (provider `noaa`), `advisory` (`noaa-tg`, for `vaa`
-  and `tca`), `notam` (`faa-nms`). A feed that has not succeeded yet is absent. Snapshot and `/changes` hold the
+  minute: the age of the data. Feeds: `metar`, `taf`, `sigmet` (provider `noaa`), `sigmet-gateway` (`noaa-tg`, the
+  SIGMET gap filler, added 2026-12-03), `advisory` (`noaa-tg`, for `vaa` and `tca`), `notam` (`faa-nms`). A feed that has not succeeded yet is absent. Snapshot and `/changes` hold the
   feeds of the subscription's products; `/meta` holds all of them. The pull endpoints carry no times, so that their
   `ETag` stays valid; a pull-only client reads `/meta`. An old time (for example more than 15 min for `metar`) means
   the source or blinkHub is not updating: show the age.

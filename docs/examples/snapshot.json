@@ -147,5 +147,5 @@
   },
   "notices": ["supplementary", "noaa", "noaa-tg", "faa-nms"],
   "feeds": { "advisory": "2026-12-01T07:10:00Z", "metar": "2026-12-01T07:14:00Z", "notam": "2026-12-01T07:13:00Z",
-             "sigmet": "2026-12-01T07:14:00Z", "taf": "2026-12-01T07:10:00Z" }
+             "sigmet": "2026-12-01T07:14:00Z", "sigmet-gateway": "2026-12-01T07:10:00Z", "taf": "2026-12-01T07:10:00Z" }
 }

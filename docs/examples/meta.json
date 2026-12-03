@@ -5,14 +5,14 @@
   "limits": { "maxIDs": 300, "requestsPerMinute": 60 },
   "apps": ["aero.blink.example"],
   "notices": {
-    "version": "2026-12-03",
+    "version": "2026-12-03.2",
     "items": [
       { "id": "supplementary", "providers": [], "title": "Supplementary information",
         "text": "blinkHub data is supplementary information only. It is not an approved briefing source and does not replace the operator's approved flight briefing." },
       { "id": "noaa", "providers": ["noaa"], "title": "METAR, TAF and SIGMET",
         "text": "Weather reports, forecasts and SIGMETs come from the public data of the NOAA Aviation Weather Center. They are provided without a service level and may be delayed or incomplete. SIGMETs are those NOAA receives and decodes; a FIR's own SIGMETs may be missing." },
-      { "id": "noaa-tg", "providers": ["noaa-tg"], "title": "Volcanic ash and tropical cyclone advisories",
-        "text": "Advisories are issued by the volcanic ash and tropical cyclone advisory centre named in each one and are relayed by the public NOAA/NWS telecommunication gateway, without a service level. Only the latest bulletin per header is relayed." },
+      { "id": "noaa-tg", "providers": ["noaa-tg"], "title": "Advisories and gateway SIGMETs",
+        "text": "Volcanic ash and tropical cyclone advisories are issued by the advisory centre named in each one and are relayed by the public NOAA/NWS telecommunication gateway, without a service level. Only the latest bulletin per header is relayed. SIGMETs marked with this source come from the same gateway and fill gaps in the NOAA Aviation Weather Center feed." },
       { "id": "faa-nms", "providers": ["faa-nms"], "title": "NOTAMs",
         "text": "NOTAMs are obtained through the FAA NOTAM Management Service (NMS). They are not FAA data and not an FAA product. NMS is not the authoritative source for non-US NOTAMs and may be incomplete. No warranty of accuracy, completeness or timeliness is given." }
     ]
@@ -21,6 +21,7 @@
     { "feed": "metar", "provider": "noaa", "updatedAt": "2026-12-03T05:14:00Z" },
     { "feed": "taf", "provider": "noaa", "updatedAt": "2026-12-03T05:10:00Z" },
     { "feed": "sigmet", "provider": "noaa", "updatedAt": "2026-12-03T05:14:00Z" },
+    { "feed": "sigmet-gateway", "provider": "noaa-tg", "updatedAt": "2026-12-03T05:10:00Z" },
     { "feed": "advisory", "provider": "noaa-tg", "updatedAt": "2026-12-03T05:10:00Z" },
     { "feed": "notam", "provider": "faa-nms", "updatedAt": "2026-12-03T05:13:00Z" }
   ]
