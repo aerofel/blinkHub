@@ -28,6 +28,13 @@ struct AppConfig: Sendable, CustomStringConvertible {
         var credentialsDirectory: String?
     }
 
+    /// The operator API (`/ops/v1`) for trusted local tools: off unless `OPS_API_ENABLED=true`. Loopback only, never
+    /// proxied; service tokens (`blinkhub ops-token`), `OPS_REQUESTS_PER_MINUTE` per token (default 120).
+    struct Ops: Sendable {
+        var enabled: Bool
+        var requestsPerMinute: Int
+    }
+
     struct Telegram: Sendable {
         var botToken: String?
         var allowedChatIDs: [Int64]
@@ -46,6 +53,7 @@ struct AppConfig: Sendable, CustomStringConvertible {
     var nms: NMS
     var telegram: Telegram
     var apns: APNs
+    var ops: Ops
     /// `BLINKHUB_VERSION` from the release's `version.env`, or `dev`.
     var version: String
 
@@ -137,6 +145,11 @@ struct AppConfig: Sendable, CustomStringConvertible {
             guard let id = Int64(text) else { throw .malformed("TELEGRAM_OPS_CHAT_ID") }
             ops = id
         }
+        var opsRate = 120
+        if let text = optional("OPS_REQUESTS_PER_MINUTE") {
+            guard let n = Int(text), (1 ... 10_000).contains(n) else { throw .malformed("OPS_REQUESTS_PER_MINUTE") }
+            opsRate = n
+        }
         let nmsEnabled = try bool("NMS_ENABLED", default: false)
         // The provider settings are required only when the NOTAM module is on.
         func nmsURL(_ name: String) throws(ConfigError) -> String? {
@@ -172,6 +185,7 @@ struct AppConfig: Sendable, CustomStringConvertible {
                 opsChatID: ops),
             apns: APNs(enabled: try bool("APNS_ENABLED", default: false),
                        credentialsDirectory: optional("CREDENTIALS_DIRECTORY")),
+            ops: Ops(enabled: try bool("OPS_API_ENABLED", default: false), requestsPerMinute: opsRate),
             version: optional("BLINKHUB_VERSION") ?? "dev")
     }
 

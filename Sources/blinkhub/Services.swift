@@ -47,6 +47,9 @@ struct HubServices: Sendable {
     var push: PushService?
     /// One push test per device and minute.
     var pushTestLimiter: RateLimiter
+    /// Operator API: requests per minute and in flight, per service token.
+    var opsLimiter: RateLimiter
+    var opsConcurrency: OpsConcurrency
 }
 
 extension Application {

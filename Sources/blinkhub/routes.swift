@@ -19,4 +19,7 @@ func routes(_ app: Application) throws {
     try v1.grouped(StreamRefusalMiddleware(), BearerAuthenticator(), DeviceSession.guardMiddleware(),
                    DeviceRateLimitMiddleware())
         .register(collection: StreamController())
+
+    // The operator API, only when switched on (OPS_API_ENABLED); local only.
+    if app.hub.config.ops.enabled { try OpsRoutes.register(app) }
 }

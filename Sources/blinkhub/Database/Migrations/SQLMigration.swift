@@ -41,6 +41,8 @@ enum Migrations {
         app.migrations.add(M009_Subscription())
         app.migrations.add(M010_SubscriptionOwner())
         app.migrations.add(M011_Push())
+        // Operator API, numbered apart from the phase migrations; keep it after all of them.
+        app.migrations.add(M020_ServiceToken())
     }
 }
 

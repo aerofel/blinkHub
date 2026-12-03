@@ -72,7 +72,9 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
         addressLimiter: RateLimiter(limit: dependencies.addressRequestsPerMinute, now: dependencies.now),
         streams: streams,
         push: push,
-        pushTestLimiter: RateLimiter(limit: 1, now: dependencies.now))
+        pushTestLimiter: RateLimiter(limit: 1, now: dependencies.now),
+        opsLimiter: RateLimiter(limit: config.ops.requestsPerMinute, now: dependencies.now),
+        opsConcurrency: OpsConcurrency())
     app.lifecycle.use(StreamLifecycle())
 
     Migrations.register(on: app)
@@ -81,6 +83,7 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
     app.asyncCommands.use(WatchCommand(), as: "watch")
     app.asyncCommands.use(NotamCommand(), as: "notam")
     app.asyncCommands.use(APNsCommand(), as: "apns")
+    app.asyncCommands.use(OpsTokenCommand(), as: "ops-token")
 
     try routes(app)
 

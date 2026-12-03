@@ -169,7 +169,9 @@ struct SubscriptionController: RouteCollection {
         var limitsJSON: String?
     }
 
-    static func validate(_ body: SubscriptionRequest, now: Date) throws -> Input {
+    /// `maxValidity`: how far ahead `validUntil` may be (nil: no limit, for operator watches).
+    static func validate(_ body: SubscriptionRequest, now: Date,
+                         maxValidity: TimeInterval? = SubscriptionController.maxValidity) throws -> Input {
         let airports = try NotamController.parseList(body.airports.joined(separator: ","), name: "airports")
         let firs = try NotamController.parseList((body.firs ?? []).joined(separator: ","), name: "firs")
         guard airports.count + firs.count <= MetaController.maxIDs else {
@@ -207,8 +209,9 @@ struct SubscriptionController: RouteCollection {
         guard !products.isEmpty, products.allSatisfy(SubscriptionScope.allProducts.contains) else {
             throw APIError.badRequest("products is a list of \(SubscriptionScope.allProducts.joined(separator: ", "))")
         }
-        guard body.validUntil > now, body.validUntil <= now + maxValidity else {
-            throw APIError.badRequest("validUntil is in the future, at most 72 h ahead")
+        guard body.validUntil > now else { throw APIError.badRequest("validUntil is in the future") }
+        if let maxValidity, body.validUntil > now + maxValidity {
+            throw APIError.badRequest("validUntil is in the future, at most \(Int(maxValidity / 3600)) h ahead")
         }
         // Stored as an encoded polyline; the scope is built from it, so a repeated PUT compares equal.
         let corridorText = corridor.map { Corridor.encode($0.polyline) }

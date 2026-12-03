@@ -105,7 +105,7 @@ enum TestDatabase {
     static func reset(_ app: Application) async throws {
         try await app.autoMigrate()
         let sql = app.db as! any SQLDatabase
-        for table in ["subscription_event", "subscription", "telegram_watch", "telegram_chat", "advisory",
+        for table in ["service_token", "subscription_event", "subscription", "telegram_watch", "telegram_chat", "advisory",
                       "device_token", "device", "attested_key", "attest_challenge", "apns_key", "app", "notam", "sigmet", "taf",
                       "metar", "product_payload", "product", "ingestion_run", "feed_state", "worker_state",
                       "watch_location", "location"] {
