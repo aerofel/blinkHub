@@ -16,6 +16,8 @@ struct Dependencies: Sendable {
     var attestRoots: [Certificate]? = AppleAppAttestRoot.certificates()
     var deviceRequestsPerMinute = 60
     var addressRequestsPerMinute = 30
+    /// Stream timing and limits (plan §20).
+    var stream = StreamSettings()
     /// Starts the feeds when the command is `serve` and `INGEST_ENABLED` is true.
     var startIngestion = true
 }
@@ -35,6 +37,8 @@ struct HubServices: Sendable {
     var sigmetCache: SigmetCache
     var deviceLimiter: RateLimiter
     var addressLimiter: RateLimiter
+    /// The open stream sockets; poked after every commit of the subscription lock.
+    var streams: StreamHub
 }
 
 extension Application {

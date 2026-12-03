@@ -345,9 +345,9 @@ extension DatabaseTests {
                           \(bind: clock.now))
                         """).run()
                 }
-                try await SubscriptionStore.withLock(app.db, now: clock.function) { _ in }  // matcher starts here
+                try await SubscriptionStore.withLock(app.db, now: clock.function, hub: nil) { _ in }  // matcher starts here
                 try await SubData.write(app, [SubData.notam(8, at: "NWWW", published: clock.now)], now: clock.function)
-                try await SubscriptionStore.withLock(app.db, now: clock.function) { _ in }
+                try await SubscriptionStore.withLock(app.db, now: clock.function, hub: nil) { _ in }
                 let record = try #require(try await SubscriptionStore.find(id: id, sql))
                 #expect(record.ownerKind == "operator" && record.ownerRef == "watch-nwww" && record.lastSeq == 1)
                 let res = try await Self.send(app, .GET, "v1/changes?subscription=\(id.uuidString)&after=0", token: token)

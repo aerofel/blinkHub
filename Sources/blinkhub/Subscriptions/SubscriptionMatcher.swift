@@ -210,13 +210,14 @@ enum SubscriptionMatcher {
 struct SubscriptionMatcherLoop: Sendable {
     let database: any Database
     let now: @Sendable () -> Date
+    let hub: StreamHub?
     let logger: Logger
     var interval: Duration = .seconds(15)
 
     func loop() async {
         while !Task.isCancelled {
             do {
-                try await SubscriptionStore.withLock(database, now: now) { _ in }
+                try await SubscriptionStore.withLock(database, now: now, hub: hub) { _ in }
             } catch {
                 logger.warning("subscription matcher failed: \(String(describing: error).prefix(300))")
             }

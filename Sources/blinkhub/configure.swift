@@ -57,7 +57,9 @@ func configure(_ app: Application, config: AppConfig, dependencies: Dependencies
         ops: ops,
         sigmetCache: SigmetCache(),
         deviceLimiter: RateLimiter(limit: dependencies.deviceRequestsPerMinute, now: dependencies.now),
-        addressLimiter: RateLimiter(limit: dependencies.addressRequestsPerMinute, now: dependencies.now))
+        addressLimiter: RateLimiter(limit: dependencies.addressRequestsPerMinute, now: dependencies.now),
+        streams: StreamHub(database: app.db, settings: dependencies.stream))
+    app.lifecycle.use(StreamLifecycle())
 
     Migrations.register(on: app)
     app.asyncCommands.use(AppCommand(), as: "app")

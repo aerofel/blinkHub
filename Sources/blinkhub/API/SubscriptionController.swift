@@ -35,7 +35,7 @@ struct SubscriptionController: RouteCollection {
         let input = try Self.validate(body, now: now)
         let device = session.deviceID
 
-        let result = try await SubscriptionStore.withLock(req.db, now: req.hub.now) { sql -> SubscriptionResponse in
+        let result = try await SubscriptionStore.withLock(req.db, now: req.hub.now, hub: req.hub.streams) { sql -> SubscriptionResponse in
             let fields: SQLQueryString = """
                 airports = \(bind: input.airportsJSON), firs = \(bind: input.firsJSON), corridor = \(bind: input.corridorText),
                 half_width_nm = \(bind: input.scope.halfWidthNM), package_created_at = \(bind: body.packageCreatedAt),
@@ -81,7 +81,7 @@ struct SubscriptionController: RouteCollection {
     func delete(req: Request) async throws -> HTTPStatus {
         let session = try req.auth.require(DeviceSession.self)
         let flightKey = try Self.flightKey(req)
-        try await SubscriptionStore.withLock(req.db, now: req.hub.now) { sql in
+        try await SubscriptionStore.withLock(req.db, now: req.hub.now, hub: req.hub.streams) { sql in
             try await sql.raw("""
                 DELETE FROM subscription WHERE device_id = \(bind: session.deviceID) AND flight_key = \(bind: flightKey)
                 """).run()
@@ -95,7 +95,7 @@ struct SubscriptionController: RouteCollection {
         let session = try req.auth.require(DeviceSession.self)
         let id = try Self.subscriptionID(req.parameters.get("id"))
         let now = Self.minute(req.hub.now())
-        let (record, held) = try await SubscriptionStore.withLock(req.db, now: req.hub.now) { sql in
+        let (record, held) = try await SubscriptionStore.withLock(req.db, now: req.hub.now, hub: req.hub.streams) { sql in
             let record = try await Self.owned(id, by: session.deviceID, sql)
             return (record, try await HeldItems.load(record.scope, on: sql, now: now))
         }
@@ -137,7 +137,7 @@ struct SubscriptionController: RouteCollection {
         let now = Self.minute(req.hub.now())
         let limit = Self.maxEventsPerAnswer
 
-        return try await SubscriptionStore.withLock(req.db, now: req.hub.now) { sql -> ChangesResponse in
+        return try await SubscriptionStore.withLock(req.db, now: req.hub.now, hub: req.hub.streams) { sql -> ChangesResponse in
             let record = try await Self.owned(id, by: session.deviceID, sql)
             try EventReader.check(after: after, record: record)
             let page = try await EventReader.read(id, after: after, inline: inline, limit: limit, on: sql)

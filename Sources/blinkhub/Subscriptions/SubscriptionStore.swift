@@ -54,16 +54,19 @@ enum SubscriptionStore {
 
     enum Failure: Error { case noLockRow }
 
-    /// Runs `body` in one transaction holding the subscription lock, after bringing the events up to date.
-    static func withLock<T: Sendable>(_ db: any Database, now: @escaping @Sendable () -> Date,
+    /// Runs `body` in one transaction holding the subscription lock, after bringing the events up to date. After the
+    /// commit the stream hub is poked: its sockets and the push dispatcher pick up what was appended (plan §20).
+    static func withLock<T: Sendable>(_ db: any Database, now: @escaping @Sendable () -> Date, hub: StreamHub?,
                                       _ body: @escaping @Sendable (any SQLDatabase) async throws -> T) async throws -> T {
         try await prepare(db, now: now())
-        return try await db.transaction { tx in
+        let result = try await db.transaction { tx in
             let sql = tx as! any SQLDatabase
             let position = try await lock(sql)
             try await SubscriptionMatcher.catchUp(sql, position: position, now: now())
             return try await body(sql)
         }
+        hub?.poke()
+        return result
     }
 
     static let columns: SQLQueryString = """

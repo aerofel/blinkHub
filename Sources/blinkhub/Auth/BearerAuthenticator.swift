@@ -46,4 +46,18 @@ struct BearerAuthenticator: AsyncBearerAuthenticator {
         }
         request.auth.login(session)
     }
+
+    /// Whether a token is still usable: unexpired, unrevoked, its device and key unrevoked, its app enabled. For
+    /// long-lived connections (the stream re-checks every 5 minutes).
+    static func isValid(tokenID: UUID, on sql: any SQLDatabase, now: Date) async throws -> Bool {
+        let row = try await sql.raw("""
+            SELECT 1 AS ok FROM device_token t
+            JOIN device d ON d.id = t.device_id
+            JOIN app a ON a.id = d.app_id
+            LEFT JOIN attested_key k ON k.id = d.attested_key_id
+            WHERE t.id = \(bind: tokenID) AND t.expires_at > \(bind: now) AND t.revoked_at IS NULL
+              AND d.revoked_at IS NULL AND k.revoked_at IS NULL AND a.enabled = 1
+            """).all().first
+        return row != nil
+    }
 }

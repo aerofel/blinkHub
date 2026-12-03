@@ -97,7 +97,7 @@ struct Housekeeping: Sendable {
     /// subscription's `purged_seq` so that an older position answers 410 (plan §5.7, §19 task 7). Under the
     /// subscription lock, like every subscription writer.
     func purgeSubscriptions(now: Date) async throws -> (subscriptions: Int, events: Int) {
-        try await SubscriptionStore.withLock(database, now: services.now) { sql in
+        try await SubscriptionStore.withLock(database, now: services.now, hub: services.streams) { sql in
             let gone = try await sql.raw("""
                 SELECT COUNT(*) AS n FROM subscription WHERE valid_until < \(bind: now - 6 * 3600)
                 """).all().first?.decode(column: "n", as: Int.self) ?? 0

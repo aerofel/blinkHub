@@ -14,4 +14,5 @@ func routes(_ app: Application) throws {
     try authenticated.register(collection: NotamController())
     try authenticated.register(collection: AdvisoryController())
     try authenticated.register(collection: SubscriptionController())
+    try authenticated.register(collection: StreamController())
 }
