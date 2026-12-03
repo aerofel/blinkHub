@@ -1,0 +1,8 @@
+# Template, not installed by anything. For one instance, as root:
+#   /etc/systemd/system/blinkhub@<instance>.service.d/apns.conf
+# One LoadCredential line per APNs key (.p8). systemd reads the file as root and hands it to the service under
+# $CREDENTIALS_DIRECTORY/<name>, readable by the service only; the unit does not start while a named file is missing.
+# The credential name must equal the key's credential_name in the database (default apns-<TEAMID>-<KEYID>).
+[Service]
+Environment=APNS_ENABLED=true
+LoadCredential=apns-<TEAMID>-<KEYID>:/etc/blinkhub/apns/<TEAMID>-<KEYID>.p8

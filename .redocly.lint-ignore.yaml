@@ -1,0 +1,5 @@
+# Locations exempt from a lint rule (Redocly). Keep this list short and say why.
+docs/openapi.yaml:
+  # The stream succeeds with 101 Switching Protocols: a WebSocket upgrade has no 2xx answer.
+  operation-2xx-response:
+    - '#/paths/~1stream/get/responses'

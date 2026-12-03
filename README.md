@@ -19,8 +19,8 @@ API to app devices registered with Apple App Attest. It is built for aircraft on
 | 1 | NOAA METAR, TAF, SIGMET; App Attest device tokens; read API; deployment | done, in production |
 | 3 | NOTAMs from the FAA NOTAM Management Service (international classification) | done, in production |
 | 2 | VAA and TCA advisories; METAR and TAF decoders; Telegram (Bot API 10.4) | done, in production (Telegram off until a bot token is set) |
-| 4 | Flight subscriptions, `/changes`, snapshot, NOTAM corridor filter | done, on the test instance |
-| 5 | WebSocket stream, APNs for several apps | planned |
+| 4 | Flight subscriptions, `/changes`, snapshot, NOTAM corridor filter | done, in production |
+| 5 | WebSocket stream, APNs for several apps | done, on the test instance (APNs off until a key is installed) |
 | 6 | Production hardening: backups, CI, data-source notices in the app | partly done (provider production access, public repository) |
 
 ## Data sources
@@ -86,6 +86,9 @@ blinkhub device list [--app <slug>] | blinkhub device revoke <deviceID>
 blinkhub watch add <ICAO> [--fir] [--note <text>]        # aerodromes and FIRs reported on (Telegram)
 blinkhub watch remove <ICAO> [--fir] | blinkhub watch list
 blinkhub notam import <file>                             # import a downloaded full-load file
+blinkhub apns add-key --team-id <TEAMID> --key-id <KEYID> # an APNs key (the .p8 comes from systemd credentials)
+blinkhub apns app <slug> --key <KEYID> [--topic <topic>]  # the key and topic an app pushes with
+blinkhub apns list | blinkhub apns disable <KEYID>
 blinkhub routes
 ```
 
@@ -106,6 +109,9 @@ On the server, run them against one instance with its environment: `deploy/cli.s
 | `PUT`, `DELETE /v1/subscriptions/{flightKey}` | bearer | a flight's watch list (airports, FIRs, corridor) |
 | `GET /v1/subscriptions/{id}/snapshot` | bearer | everything a subscription holds, and its `lastSeq` |
 | `GET /v1/changes?subscription=…&after=…[&inline=1]` | bearer | the subscription's events since a sequence number |
+| `GET /v1/stream?subscription=…&after=…` (WebSocket) | bearer | the same events, live, with resume |
+| `PUT /v1/devices/{deviceID}` | bearer | the device's APNs token and environment |
+| `POST /v1/devices/{deviceID}/push-test` | bearer | one test alert |
 | `GET /health` | loopback only | process and database up |
 
 Every JSON answer carries a weak `ETag` (a matching `If-None-Match` gets `304`), `Cache-Control: private, no-cache`
@@ -116,7 +122,8 @@ and `Blinkhub-Digest: sha-256=:<base64>:`.
 Environment variables, listed in `.env.example`. Required: `DATABASE_HOST` (loopback only: the database connection
 runs without TLS), `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `BLINKHUB_PORT`,
 `BLINKHUB_PUBLIC_BASE_URL`, `HTTP_USER_AGENT`. Optional groups: `NMS_*` (NOTAM provider, off unless
-`NMS_ENABLED=true`), `TELEGRAM_*` (off while the token is empty), `ATTEST_ALLOW_DEVELOPMENT`. A missing or malformed
+`NMS_ENABLED=true`), `TELEGRAM_*` (off while the token is empty), `ATTEST_ALLOW_DEVELOPMENT`, `APNS_ENABLED` (push;
+off by default; keys come from `$CREDENTIALS_DIRECTORY`, see `deploy/README.md`). A missing or malformed
 value stops the process with a message that names the variable, never its value. On the server the values live in
 root-only environment files outside the repository.
 

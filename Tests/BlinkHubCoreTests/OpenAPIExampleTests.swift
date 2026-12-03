@@ -24,6 +24,10 @@ struct OpenAPIExampleTests {
         case "subscription.json": return d(SubscriptionResponse.self)
         case "snapshot.json": return d(SnapshotResponse.self)
         case "changes.json", "changes-empty.json": return d(ChangesResponse.self)
+        case "stream-event.json": return d(Event.self)
+        case "device-request.json": return d(DeviceUpdateRequest.self)
+        case "device.json": return d(DeviceResponse.self)
+        case "push-test.json": return d(PushTestResponse.self)
         default: return file.hasPrefix("error-") ? d(ErrorBody.self) : nil
         }
     }

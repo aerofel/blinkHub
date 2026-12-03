@@ -1491,7 +1491,8 @@ Still open:
 **Status, 2026-12-03.** Phases 0, 1, 3 and 2 are done (in that order) and run on both instances; the production
 instance uses the NOTAM provider's production access since 2026-12-02 and the test instance its test environment.
 Phase 6 is partly done: provider production access, first push of the repository (single branch `main`). Phase 4
-(§19) is built and runs on the test instance since 2026-12-03, not yet promoted. Apache prefers Brotli for clients that also accept gzip, and keeps TLS session tickets valid 24 h
+(§19) runs in production. Phase 5 (§20) is built and runs on the test instance since 2026-12-03, not yet promoted;
+APNs stays off there until a key is installed. Apache prefers Brotli for clients that also accept gzip, and keeps TLS session tickets valid 24 h
 (`deploy/apache-hub.conf`). Server-wide TCP tuning (BBR, no slow start after idle) was considered and not applied: it
 would affect every site on the server.
 
@@ -2179,8 +2180,8 @@ Accept: the JWT verifies with the public key and carries `kid`, `iss`, `iat`; he
 maps to its outcome; one renewal on `ExpiredProviderToken`.
 
 **9. Keys and administration.** `blinkhub apns add-key --team-id --key-id [--credential]`, `apns list`,
-`apns disable <KEYID>`, `blinkhub app push <slug> --key <KEYID> [--topic <topic>]`. Keys load from
-`$CREDENTIALS_DIRECTORY` at start when `APNS_ENABLED=true`.
+`apns disable <KEYID>`, `apns app <slug> --key <KEYID> [--topic <topic>]` (the key must be of the app's team). Keys
+load from `$CREDENTIALS_DIRECTORY` on first use when `APNS_ENABLED=true`; the drop-in is `deploy/apns.conf.example`.
 
 **10. Dispatcher.** `Push/PushDispatcher.swift`: for each device subscription with events beyond `push_seq` and not
 acknowledged by a socket, the plan of task 1, one push per class, per-app topic and key, per-device environment;

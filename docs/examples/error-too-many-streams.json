@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "error": { "code": "too_many_streams", "message": "at most 4 open streams per device" } }

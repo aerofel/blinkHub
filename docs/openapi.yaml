@@ -4,7 +4,7 @@ info:
   version: "1"
   summary: Aviation weather, SIGMET, advisory and NOTAM feed for the starLOG app.
   description: |
-    Phases 1 to 4 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
+    Phases 1 to 5 of the blinkHub restart (docs/upgrade-plan.md). Times are ISO 8601 UTC with `Z`. Every body carries
     `schemaVersion: 1`. Within v1 only additive changes are made; clients ignore fields they do not know.
 
     JSON answers carry a weak `ETag` (answer `304` to a matching `If-None-Match`; a trailing `-gzip` or `-br` added by
@@ -35,6 +35,8 @@ tags:
     description: Volcanic ash and tropical cyclone advisories of every VAAC and TCAC.
   - name: Subscriptions
     description: Flight subscriptions, their snapshot and their events (delta sync).
+  - name: Push
+    description: The WebSocket stream of a subscription's events, and APNs registration of a device.
 paths:
   /meta:
     get:
@@ -508,6 +510,163 @@ paths:
               examples:
                 sequenceExpired: { externalValue: examples/error-sequence-expired.json }
         "429": { $ref: "#/components/responses/TooManyRequests" }
+  /stream:
+    get:
+      tags: [Push]
+      operationId: openStream
+      summary: WebSocket stream of a subscription's events
+      description: |
+        A WebSocket (`wss://hub.blink.aero/v1/stream?…`, with the `Authorization` header on the upgrade request). Every
+        check happens before the upgrade, so a refusal is a plain HTTP answer with the error body.
+
+        After the upgrade the server sends text frames, each one `Event` (the `/changes` event object plus
+        `prevSeq`): first the events after `after`, coalesced as in `/changes` and with items inline (unless
+        `inline=0`), then each new event as it is matched (within about 15 s). Coalescing skips `seq` values: on the
+        stream the gap rule is `prevSeq > lastSeq` → call `/changes?after=lastSeq` first. The client sends nothing; a
+        text frame from the client is ignored.
+
+        The server pings every `ping` seconds (default 30). The ping payload is the `seq` of the last frame sent; the
+        pong (sent by `URLSession` itself) confirms delivery, and confirmed events are not pushed by APNs. A ping still
+        unanswered when the next is due closes the socket (`4408`). At most one socket per subscription (a newer one
+        replaces the older: `4001`) and 4 per device.
+
+        Close codes: `1001` server restart (reconnect); `4001` replaced by a newer socket (stop this one); `4401` token
+        no longer valid (renew, then reconnect); `4404` subscription deleted, ended after its `subscription.expired`
+        event, or purged (stop); `4408` ping or write timeout (reconnect); `4410` events after the position were
+        purged (load a snapshot). Reconnect with backoff 2, 5, 15, 30, 60 s and `after=lastSeq`.
+      parameters:
+        - name: subscription
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: after
+          in: query
+          required: true
+          description: The client's `lastSeq`.
+          schema: { type: integer, minimum: 0 }
+        - name: ping
+          in: query
+          required: false
+          description: Ping interval in seconds; longer on constrained links.
+          schema: { type: integer, minimum: 30, maximum: 300, default: 30 }
+        - name: inline
+          in: query
+          required: false
+          description: "`0`: events without items (hints)."
+          schema: { type: integer, enum: [0, 1], default: 1 }
+        - name: Upgrade
+          in: header
+          required: true
+          schema: { type: string, const: websocket }
+      responses:
+        "101":
+          description: Switching to the WebSocket protocol; frames are `Event` objects.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Event" }
+              examples:
+                frame: { externalValue: examples/stream-event.json }
+        "400":
+          description: Malformed request, or no WebSocket upgrade (code `upgrade_required`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                upgradeRequired: { externalValue: examples/error-upgrade-required.json }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: "`after` is beyond the subscription's last event (code `sequence_ahead`); load a snapshot."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                sequenceAhead: { externalValue: examples/error-sequence-ahead.json }
+        "410":
+          description: Events after `after` were purged (code `sequence_expired`); load a snapshot.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                sequenceExpired: { externalValue: examples/error-sequence-expired.json }
+        "429":
+          description: Rate limit, or 4 sockets already open for this device (code `too_many_streams`).
+          headers:
+            Retry-After: { $ref: "#/components/headers/RetryAfter" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                tooManyStreams: { externalValue: examples/error-too-many-streams.json }
+        "503":
+          description: The server holds its maximum number of sockets (code `try_later`).
+          headers:
+            Retry-After: { $ref: "#/components/headers/RetryAfter" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorBody" }
+              examples:
+                tryLater: { externalValue: examples/error-try-later.json }
+  /devices/{deviceID}:
+    parameters:
+      - name: deviceID
+        in: path
+        required: true
+        description: The bearer's own device; another id answers `404`.
+        schema: { type: string, format: uuid }
+    put:
+      tags: [Push]
+      operationId: putDevice
+      summary: Register the device's APNs token
+      description: |
+        Sent at every launch and whenever iOS hands out a new token. `apnsEnvironment` is `production` for TestFlight
+        and App Store builds, `sandbox` for builds run from Xcode. A missing or null `apnsToken` unregisters push. The
+        same token held by another device of the same app (a reinstall) is cleared there. A token that APNs reported
+        invalid is used again once it is registered again. `pushAvailable` tells whether the server will push to this
+        device; when false the app relies on the stream and its own refresh. Idempotent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeviceUpdateRequest" }
+            examples:
+              device: { externalValue: examples/device-request.json }
+      responses:
+        "200":
+          description: The registration.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeviceResponse" }
+              examples:
+                device: { externalValue: examples/device.json }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /devices/{deviceID}/push-test:
+    parameters:
+      - name: deviceID
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Push]
+      operationId: pushTest
+      summary: Send one test alert to the device
+      description: |
+        One alert ("blinkHub", "Test notification", `starlog.kind` = `test`) to the device's registered token, at most
+        one per minute per device. The answer says what APNs did.
+      responses:
+        "200":
+          description: The outcome.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PushTestResponse" }
+              examples:
+                sent: { externalValue: examples/push-test.json }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
 components:
   securitySchemes:
     deviceToken:
@@ -868,6 +1027,9 @@ components:
         sentAt: { $ref: "#/components/schemas/Time" }
         significance: { $ref: "#/components/schemas/Significance" }
         lastMinute: { type: boolean }
+        prevSeq:
+          type: integer
+          description: "Stream frames only (added 2026-12-03): the `seq` of the previous frame on the socket, or `after`."
         item:
           description: The item's current state, with `inline=1`; the object of its kind.
           oneOf:
@@ -920,6 +1082,34 @@ components:
         sigmetsComplete: { type: boolean }
         advisoriesComplete: { type: boolean }
         inventory: { $ref: "#/components/schemas/Inventory" }
+    DeviceUpdateRequest:
+      type: object
+      properties:
+        apnsToken:
+          type: [string, "null"]
+          pattern: "^([0-9A-Fa-f]{2}){32,100}$"
+          description: The APNs device token in hex; null or absent unregisters push.
+        apnsEnvironment: { type: string, enum: [production, sandbox], description: Required with a token. }
+        appVersion: { type: string, maxLength: 32, description: Kept when absent. }
+        liveActivityPushToken:
+          type: [string, "null"]
+          pattern: "^([0-9A-Fa-f]{2}){32,100}$"
+          description: Reserved; stored, not used yet.
+    DeviceResponse:
+      type: object
+      required: [schemaVersion, deviceID, pushAvailable]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        deviceID: { type: string, format: uuid }
+        apnsEnvironment: { type: string, enum: [production, sandbox] }
+        pushAvailable: { type: boolean }
+    PushTestResponse:
+      type: object
+      required: [schemaVersion, result]
+      properties:
+        schemaVersion: { $ref: "#/components/schemas/SchemaVersion" }
+        result: { type: string, enum: [sent, no-token, invalid-token, unavailable, failed] }
+        reason: { type: string, description: "APNs' reason, for `failed` and `invalid-token`." }
     MetaResponse:
       type: object
       required: [schemaVersion, version, features, limits, apps]

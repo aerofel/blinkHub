@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "error": { "code": "upgrade_required", "message": "a WebSocket upgrade is required" } }

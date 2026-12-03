@@ -9,6 +9,7 @@ blinkHub runs on one Linux server (Ubuntu 22.04) behind Apache, as two systemd i
 | `blinkhub@.service` | `/etc/systemd/system/blinkhub@.service` |
 | `blinkhub@prod.service.d/instance.conf` | `/etc/systemd/system/blinkhub@prod.service.d/instance.conf` (port, public URL) |
 | `blinkhub@test.service.d/instance.conf` | `/etc/systemd/system/blinkhub@test.service.d/instance.conf` |
+| `apns.conf.example` | `/etc/systemd/system/blinkhub@<instance>.service.d/apns.conf` once a key exists (see APNs keys) |
 | `apache-hub-http.conf` | `/etc/apache2/sites-available/<nn>-hub.blink.aero.conf` (port 80: ACME challenge, redirect) |
 | `apache-hub.conf` | `/etc/apache2/sites-available/<nn>-hub.blink.aero-ssl.conf` (port 443: the proxy) |
 | `deploy.sh` | run from the checkout: `/opt/blinkHub/src/deploy/deploy.sh` |
@@ -88,6 +89,29 @@ For the very first deploy `src` has no `deploy.sh` yet: run `git -C /opt/blinkHu
 A release whose `/health` does not answer 200 within 30 s is switched back to the previous one. The last five
 releases are kept (plus any an instance still runs). Migrations run in `ExecStartPre` and must stay compatible with
 the previous release.
+
+## APNs keys (push)
+
+Push is off until an instance has a key and `APNS_ENABLED=true`. One `.p8` key (token-based, ES256) serves every
+app of its team; a second team is one more key. The key never enters the repository, the database or an environment
+file:
+
+```bash
+# 1. the key file, root only
+sudo install -d -o root -g root -m 0700 /etc/blinkhub/apns
+sudo install -o root -g root -m 0600 AuthKey_<KEYID>.p8 /etc/blinkhub/apns/<TEAMID>-<KEYID>.p8
+# 2. the drop-in (from deploy/apns.conf.example), then reload
+sudo install -m 0644 apns.conf /etc/systemd/system/blinkhub@test.service.d/apns.conf
+sudo systemctl daemon-reload
+# 3. the key row and the app that uses it
+/opt/blinkHub/src/deploy/cli.sh test apns add-key --team-id <TEAMID> --key-id <KEYID>
+/opt/blinkHub/src/deploy/cli.sh test apns app starlog --key <KEYID>       # topic defaults to the bundle id
+sudo systemctl restart blinkhub@test
+journalctl -u blinkhub@test | grep 'APNs keys loaded'                       # names key ids only
+```
+
+A device then registers its token with `PUT /v1/devices/{deviceID}`; `POST /v1/devices/{deviceID}/push-test` sends
+one test alert. Rotation: replace the file (or add a key and point the app at it) and restart.
 
 ## Rolling back by hand
 

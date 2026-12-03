@@ -1,6 +1,6 @@
 # starLOG ↔ blinkHub contract (v1, draft)
 
-Status: draft, 2026-12-01; subscriptions and events as built 2026-12-03. Owner of the server side: blinkHub (`~/Sites/blinkHub`, Vapor 4, deployed on rbx). Owner of the client side: starLOG `BriefingKit/Live/` (Part 7 of the FLT cruise alternates plan).
+Status: draft, 2026-12-01; subscriptions and events as built 2026-12-03; stream and push as built 2026-12-03 (Phase 5). Owner of the server side: blinkHub (`~/Sites/blinkHub`, Vapor 4, deployed on rbx). Owner of the client side: starLOG `BriefingKit/Live/` (Part 7 of the FLT cruise alternates plan).
 
 blinkHub collects weather and NOTAMs on the server (NOAA Aviation Weather Center, FAA NMS-API with the server's credentials, other sources later). It serves them to starLOG apps and pushes changes. This document fixes the messages between the two. Anything not written here is free on either side.
 
@@ -134,6 +134,24 @@ As built (2026-12-03):
 - Scope: METAR/TAF of `airports`; NOTAMs of `airports` (never filtered) and of `firs` filtered by the corridor as on `/notams`; SIGMETs within the corridor's half-width, plus those of `firs` without a drawable area (all of `firs` without a corridor); advisories as `/advisories` (all without a corridor).
 - Limits: 20 live subscriptions per device, 300 airports and FIRs together, 2–2,000 corridor points, half-width 1–1,000 NM (default 300), `validUntil` at most 72 h ahead. `DELETE` answers `204`, also when there is none.
 
+Push registration as built (2026-12-03, **change**: replaces `POST /devices`; the device itself is created by App Attest registration):
+
+```jsonc
+// PUT /v1/devices/{deviceID}  →  { "schemaVersion": 1, "deviceID": "…", "apnsEnvironment": "production", "pushAvailable": true }
+{ "apnsToken": "hex…" | null,               // the token from didRegisterForRemoteNotificationsWithDeviceToken, in hex
+  "apnsEnvironment": "production" | "sandbox", // required with a token
+  "appVersion": "1.5.0",                    // optional; kept when absent
+  "liveActivityPushToken": "hex…" | null }  // reserved: stored, not used yet
+```
+
+- `{deviceID}` is the bearer's own device (the `deviceID` of the token answer); another id answers `404`.
+- Send it at every launch and whenever iOS hands out a new token (tokens change after a restore or reinstall). It is idempotent. `apnsToken: null` (or absent) unregisters push.
+- `apnsEnvironment`: `production` for TestFlight and App Store builds, `sandbox` for a build run from Xcode (the `aps-environment` entitlement of the build). A wrong value makes APNs refuse the token, and the server then stops pushing to it.
+- The token is 64–200 hex characters (Apple does not promise 32 bytes); the server stores it in lower case. The same token on another device of the same app (an old install) is cleared there.
+- `pushAvailable: false`: push is off on the server, the app has no APNs key yet, or no token is registered. The app then relies on the stream and its own 15 min refresh.
+- When APNs reports a token invalid (`410 Unregistered`, `BadDeviceToken`, `DeviceTokenNotForTopic`), the server stops pushing to it until the app sends `PUT` again; the launch-time `PUT` heals it.
+- `POST /v1/devices/{deviceID}/push-test` (addition): one test alert (`title` "blinkHub", `starlog.kind` = `"test"`, `seq` 0) to the registered token, at most one per minute; answers `{ "result": "sent" | "no-token" | "invalid-token" | "unavailable" | "failed", "reason"? }`. For a settings screen ("send a test notification").
+
 ## 6. Events
 
 ```jsonc
@@ -180,6 +198,32 @@ The client handles each event the same way:
 | Background | APNs background push (`content-available: 1`) | Best effort, for other events, carrying the `starlog` key only. The app may not wake; the next foreground pull catches up. |
 | Lock screen | Live Activity push (`push-type: liveactivity`) | Reserved. The content-state shape will be defined when starLOG adds Live Activity pushes (plan Part 9). |
 
+Stream as built (2026-12-03):
+- `wss://hub.blink.aero/v1/stream?subscription=<id>&after=<lastSeq>[&ping=<30–300>][&inline=0]`, `Authorization: Bearer …` on the upgrade request (`URLSessionWebSocketTask(with: URLRequest)`). Never a token in the URL.
+- Refusals come before the upgrade as plain HTTP with the error body: `400` (also `upgrade_required` without a WebSocket upgrade), `401`, `404`, `409` `sequence_ahead`, `410` `sequence_expired` (both: load the snapshot), `429` (rate limit, or `too_many_streams`: 4 sockets per device), `503`. `URLSessionWebSocketTask` reports them as a failed task whose `response` is an `HTTPURLResponse` with that status.
+- Frames: text, one Event each, the §6 object plus **`prevSeq`** (addition): the `seq` of the previous frame on this socket, or `after` for the first. First the events after `after`, **coalesced as on `/changes`** and **with items inline** (default; `inline=0` gives hints), at most 300 per batch, then each new event within about 15 s of the data arriving. Because coalescing skips `seq` values, on the stream the gap rule of §6 is **`prevSeq > lastSeq` → `GET /changes?after=lastSeq` first** (a client that ignores `prevSeq` only makes an unnecessary `/changes` call). The client sends nothing.
+- Pings every `ping` seconds (default 30). `URLSession` answers them itself; the pong confirms delivery (the ping payload is the `seq` of the last frame), and confirmed events are not pushed by APNs. A ping still unanswered when the next is due closes the socket. On a constrained or expensive link use `ping=300`, or do not hold the socket and poll `/changes` (Brotli-compressed; WebSocket frames are not compressed).
+- One socket per subscription: a newer socket for the same subscription replaces the older one. At most 4 per device.
+- Close codes: `1001` server restart → reconnect; `4001` replaced by a newer socket → do nothing on this one; `4401` token no longer valid (checked every 5 min) → renew the token, reconnect; `4404` subscription deleted, ended (after its `subscription.expired` event) or purged → stop, `PUT` again if the flight goes on; `4408` ping or write timeout → reconnect; `4410` events after the position were purged → load the snapshot. Any other close or a network error → reconnect with backoff 2, 5, 15, 30, 60 s and `after=lastSeq`.
+
+Pushes as built (2026-12-03):
+- Nothing is pushed for an event that an open socket confirmed with a pong. Events not confirmed within 20 s, or with no socket, follow these rules. An event older than 10 min when the server would push it is not pushed (the next pull has it).
+- **Alert** (`apns-push-type: alert`, `apns-priority: 10`, `interruption-level: time-sensitive`, `sound: default`, `thread-id` = the subscription id, expires after 6 h): a NOTAM event (`new`, `replace`, `cancel`) with `lastMinute` or `significance: critical`. Title `"WAAA · new NOTAM"`, `"WAAA · NOTAM replaced"`, `"WAAA · NOTAM cancelled"`; several in one pass fold into one alert (`"WAAA · 3 NOTAMs"`, `"3 NOTAMs · NFFN, NWWW"`), critical first. **Change**: the body is the designator and item E (`"A1437/26 RWY 11/29 CLSD …"`), whitespace collapsed, at most 180 characters with `" (+2 more)"` when folded: the first 180 characters of the raw text are mostly the Q, A, B and C lines. **Change**: `apns-collapse-id` is `"<icao> <ref>"` (`"NWWW A1437/26"`: NOTAM numbers repeat across locations); none on a folded alert.
+- **Background** (`content-available: 1`, `apns-push-type: background`, `apns-priority: 5`, expires after 1 h): any other event of significance `caution` or `critical` (a METAR/TAF crossing a limit, a new SIGMET or advisory, a NOTAM change that is not last-minute), at most one per subscription every 15 min; what comes in between is owed and sent when the interval ends.
+- Nothing for `info` events (routine METAR/TAF, `remove`, ended SIGMETs and advisories).
+- At most 12 alerts per device and hour; beyond that they fold into the next background push.
+- The `starlog` key: `{ "subscriptionID", "seq", "kind", "icao"?, "ref"? }`. For an alert it names the NOTAM shown; for a background push the newest event of the subscription (its `seq` is the `lastSeq` to reach), so one `/changes` brings the app up to date. Payloads are at most 4 KB (in practice under 1 KB).
+
+```jsonc
+// alert
+{ "aps": { "alert": { "title": "NWWW · new NOTAM", "body": "A1437/26 RWY 11/29 CLSD DUE TO WORK IN PROGRESS" },
+           "interruption-level": "time-sensitive", "sound": "default", "thread-id": "<subscriptionID>" },
+  "starlog": { "subscriptionID": "<subscriptionID>", "seq": 43, "kind": "notam", "icao": "NWWW", "ref": "A1437/26" } }
+// background
+{ "aps": { "content-available": 1 },
+  "starlog": { "subscriptionID": "<subscriptionID>", "seq": 57, "kind": "metar", "icao": "NFFN", "ref": "NFFN" } }
+```
+
 ## 8. Limits and housekeeping
 
 - Pull requests: at most 60 per minute per token. `GET /weather` and `GET /notams` take at most 300 ids.
@@ -189,7 +233,8 @@ The client handles each event the same way:
 ## 9. Not covered yet (to settle in the blinkHub session)
 
 - Pilot sign-up and token issue flow; whether one token may serve several devices.
-- Exact host and path on rbx; TLS certificate; WebSocket proxying.
+- Exact host and path on rbx; TLS certificate.
 - ~~How the server maps the NOTAM provider to the §3 NOTAM object~~: settled 2026-12-01 (GeoJSON; `publishedAt` = issue time; references from the text; see the NOTAM notes in §3). International coverage: the provider relays other states' NOTAMs and is not authoritative for them; the app should say so.
-- APNs key: the team's `.p8` key stays on rbx only.
+- ~~APNs key~~: settled 2026-12-03: the team's `.p8` key stays on the server and reaches the process through systemd credentials; one key serves every app of the team.
+- ~~WebSocket proxying~~: settled 2026-12-03 (Apache `upgrade=websocket`, 660 s timeout).
 - Live Activity content-state.

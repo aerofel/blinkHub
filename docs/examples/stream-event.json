@@ -1,0 +1,28 @@
+{
+  "seq": 43,
+  "prevSeq": 41,
+  "eventID": "0b5e2c1a-9f3d-4e7a-8c21-5a6b7c8d9e43",
+  "kind": "notam",
+  "icao": "NWWW",
+  "ref": "A1437/26",
+  "action": "new",
+  "issuedAt": "2026-12-01T07:50:00Z",
+  "sentAt": "2026-12-01T07:50:12Z",
+  "significance": "critical",
+  "lastMinute": true,
+  "item": {
+    "id": { "series": "A", "number": 1437, "year": 2026 },
+    "location": "NWWW",
+    "action": "new",
+    "qCode": "QMRLC",
+    "validFrom": "2026-12-01T08:00:00Z",
+    "validTo": "2026-12-01T12:00:00Z",
+    "isPermanent": false,
+    "isEstimatedEnd": false,
+    "publishedAt": "2026-12-01T07:50:00Z",
+    "raw": "A1437/26 NOTAMN\nQ) NWWW/QMRLC/IV/NBO/A/000/999/2201S16613E005\nA) NWWW B) 2612010800 C) 2612011200\nE) RWY 11/29 CLSD DUE TO WORK IN PROGRESS",
+    "source": { "provider": "faa-nms", "fetchedAt": "2026-12-01T07:50:05Z" },
+    "designator": "A1437/26",
+    "fir": "NWWW"
+  }
+}

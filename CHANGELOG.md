@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — Phase 5 (stream and push)
+
+- `GET /v1/stream` (WebSocket, Bearer on the upgrade): catch-up after `after` coalesced as on `/changes` with items
+  inline (`inline=0` for hints), then live events; `prevSeq` on every frame; pings every 30 s (`ping=` 30–300) with
+  the last frame's `seq` as payload, so a pong confirms delivery; idle and write timeouts; one socket per
+  subscription (a newer one replaces the older, `4001`), 4 per device, 1,000 per instance; close codes `1001`,
+  `4001`, `4401` (token re-checked every 5 min), `4404`, `4408`, `4410`; refusals before the upgrade as HTTP
+  `400`/`401`/`404`/`409`/`410`/`429`/`503`.
+- APNs for several apps (off unless `APNS_ENABLED=true`): ES256 provider tokens per key renewed after 45 min, keys
+  from `apns_key` rows and `$CREDENTIALS_DIRECTORY` (systemd `LoadCredential=`), per-app topic, per-device
+  environment; alert for last-minute or critical NOTAMs (folded, 12 per device and hour), background push for other
+  significant events (one per subscription every 15 min, owed in between), nothing for `info` or stale (10 min)
+  events, nothing for events a socket confirmed; `410`/`BadDeviceToken`/`DeviceTokenNotForTopic` mark the token
+  invalid, `429` and `5xx` back off, a refused provider token is renewed once then the key rests an hour.
+- `PUT /v1/devices/{deviceID}` (APNs token and environment, token moved from an older install) and
+  `POST /v1/devices/{deviceID}/push-test`; `blinkhub apns add-key | list | disable | app`.
+- Migration M011 (`device.apns_token_at`, `subscription.push_seq`, `push_background_at`, `push_owed`); invalid
+  tokens cleared after 30 days and on revocation; `/v1/meta` lists `stream` (and `push` when on); OpenAPI, examples,
+  contract §5 and §7.
+
 ## Unreleased — Phase 4 (subscriptions and delta sync)
 
 - Flight subscriptions: `PUT`/`DELETE /v1/subscriptions/{flightKey}` (airports, FIRs, corridor as polyline or
