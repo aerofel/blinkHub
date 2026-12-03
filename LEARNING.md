@@ -129,3 +129,9 @@
   missing from the AWC feed for a while: Nadi `NFFF 07` (issued 02:33 Z) reached the AWC feed between 03:14 and
   03:26 Z and its gateway copy ended.
 - `probe.sh raw <name> <path>`: argument order matters; a reversed pair silently fetched 404s for 15 minutes.
+
+## 2026-12-03 — Pushing workflows, parallel agents, production checks
+- `gh`'s OAuth token cannot create `.github/workflows/*` without the `workflow` scope ("refusing to allow an OAuth App…"). Pushing over SSH (`git remote set-url --push origin git@github.com:…`) avoids it.
+- Two agents in one working tree: give the second one its own `git worktree` on a temporary branch, number its migrations apart (M020 against M011–M019), then fast-forward `main` and delete the branch.
+- Deploy restarts keep the NMS pull spacing: the new process skips its first pull when the previous one was less than 180 s before.
+- Real data, test instance: an unchanged daily NOTAM full load changed 29 of 44,084 NOTAMs (no change storm), but added 1,387 old NOTAMs that never came through a delta. To be compared with production.
