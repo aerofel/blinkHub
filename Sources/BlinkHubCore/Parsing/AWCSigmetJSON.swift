@@ -90,20 +90,24 @@ public enum AWCSigmetJSON {
     }
 
     /// Splits a bulletin into its areas and maps each to the contract's fields (plan §3.1).
-    public static func areas(of s: AWCSigmet) -> [SigmetAreaRecord] {
+    public static func areas(of s: AWCSigmet) -> [SigmetAreaRecord] { areas(of: s, areaPrefix: "") }
+
+    /// `areaPrefix` goes before the area letter of the wire id (`g` for gateway copies: `…-ga`, so they never take
+    /// the id of the AWC copy of the same SIGMET).
+    public static func areas(of s: AWCSigmet, areaPrefix: String) -> [SigmetAreaRecord] {
         let cancels = cancelledSeries(in: s.raw)
         let phenomenon = [s.qualifier, s.hazard].compactMap { $0 }.joined(separator: " ")
         let movement = movementText(direction: s.direction, speed: s.speed, change: s.change)
         let polygons = s.rings.map { GeoPolygon(ring: $0) }.filter { Set($0.ring).count >= 3 }
         let baseID = "\(s.fir)-\(s.series.filter { !$0.isWhitespace })-\(Int(s.validFrom.timeIntervalSince1970))"
         if polygons.isEmpty {
-            return [SigmetAreaRecord(wireID: "\(baseID)-a", areaIndex: 0, sigmet: s,
+            return [SigmetAreaRecord(wireID: "\(baseID)-\(areaPrefix)a", areaIndex: 0, sigmet: s,
                                      phenomenon: phenomenon.isEmpty ? (cancels != nil ? "CNL" : "UNK") : phenomenon,
                                      movement: movement, polygon: nil, undrawn: undrawnText(s.raw),
                                      cancelsSeries: cancels)]
         }
         return polygons.enumerated().map { n, polygon in
-            SigmetAreaRecord(wireID: "\(baseID)-\(areaLetter(n))", areaIndex: n, sigmet: s,
+            SigmetAreaRecord(wireID: "\(baseID)-\(areaPrefix)\(areaLetter(n))", areaIndex: n, sigmet: s,
                              phenomenon: phenomenon.isEmpty ? "UNK" : phenomenon, movement: movement,
                              polygon: polygon, undrawn: nil, cancelsSeries: cancels)
         }
