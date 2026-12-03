@@ -323,6 +323,44 @@ extension DatabaseTests {
             }
         }
 
+        @Test func `The next day's unchanged full load bumps no change number and gives subscribers no event`() async throws {
+            try await withTestApp(config: try NMSTest.config(), dependencies: dependencies) { app in
+                try await prepare(app)
+                let sql = app.db as! any SQLDatabase
+                let locations = try await sql.raw("""
+                    SELECT DISTINCT location_icao FROM product WHERE kind = 'notam' AND status = 'active'
+                    ORDER BY location_icao LIMIT 300
+                    """).all().map { try $0.decode(column: "location_icao", as: String.self) }
+                #expect(locations.count > 10)
+                _ = try await AppAdmin.add(slug: "alpha", teamID: AppAttestFixture.teamA, bundleID: AppAttestFixture.bundleA,
+                                           allowDevelopment: false, on: app.db, now: clock.now)
+                let token = try await DeviceAdmin.create(appSlug: "alpha", label: nil, platform: nil, on: app.db,
+                                                         now: clock.now).token
+                let put = try await DatabaseTests.SubscriptionTests.send(
+                    app, .PUT, "v1/subscriptions/full-load", token: token,
+                    body: SubscriptionRequest(airports: locations, validUntil: clock.now + 48 * 3600, products: ["notam"]))
+                let sub = try WireJSON.decoder().decode(SubscriptionResponse.self, from: Data(buffer: put.body))
+                let before = try await TestDatabase.count(app, "SELECT change_seq AS n FROM writer_state")
+
+                clock.advance(24 * 3600 + 1)
+                transport.full = try NMSTest.fullFixtureGz()
+                #expect(await run(app) == 0)
+                #expect(try await runs(app).last?.feed == "notam-full")
+                // Only expiries (NOTAMs whose end passed during the day) may take a change number.
+                #expect(try await TestDatabase.count(app, """
+                    SELECT COUNT(*) AS n FROM product WHERE kind = 'notam' AND change_seq > \(unsafeRaw: String(before))
+                      AND status <> 'expired'
+                    """) == 0)
+                #expect(try await TestDatabase.count(app, """
+                    SELECT items_new + items_changed AS n FROM ingestion_run ORDER BY id DESC LIMIT 1
+                    """) == 0)
+                let changes = try await DatabaseTests.SubscriptionTests.send(
+                    app, .GET, "v1/changes?subscription=\(sub.subscriptionID)&after=0", token: token)
+                #expect(changes.status == .ok)
+                #expect(try WireJSON.decoder().decode(ChangesResponse.self, from: Data(buffer: changes.body)).events.isEmpty)
+            }
+        }
+
         @Test func `A full load ends what it no longer holds, except what changed after the file was built`() async throws {
             try await withTestApp(config: try NMSTest.config(), dependencies: dependencies) { app in
                 try await prepare(app)
