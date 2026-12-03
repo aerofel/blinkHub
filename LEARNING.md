@@ -62,3 +62,23 @@
 ## 2026-12-02 — Apache picks gzip over Brotli
 - With `AddOutputFilterByType BROTLI_COMPRESS;DEFLATE`, Apache 2.4.52 answers gzip as soon as the client also accepts gzip (q-values ignored). URLSession sends `gzip, deflate, br`, so iOS got gzip. Fix: `SetEnvIfNoCase Accept-Encoding "(^|[\s,])br($|[\s,;])" no-gzip` in the `/v1/` LocationMatch. Test with the exact client header, not `Accept-Encoding: br` alone.
 - rbx defaults that matter for satellite clients: cubic (BBR not loaded), `tcp_slow_start_after_idle=1`, `SSLSessionCacheTimeout 300` (TLS resumption lost between 15 min polls).
+
+## 2026-12-03 — Phase 4 (subscriptions and delta sync)
+- InnoDB fixes a transaction's read view at its first *consistent* read, not at `START TRANSACTION` and not at a
+  locking read. A writer lock taken with `SELECT … FOR UPDATE` must be the first statement; any plain `SELECT` before
+  it would read a snapshot older than the previous lock holder's commit (duplicate `seq` numbers). Creating the lock
+  row therefore happens in its own statement before the transaction.
+- Pull-driven matching (catch up under the lock at the start of `PUT`, snapshot and `/changes`) makes `lastSeq` and
+  the snapshot data come from one read view, so there is no window of events that are both in the snapshot and after
+  `lastSeq`. The 15 s background loop is only for timeliness.
+- A product row keeps only its latest `change_seq`: a NOTAM inserted and withdrawn between two matcher passes yields
+  one `cancel` event and never a `new`. Tests must expect the collapsed state, not the history.
+- A response that carries "now" (`asOf`) never matches `If-None-Match`. Evaluating the snapshot at the start of the
+  minute made retries within the minute `304` (seen on test: 200 → 304, 80.6 KB → 0 B).
+- Re-upserting a fixture with the same `raw` is not a change (`raw_sha256`): a test that "moves" a NOTAM must change
+  its text.
+- Measured on test (NOTAM provider test environment, NWWW–RJAA, 12 aerodromes, 5 FIRs, 150 NM corridor, Brotli via
+  Apache with `gzip, deflate, br`): snapshot 846 NOTAMs + 11 METAR + 22 TAF + 3 SIGMET = 722 KB plain / 80.6 KB br;
+  the corridor filter halves the NOTAMs (`/notams` 1.29 MB / 139 KB br → 707 KB / 78 KB br); empty `/changes` 56 B;
+  16-minute delta (7 weather events, inline) 3.3 KB / 797 B br; inventory check 113 B; `PUT` body 401 B with an
+  encoded polyline. RJJJ (336) and RJTT (178) dominate the NOTAM volume.

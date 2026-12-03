@@ -19,7 +19,7 @@ API to app devices registered with Apple App Attest. It is built for aircraft on
 | 1 | NOAA METAR, TAF, SIGMET; App Attest device tokens; read API; deployment | done, in production |
 | 3 | NOTAMs from the FAA NOTAM Management Service (international classification) | done, in production |
 | 2 | VAA and TCA advisories; METAR and TAF decoders; Telegram (Bot API 10.4) | done, in production (Telegram off until a bot token is set) |
-| 4 | Flight subscriptions, `/changes`, snapshot, NOTAM corridor filter | in progress |
+| 4 | Flight subscriptions, `/changes`, snapshot, NOTAM corridor filter | done, on the test instance |
 | 5 | WebSocket stream, APNs for several apps | planned |
 | 6 | Production hardening: backups, CI, data-source notices in the app | partly done (provider production access, public repository) |
 

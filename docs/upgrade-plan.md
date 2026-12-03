@@ -1489,8 +1489,8 @@ Still open:
 
 **Status, 2026-12-03.** Phases 0, 1, 3 and 2 are done (in that order) and run on both instances; the production
 instance uses the NOTAM provider's production access since 2026-12-02 and the test instance its test environment.
-Phase 6 is partly done: provider production access, first push of the repository (single branch `main`). Phase 4 is
-next (§19). Apache prefers Brotli for clients that also accept gzip, and keeps TLS session tickets valid 24 h
+Phase 6 is partly done: provider production access, first push of the repository (single branch `main`). Phase 4
+(§19) is built and runs on the test instance since 2026-12-03, not yet promoted. Apache prefers Brotli for clients that also accept gzip, and keeps TLS session tickets valid 24 h
 (`deploy/apache-hub.conf`). Server-wide TCP tuning (BBR, no slow start after idle) was considered and not applied: it
 would affect every site on the server.
 
