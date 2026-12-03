@@ -46,7 +46,7 @@ jobs:
             -e DATABASE_HOST=127.0.0.1 -e DATABASE_PORT=3306 -e DATABASE_NAME=blinkhub_ci \
             -e DATABASE_USERNAME=blinkhub_ci -e DATABASE_PASSWORD=blinkhub_ci \
             "swift:$(cat .swift-version)-jammy" \
-            bash -c 'apt-get update -qq && apt-get install -y -qq zlib1g-dev >/dev/null && swift build --build-tests && swift test --skip-build'
+            bash -c 'apt-get update -qq && apt-get install -y -qq zlib1g-dev libbrotli-dev >/dev/null && swift build --build-tests && swift test --skip-build'
       - name: own the build cache
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" .build || true

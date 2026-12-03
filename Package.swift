@@ -24,11 +24,15 @@ let package = Package(
         .target(name: "BlinkHubCore"),
         // zlib from the system, for the gzip cache files.
         .systemLibrary(name: "CZlib", providers: [.apt(["zlib1g-dev"])]),
+        // Brotli from the system, for the pre-compressed snapshot bundles (plan §21).
+        .systemLibrary(name: "CBrotli", pkgConfig: "libbrotlienc",
+                       providers: [.apt(["libbrotli-dev"]), .brew(["brotli"])]),
         .executableTarget(
             name: "blinkhub",
             dependencies: [
                 "BlinkHubCore",
                 "CZlib",
+                "CBrotli",
                 .product(name: "Vapor", package: "vapor"),
                 .product(name: "Fluent", package: "fluent"),
                 .product(name: "FluentMySQLDriver", package: "fluent-mysql-driver"),
@@ -50,6 +54,7 @@ let package = Package(
                 "blinkhub",
                 "BlinkHubCore",
                 "CZlib",
+                "CBrotli",
                 .product(name: "VaporTesting", package: "vapor"),
                 .product(name: "Fluent", package: "fluent"),
                 .product(name: "SQLKit", package: "sql-kit"),

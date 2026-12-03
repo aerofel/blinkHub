@@ -1,0 +1,6 @@
+module CBrotli [system] {
+    header "shim.h"
+    link "brotlienc"
+    link "brotlidec"
+    export *
+}
