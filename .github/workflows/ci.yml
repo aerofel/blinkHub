@@ -1,0 +1,69 @@
+# Build and test on Linux with the toolchain named in .swift-version, against a throwaway MariaDB; lint the API
+# description; scan the history for secrets. The database values below exist only inside the CI job.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: blinkhub_ci
+          MARIADB_USER: blinkhub_ci
+          MARIADB_PASSWORD: blinkhub_ci
+          MARIADB_RANDOM_ROOT_PASSWORD: "1"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: build-${{ runner.os }}-${{ hashFiles('.swift-version', 'Package.resolved') }}
+          restore-keys: build-${{ runner.os }}-
+      # The job runs in the official Swift image on the host network, so the database is on 127.0.0.1
+      # (blinkHub refuses a non-loopback database host).
+      - name: swift build and test
+        run: |
+          docker run --rm --network host -v "$PWD:/src" -w /src \
+            -e DATABASE_HOST=127.0.0.1 -e DATABASE_PORT=3306 -e DATABASE_NAME=blinkhub_ci \
+            -e DATABASE_USERNAME=blinkhub_ci -e DATABASE_PASSWORD=blinkhub_ci \
+            "swift:$(cat .swift-version)-jammy" \
+            bash -c 'apt-get update -qq && apt-get install -y -qq zlib1g-dev >/dev/null && swift build --build-tests && swift test --skip-build'
+      - name: own the build cache
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" .build || true
+
+  openapi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes @redocly/cli@2 lint docs/openapi.yaml
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks over the whole history
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --no-banner --redact
