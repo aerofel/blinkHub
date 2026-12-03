@@ -128,6 +128,8 @@ public struct AdvisoriesResponse: Codable, Sendable, Equatable {
     public var cursor: String
     public var fullReload: Bool
     public var complete: Bool
+    /// Ids of the notices in `GET /v1/meta` that apply (Phase 6).
+    public var notices: [String]
 
     public init(advisories: [Advisory], removed: [String], cursor: String, fullReload: Bool, complete: Bool) {
         self.schemaVersion = 1
@@ -136,5 +138,6 @@ public struct AdvisoriesResponse: Codable, Sendable, Equatable {
         self.cursor = cursor
         self.fullReload = fullReload
         self.complete = complete
+        self.notices = Notices.advisories
     }
 }

@@ -133,6 +133,8 @@ public struct NotamsResponse: Codable, Sendable, Equatable {
     public var cursor: String
     public var fullReload: Bool
     public var coverage: [String: Coverage]
+    /// Ids of the notices in `GET /v1/meta` that apply (Phase 6).
+    public var notices: [String]
 
     public init(notams: [Notam], removed: [NotamRemoval], cursor: String, fullReload: Bool,
                 coverage: [String: Coverage]) {
@@ -142,5 +144,6 @@ public struct NotamsResponse: Codable, Sendable, Equatable {
         self.cursor = cursor
         self.fullReload = fullReload
         self.coverage = coverage
+        self.notices = Notices.notams
     }
 }

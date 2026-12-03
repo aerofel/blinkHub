@@ -202,14 +202,18 @@ public struct ChangesResponse: Codable, Sendable, Equatable {
     public var more: Bool
     public var asOf: Date?
     public var inventory: Inventory?
+    /// When each feed of the subscription's products last checked its source, to the minute (Phase 6).
+    public var feeds: [String: Date]
 
-    public init(events: [Event], lastSeq: UInt64, more: Bool, asOf: Date? = nil, inventory: Inventory? = nil) {
+    public init(events: [Event], lastSeq: UInt64, more: Bool, asOf: Date? = nil, inventory: Inventory? = nil,
+                feeds: [String: Date] = [:]) {
         self.schemaVersion = 1
         self.events = events
         self.lastSeq = lastSeq
         self.more = more
         self.asOf = asOf
         self.inventory = inventory
+        self.feeds = feeds
     }
 }
 
@@ -232,11 +236,16 @@ public struct SnapshotResponse: Codable, Sendable, Equatable {
     public var sigmetsComplete: Bool
     public var advisoriesComplete: Bool
     public var inventory: Inventory
+    /// Ids of the notices in `GET /v1/meta` that apply to the subscription's products (Phase 6).
+    public var notices: [String]
+    /// When each feed of the subscription's products last checked its source, to the minute (Phase 6).
+    public var feeds: [String: Date]
 
     public init(subscriptionID: String, lastSeq: UInt64, asOf: Date, validUntil: Date, metars: [Metar], tafs: [Taf],
                 notams: [Notam], sigmets: [Sigmet], advisories: [Advisory], weatherCoverage: [String: Coverage],
                 notamCoverage: [String: Coverage], sigmetsComplete: Bool, advisoriesComplete: Bool,
-                inventory: Inventory) {
+                inventory: Inventory, notices: [String] = Notices.ids(providers: ["noaa", "noaa-tg", "faa-nms"]),
+                feeds: [String: Date] = [:]) {
         self.schemaVersion = 1
         self.subscriptionID = subscriptionID
         self.lastSeq = lastSeq
@@ -252,6 +261,8 @@ public struct SnapshotResponse: Codable, Sendable, Equatable {
         self.sigmetsComplete = sigmetsComplete
         self.advisoriesComplete = advisoriesComplete
         self.inventory = inventory
+        self.notices = notices
+        self.feeds = feeds
     }
 }
 

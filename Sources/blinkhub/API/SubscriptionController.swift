@@ -121,7 +121,9 @@ struct SubscriptionController: RouteCollection {
             weatherCoverage: weatherCoverage, notamCoverage: notamCoverage,
             sigmetsComplete: sigmetHealth.lastOK != nil && sigmetHealth.failures == 0,
             advisoriesComplete: advisoryHealth.lastOK != nil && advisoryHealth.failures == 0,
-            inventory: Inventory.make(held.inventoryKeys))
+            inventory: Inventory.make(held.inventoryKeys),
+            notices: Notices.ids(providers: Notices.providers(products: scope.products)),
+            feeds: try await FeedAges.read(products: scope.products, on: req.db))
     }
 
     // MARK: - Changes
@@ -137,7 +139,7 @@ struct SubscriptionController: RouteCollection {
         let now = Self.minute(req.hub.now())
         let limit = Self.maxEventsPerAnswer
 
-        return try await SubscriptionStore.withLock(req.db, now: req.hub.now, hub: req.hub.streams) { sql -> ChangesResponse in
+        let (page, products) = try await SubscriptionStore.withLock(req.db, now: req.hub.now, hub: req.hub.streams) { sql -> (ChangesResponse, [String]) in
             let record = try await Self.owned(id, by: session.deviceID, sql)
             try EventReader.check(after: after, record: record)
             let page = try await EventReader.read(id, after: after, inline: inline, limit: limit, on: sql)
@@ -147,9 +149,12 @@ struct SubscriptionController: RouteCollection {
             if wantsInventory, !more {
                 inventory = Inventory.make(try await HeldItems.load(record.scope, on: sql, now: now).inventoryKeys)
             }
-            return ChangesResponse(events: page.events, lastSeq: lastSeq, more: more,
-                                   asOf: inventory == nil ? nil : now, inventory: inventory)
+            return (ChangesResponse(events: page.events, lastSeq: lastSeq, more: more,
+                                    asOf: inventory == nil ? nil : now, inventory: inventory), record.scope.products)
         }
+        var answer = page
+        answer.feeds = try await FeedAges.read(products: products, on: req.db)
+        return answer
     }
 
     /// The start of the minute: the snapshot and the inventory are evaluated (and dated `asOf`) there, so a retry

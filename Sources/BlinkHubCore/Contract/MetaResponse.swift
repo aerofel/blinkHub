@@ -15,12 +15,19 @@ public struct MetaResponse: Codable, Sendable, Equatable {
     public var features: [String]
     public var limits: Limits
     public var apps: [String]
+    /// The data-source notices (Phase 6); answers that carry data name the ones that apply by id.
+    public var notices: NoticesBlock
+    /// When each feed last checked its source, to the minute (Phase 6).
+    public var feeds: [FeedStatus]
 
-    public init(version: String, features: [String], limits: Limits, apps: [String]) {
+    public init(version: String, features: [String], limits: Limits, apps: [String],
+                notices: NoticesBlock = Notices.block, feeds: [FeedStatus] = []) {
         self.schemaVersion = 1
         self.version = version
         self.features = features
         self.limits = limits
         self.apps = apps
+        self.notices = notices
+        self.feeds = feeds
     }
 }

@@ -4,4 +4,6 @@
                  "baseFL": null, "topFL": 530, "validFrom": "2026-12-01T04:40:00Z", "validTo": "2026-12-01T08:40:00Z",
                  "movement": "MOV NW 10KT NC", "isCancelled": false, "raw": "WAAF SIGMET 3 VALID 010440/010840 WAAA-",
                  "source": { "provider": "noaa", "fetchedAt": "2026-12-01T06:40:00Z" } } ],
-  "complete": true }
+  "complete": true,
+  "notices": ["supplementary", "noaa"]
+}

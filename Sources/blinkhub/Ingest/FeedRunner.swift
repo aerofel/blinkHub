@@ -1,3 +1,4 @@
+import BlinkHubCore
 import Fluent
 import Foundation
 import Logging
@@ -187,5 +188,28 @@ struct FeedHealth: Sendable {
         else { return FeedHealth(lastOK: nil, failures: 0) }
         return FeedHealth(lastOK: try row.decode(column: "last_ok_at", as: Date?.self),
                           failures: try row.decode(column: "consecutive_failures", as: Int.self))
+    }
+}
+
+/// The data age of the served feeds (Phase 6): `feed_state.last_ok_at` of each feed, to the minute, by feed name.
+/// The daily station list is not a data feed and is left out; a feed that never succeeded is absent.
+enum FeedAges {
+    static let served: Set<String> = ["metar", "taf", "sigmet", "advisory", "notam"]
+
+    static func read(on database: any Database) async throws -> [String: Date] {
+        let sql = database as! any SQLDatabase
+        var result: [String: Date] = [:]
+        for row in try await sql.raw("SELECT feed, last_ok_at FROM feed_state WHERE last_ok_at IS NOT NULL").all() {
+            let feed = try row.decode(column: "feed", as: String.self)
+            guard served.contains(feed) else { continue }
+            result[feed] = Notices.minute(try row.decode(column: "last_ok_at", as: Date.self))
+        }
+        return result
+    }
+
+    /// The feeds behind a subscription's products.
+    static func read(products: [String], on database: any Database) async throws -> [String: Date] {
+        let wanted = Set(products.compactMap(Notices.feed(product:)))
+        return try await read(on: database).filter { wanted.contains($0.key) }
     }
 }
