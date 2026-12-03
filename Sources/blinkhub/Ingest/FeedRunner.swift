@@ -194,7 +194,7 @@ struct FeedHealth: Sendable {
 /// The data age of the served feeds (Phase 6): `feed_state.last_ok_at` of each feed, to the minute, by feed name.
 /// The daily station list is not a data feed and is left out; a feed that never succeeded is absent.
 enum FeedAges {
-    static let served: Set<String> = ["metar", "taf", "sigmet", "advisory", "notam"]
+    static let served: Set<String> = ["metar", "taf", "sigmet", "sigmet-gateway", "advisory", "notam"]
 
     static func read(on database: any Database) async throws -> [String: Date] {
         let sql = database as! any SQLDatabase
@@ -209,7 +209,7 @@ enum FeedAges {
 
     /// The feeds behind a subscription's products.
     static func read(products: [String], on database: any Database) async throws -> [String: Date] {
-        let wanted = Set(products.compactMap(Notices.feed(product:)))
+        let wanted = Set(products.flatMap(Notices.feeds(product:)))
         return try await read(on: database).filter { wanted.contains($0.key) }
     }
 }

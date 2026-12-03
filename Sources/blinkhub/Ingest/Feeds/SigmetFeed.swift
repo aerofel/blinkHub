@@ -23,6 +23,7 @@ struct SigmetFeed: Feed {
             for cancel in areas where cancel.cancelsSeries != nil {
                 try await Self.applyCancellation(cancel, in: &w)
             }
+            try await SigmetGatewayFeed.endCovered(in: &w, at: fetchedAt)
             return w.stats
         }
         await context.services.sigmetCache.invalidate()
@@ -47,7 +48,7 @@ struct SigmetFeed: Feed {
         }
     }
 
-    static func input(_ a: SigmetAreaRecord, fetchedAt: Date) -> ProductInput {
+    static func input(_ a: SigmetAreaRecord, fetchedAt: Date, sourceID: UInt16 = SourceID.noaaAWC) -> ProductInput {
         let s = a.sigmet
         var geometry: String? = nil
         if let polygon = a.polygon {
@@ -64,7 +65,7 @@ struct SigmetFeed: Feed {
             .map { String(decoding: $0, as: UTF8.self) } ?? "{}"
         return ProductInput(
             kind: "sigmet",
-            sourceID: SourceID.noaaAWC,
+            sourceID: sourceID,
             naturalKey: a.wireID,
             locationICAO: s.fir,
             raw: s.raw,

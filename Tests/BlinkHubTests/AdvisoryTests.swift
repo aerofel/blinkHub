@@ -17,8 +17,11 @@ enum TestGateway {
         String(decoding: try Fixture.data("tg/\(dir)/\(name)"), as: UTF8.self)
     }
 
-    /// Both recorded listings and every recorded file.
+    /// Both recorded listings and every recorded file; SIGMET listings with nothing recent.
     static func serveRecorded(_ upstream: StubUpstream) throws {
+        for dir in ["ws", "wv", "wc"] {
+            upstream.serve("/\(dir)/", listing([("\(dir)xx01.none..txt", "01-Nov-2026 00:00")]))
+        }
         for dir in ["fv", "fk"] {
             upstream.serve("/\(dir)/", try Fixture.data("tg/\(dir)-listing.html"))
             let names = try FileManager.default.contentsOfDirectory(

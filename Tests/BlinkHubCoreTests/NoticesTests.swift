@@ -32,6 +32,7 @@ struct NoticesTests {
         (["metar"], ["supplementary", "noaa"]),
         (["notam"], ["supplementary", "faa-nms"]),
         (["tca", "sigmet"], ["supplementary", "noaa", "noaa-tg"]),
+        (["sigmet"], ["supplementary", "noaa", "noaa-tg"]),
         (SubscriptionScope.allProducts, ["supplementary", "noaa", "noaa-tg", "faa-nms"]),
     ])
     func `A subscription's notices follow its products`(_ products: [String], _ expected: [String]) {
@@ -41,7 +42,7 @@ struct NoticesTests {
     @Test func `Pull answers name their notices`() {
         let t = Date(timeIntervalSince1970: 0)
         #expect(WeatherResponse(metars: [], tafs: [], coverage: [:]).notices == ["supplementary", "noaa"])
-        #expect(SigmetsResponse(sigmets: [], complete: true).notices == ["supplementary", "noaa"])
+        #expect(SigmetsResponse(sigmets: [], complete: true).notices == ["supplementary", "noaa", "noaa-tg"])
         #expect(NotamsResponse(notams: [], removed: [], cursor: "c", fullReload: false, coverage: [:]).notices
             == ["supplementary", "faa-nms"])
         #expect(AdvisoriesResponse(advisories: [], removed: [], cursor: "c", fullReload: false, complete: true).notices
@@ -49,11 +50,12 @@ struct NoticesTests {
         #expect(Notices.minute(t + 119) == t + 60)
     }
 
-    @Test func `Advisory products are refreshed by the advisory feed`() {
-        #expect(Notices.feed(product: "vaa") == "advisory")
-        #expect(Notices.feed(product: "tca") == "advisory")
-        #expect(Notices.feed(product: "metar") == "metar")
-        #expect(Notices.feed(product: "other") == nil)
+    @Test func `Advisory products are refreshed by the advisory feed, SIGMETs by both SIGMET feeds`() {
+        #expect(Notices.feeds(product: "vaa") == ["advisory"])
+        #expect(Notices.feeds(product: "tca") == ["advisory"])
+        #expect(Notices.feeds(product: "metar") == ["metar"])
+        #expect(Notices.feeds(product: "sigmet") == ["sigmet", "sigmet-gateway"])
+        #expect(Notices.feeds(product: "other") == [])
     }
 
     @Test func `The meta example carries the notices as served`() throws {

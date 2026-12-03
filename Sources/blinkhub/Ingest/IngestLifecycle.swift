@@ -6,7 +6,7 @@ struct IngestLifecycle: LifecycleHandler {
 
     /// The NOAA feeds, plus the NOTAM feed when the provider is configured.
     static func feeds(notams: Bool = false) -> [any Feed] {
-        [MetarFeed(), TafFeed(), SigmetFeed(), StationsFeed(), AdvisoryFeed()] + (notams ? [NotamFeed()] : [])
+        [MetarFeed(), TafFeed(), SigmetFeed(), SigmetGatewayFeed(), StationsFeed(), AdvisoryFeed()] + (notams ? [NotamFeed()] : [])
     }
 
     func didBootAsync(_ app: Application) async throws {

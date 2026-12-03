@@ -33,7 +33,7 @@ public struct NoticesBlock: Codable, Sendable, Equatable {
 /// When a feed last completed a successful check of its source (`feed_state.last_ok_at`, to the minute), for the
 /// app's "data age". A check that found nothing new still counts: the data was current then.
 public struct FeedStatus: Codable, Sendable, Equatable {
-    /// `metar`, `taf`, `sigmet`, `advisory`, `notam`.
+    /// `metar`, `taf`, `sigmet`, `sigmet-gateway`, `advisory`, `notam`.
     public var feed: String
     public var provider: String
     /// Absent until the feed's first success.
@@ -49,7 +49,7 @@ public struct FeedStatus: Codable, Sendable, Equatable {
 /// The notice texts and which answers they apply to. Wording rules (plan §12.5): NOTAMs are never called "FAA NOTAMs"
 /// or "official"; advisories name the issuing centre; everything is supplementary information.
 public enum Notices {
-    public static let version = "2026-12-03"
+    public static let version = "2026-12-03.2"
 
     public static let supplementary = Notice(
         id: "supplementary", providers: [],
@@ -66,10 +66,11 @@ public enum Notices {
 
     public static let noaaTG = Notice(
         id: "noaa-tg", providers: ["noaa-tg"],
-        title: "Volcanic ash and tropical cyclone advisories",
-        text: "Advisories are issued by the volcanic ash and tropical cyclone advisory centre named in each one and are "
+        title: "Advisories and gateway SIGMETs",
+        text: "Volcanic ash and tropical cyclone advisories are issued by the advisory centre named in each one and are "
             + "relayed by the public NOAA/NWS telecommunication gateway, without a service level. Only the latest "
-            + "bulletin per header is relayed.")
+            + "bulletin per header is relayed. SIGMETs marked with this source come from the same gateway and fill "
+            + "gaps in the NOAA Aviation Weather Center feed.")
 
     public static let faaNMS = Notice(
         id: "faa-nms", providers: ["faa-nms"],
@@ -92,7 +93,8 @@ public enum Notices {
         var result = Set<String>()
         for product in products {
             switch product {
-            case "metar", "taf", "sigmet": result.insert(noaa.id)
+            case "metar", "taf": result.insert(noaa.id)
+            case "sigmet": result.formUnion([noaa.id, noaaTG.id])
             case "notam": result.insert(faaNMS.id)
             case "vaa", "tca": result.insert(noaaTG.id)
             default: break
@@ -101,17 +103,18 @@ public enum Notices {
         return result
     }
 
-    /// The feed that refreshes a product, for the data age of a subscription's answers.
-    public static func feed(product: String) -> String? {
+    /// The feeds that refresh a product, for the data age of a subscription's answers.
+    public static func feeds(product: String) -> [String] {
         switch product {
-        case "metar", "taf", "sigmet", "notam": product
-        case "vaa", "tca": "advisory"
-        default: nil
+        case "metar", "taf", "notam": [product]
+        case "sigmet": ["sigmet", "sigmet-gateway"]
+        case "vaa", "tca": ["advisory"]
+        default: []
         }
     }
 
     public static let weather = ids(providers: [noaa.id])
-    public static let sigmets = ids(providers: [noaa.id])
+    public static let sigmets = ids(providers: [noaa.id, noaaTG.id])
     public static let notams = ids(providers: [faaNMS.id])
     public static let advisories = ids(providers: [noaaTG.id])
 

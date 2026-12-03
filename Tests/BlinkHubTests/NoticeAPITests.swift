@@ -34,7 +34,7 @@ extension DatabaseTests {
                     #expect(res.status == .ok)
                     let meta = try WireJSON.decoder().decode(MetaResponse.self, from: Data(buffer: res.body))
                     #expect(meta.notices == Notices.block)
-                    #expect(meta.feeds.map(\.feed) == ["metar", "taf", "sigmet", "advisory"])  // NOTAMs off here
+                    #expect(meta.feeds.map(\.feed) == ["metar", "taf", "sigmet", "sigmet-gateway", "advisory"])  // NOTAMs off
                     #expect(meta.feeds.first { $0.feed == "metar" }
                         == FeedStatus(feed: "metar", provider: "noaa", updatedAt: Notices.minute(t - 75)))
                     #expect(meta.feeds.first { $0.feed == "advisory" }?.provider == "noaa-tg")

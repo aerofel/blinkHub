@@ -80,7 +80,7 @@ extension DatabaseTests {
                 #expect(res.status == .ok)
                 let body = try WireJSON.decoder().decode(OpsStatusResponse.self, from: Data(buffer: res.body))
                 #expect(body.schemaVersion == 1)
-                #expect(body.feeds.map(\.name) == ["metar", "taf", "sigmet", "stations", "advisory"])  // NOTAMs off here
+                #expect(body.feeds.map(\.name) == ["metar", "taf", "sigmet", "sigmet-gateway", "stations", "advisory"])  // NOTAMs off here
                 #expect(body.feeds.first?.intervalSeconds == 120)
                 #expect(body.counts["notam"] == 1)
                 #expect(body.changeSeq >= 1)
